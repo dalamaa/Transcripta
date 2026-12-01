@@ -4,13 +4,17 @@
 
 **Approve once. Deliver on demand. Verify independently.**
 
-Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption allegations, academic record manipulation, and missed scholarship and international education opportunities.
+Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption, academic record manipulation, and missed scholarship and international education opportunities.
 
-Our TapeOut-powered platform lets a university validate and approve an academic record once, automate later paid transcript deliveries, and let an authorized recipient verify a record while the university's record service is unavailable. The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available.
+Our TapeOut-powered platform enables universities to validate and approve academic records once, automate subsequent paid transcript deliveries, and allow authorized recipients to verify records even when the university's record service is offline.
 
-Universities are the primary customers. Graduates are the beneficiaries. Receiving universities, employers and credential evaluators are verification stakeholders.
+By reducing administrative overhead, strengthening academic integrity and making transcript payments traceable, Transcripta helps universities protect their revenue and reputation while giving graduates faster access to life-changing opportunities.
 
-**Built on X Layer mainnet. Powered by TapeOut. Designed for universities.**
+Universities can adopt Transcripta alongside their existing academic systems as a continuity layer or transition to it as their primary transcript infrastructure.
+
+**Built on X Layer mainnet. Powered by TapeOut. Designed for universities. Built for the future of academic mobility.**
+
+The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available. Universities are the primary customers; graduates are the beneficiaries; receiving universities, employers and credential evaluators are verification stakeholders.
 
 Live application: [transcripta.penipex.com](https://transcripta.penipex.com)<br>
 Source: [github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)

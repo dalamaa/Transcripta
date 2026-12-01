@@ -2,7 +2,11 @@
 
 ## Elevator pitch
 
-Transcripta helps universities approve an academic record once, deliver it to each paid destination without repeating Registrar work, and let the intended recipient verify the encrypted transcript against public X Layer state. It starts with a real Nigerian problem: graduates can pay for transcripts and still miss admissions or scholarships because delivery is slow or records are inconsistent. TapeOut provides the reusable, inspectable policy execution layer: official circuit 47 gates delivery, while a separate TAP-02-compatible processor runs academic approval netlists.
+Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption, academic record manipulation, and missed scholarship and international education opportunities.
+
+Our TapeOut-powered platform enables universities to validate and approve academic records once, automate subsequent paid transcript deliveries, and allow authorized recipients to verify records even when the university's record service is offline. By reducing administrative overhead, strengthening academic integrity and making transcript payments traceable, Transcripta helps universities protect their revenue and reputation while giving graduates faster access to life-changing opportunities.
+
+Universities can adopt Transcripta alongside their existing academic systems as a continuity layer or transition to it as their primary transcript infrastructure. TapeOut provides the reusable, inspectable policy execution layer: official circuit 47 gates delivery, while a separate TAP-02-compatible processor runs academic approval netlists.
 
 ## 60-second pitch
 

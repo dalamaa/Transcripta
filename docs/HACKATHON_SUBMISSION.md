@@ -8,7 +8,15 @@ Transcripta
 
 ## Short description
 
-Transcripta is institutional academic credential infrastructure for faster, traceable transcript delivery. A university approves a fictional academic record once, a graduate pays for a destination-specific delivery, and an authorized recipient verifies the encrypted transcript against public X Layer state. The public workflow uses official TapeOut circuit 47 for the delivery policy and a separately documented TAP-02-compatible processor for reusable academic approval policies.
+Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption, academic record manipulation, and missed scholarship and international education opportunities.
+
+Our TapeOut-powered platform enables universities to validate and approve academic records once, automate subsequent paid transcript deliveries, and allow authorized recipients to verify records even when the university's record service is offline.
+
+By reducing administrative overhead, strengthening academic integrity and making transcript payments traceable, Transcripta helps universities protect their revenue and reputation while giving graduates faster access to life-changing opportunities.
+
+Universities can adopt Transcripta alongside their existing academic systems as a continuity layer or transition to it as their primary transcript infrastructure.
+
+The public workflow uses official TapeOut circuit 47 for the delivery policy and a separately documented TAP-02-compatible processor for reusable academic approval policies. The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available.
 
 ## Target users
 
