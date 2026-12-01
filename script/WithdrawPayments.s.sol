@@ -8,11 +8,17 @@ import "../contracts/CredentialVault.sol";
 contract WithdrawPayments is Script {
     function run() external {
         if (!vm.envOr("DEPLOYMENT_APPROVED", false)) revert("set DEPLOYMENT_APPROVED=true after review");
-        uint256 ownerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 ownerKey;
         CredentialVault vault = CredentialVault(payable(vm.envAddress("CREDENTIAL_VAULT")));
         address payable treasury = payable(vm.envAddress("TREASURY_RECIPIENT"));
 
-        vm.startBroadcast(ownerKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            ownerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+            vm.startBroadcast(ownerKey);
+        }
         vault.withdrawPayments(treasury);
         vm.stopBroadcast();
     }

@@ -9,11 +9,17 @@ import "../contracts/CredentialVault.sol";
 contract ApproveCredential is Script {
     function run() external {
         if (!vm.envOr("DEPLOYMENT_APPROVED", false)) revert("set DEPLOYMENT_APPROVED=true after review");
-        uint256 roleKey = vm.envUint("ROLE_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 roleKey;
         CredentialVault vault = CredentialVault(payable(vm.envAddress("CREDENTIAL_VAULT")));
         bytes32 credentialId = vm.envBytes32("DEMO_CREDENTIAL_ID");
 
-        vm.startBroadcast(roleKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            roleKey = vm.envUint("ROLE_PRIVATE_KEY");
+            vm.startBroadcast(roleKey);
+        }
         vault.approve(credentialId);
         vm.stopBroadcast();
     }

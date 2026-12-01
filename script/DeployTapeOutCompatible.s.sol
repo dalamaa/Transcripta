@@ -17,10 +17,16 @@ contract DeployTapeOutCompatible is Script {
         returns (TapeOutCompatibleFactory factory, TapeOutCompatibleProcessor processor, uint256 circuitId)
     {
         if (!vm.envOr("DEPLOYMENT_APPROVED", false)) revert("set DEPLOYMENT_APPROVED=true after review");
-        uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 deployerKey;
         uint256 tapeoutFee = vm.envOr("COMPATIBLE_TAPEOUT_FEE_WEI", uint256(0));
 
-        vm.startBroadcast(deployerKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+            vm.startBroadcast(deployerKey);
+        }
         factory = new TapeOutCompatibleFactory();
         address processorAddress = factory.createProcessor(
             vm.envOr("COMPATIBLE_PROCESSOR_NAME", string("VerifiGate compatible")),

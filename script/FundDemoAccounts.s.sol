@@ -15,7 +15,8 @@ contract FundDemoAccounts is Script {
 
     function run() external {
         if (!vm.envOr("FUNDING_APPROVED", false)) revert("set FUNDING_APPROVED=true after review");
-        uint256 funderKey = vm.envUint("FUNDER_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 funderKey;
         address payable hod = payable(vm.envAddress("HOD_WALLET"));
         address payable dean = payable(vm.envAddress("DEAN_WALLET"));
         address payable registrar = payable(vm.envAddress("REGISTRAR_WALLET"));
@@ -25,7 +26,12 @@ contract FundDemoAccounts is Script {
         uint256 registrarAmount = vm.envOr("REGISTRAR_FUNDING_WEI", REGISTRAR_DEFAULT);
         uint256 recipientAmount = vm.envOr("RECIPIENT_FUNDING_WEI", RECIPIENT_DEFAULT);
 
-        vm.startBroadcast(funderKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            funderKey = vm.envUint("FUNDER_PRIVATE_KEY");
+            vm.startBroadcast(funderKey);
+        }
         _send(hod, hodAmount);
         _send(dean, deanAmount);
         _send(registrar, registrarAmount);

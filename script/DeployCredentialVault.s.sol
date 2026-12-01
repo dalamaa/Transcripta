@@ -9,7 +9,8 @@ import "../contracts/CredentialVault.sol";
 contract DeployCredentialVault is Script {
     function run() external returns (CredentialVault vault) {
         if (!vm.envOr("DEPLOYMENT_APPROVED", false)) revert("set DEPLOYMENT_APPROVED=true after review");
-        uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 deployerKey;
         address processor = vm.envAddress("TAPEOUT_PROCESSOR");
         uint256 circuitId = vm.envUint("TAPEOUT_CIRCUIT_ID");
         address hod = vm.envAddress("HOD_WALLET");
@@ -17,7 +18,12 @@ contract DeployCredentialVault is Script {
         address registrar = vm.envAddress("REGISTRAR_WALLET");
         uint256 deliveryFee = vm.envUint("DELIVERY_FEE_WEI");
 
-        vm.startBroadcast(deployerKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+            vm.startBroadcast(deployerKey);
+        }
         vault = new CredentialVault(processor, circuitId, hod, dean, registrar, deliveryFee);
         vm.stopBroadcast();
     }

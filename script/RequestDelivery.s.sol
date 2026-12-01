@@ -9,7 +9,8 @@ import "../contracts/CredentialVault.sol";
 contract RequestDelivery is Script {
     function run() external returns (bytes32 authorizationId) {
         if (!vm.envOr("DEPLOYMENT_APPROVED", false)) revert("set DEPLOYMENT_APPROVED=true after review");
-        uint256 recipientKey = vm.envUint("RECIPIENT_PRIVATE_KEY");
+        bool useCliSigner = vm.envOr("USE_CLI_SIGNER", false);
+        uint256 recipientKey;
         CredentialVault vault = CredentialVault(payable(vm.envAddress("CREDENTIAL_VAULT")));
         bytes32 credentialId = vm.envBytes32("DEMO_CREDENTIAL_ID");
         bytes32 destination = vm.envBytes32("DEMO_DESTINATION");
@@ -17,7 +18,12 @@ contract RequestDelivery is Script {
         uint256 fee = vm.envOr("DELIVERY_FEE_WEI", uint256(100_000_000_000_000));
         (, uint64 currentVersion,) = vault.credentialState(credentialId);
 
-        vm.startBroadcast(recipientKey);
+        if (useCliSigner) {
+            vm.startBroadcast();
+        } else {
+            recipientKey = vm.envUint("RECIPIENT_PRIVATE_KEY");
+            vm.startBroadcast(recipientKey);
+        }
         if (vault.recipientKeyId(credentialId) == bytes32(0)) {
             vault.registerRecipientKey(credentialId, recipientKeyId);
         }

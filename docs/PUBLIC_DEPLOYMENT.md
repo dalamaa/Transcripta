@@ -98,58 +98,79 @@ These figures exclude a separately chosen safety buffer.
 
 ## Commands prepared for explicit approval
 
-Keep private keys in an untracked shell environment or secret manager. Never
-put them in `.env.example`, the frontend, source control or chat.
+Keep private keys in the local encrypted keystores. Never put them in
+`.env.example`, the frontend, source control, the VPS or chat. The deployment
+scripts support Foundry's `--keystore` signer, so the primary procedure does
+not require exporting a raw private key.
 
 ```sh
 export XLAYER_RPC_URL=https://xlayerrpc.okx.com
 export DEPLOYMENT_APPROVED=true
-export DEPLOYER_PRIVATE_KEY=0x...
-export HOD_WALLET=0x...
+export USE_CLI_SIGNER=true
+export WALLET_DIR=/Users/michaeltemmy/.transcripta/keystores
+export DEPLOYER_WALLET=0x...               # public operator address only
+export HOD_WALLET=0x...                    # public role addresses only
 export DEAN_WALLET=0x...
 export REGISTRAR_WALLET=0x...
-export ISSUER_WALLET=0x...                 # optional; defaults to deployer
+export ISSUER_WALLET="$DEPLOYER_WALLET"   # optional; defaults to deployer
 export DELIVERY_FEE_WEI=100000000000000     # 0.0001 OKB
 export DEMO_CREDENTIAL_ID=0x...             # fictional bytes32
 export DEMO_RECIPIENT=0x...
 export DEMO_TRANSCRIPT_HASH=0x...           # fictional content hash
 
+# Passwords are read from the local macOS Keychain and are never committed.
+keystore_password() {
+  security find-generic-password -a transcripta -s "transcripta-keystore-$1" -w
+}
+
 # Review only; no broadcast is performed by this command.
 RPC_URL="$XLAYER_RPC_URL" CHAIN_ID=196 OKB_USD=83.23 npm run compatible:estimate-gas
 
-# Optional account funding, from a separately controlled sponsor wallet.
+# Optional account funding, from the operator keystore in this zero-budget demo.
 # This is also gated and is not run during preparation.
 export FUNDING_APPROVED=true
-export FUNDER_PRIVATE_KEY=0x...
 forge script script/FundDemoAccounts.s.sol:FundDemoAccounts \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/operator" \
+  --password "$(keystore_password operator)"
 
 # Broadcast only after a separate explicit approval and final quote review.
 forge script script/DeployVerifiGateMainnet.s.sol:DeployVerifiGateMainnet \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/operator" \
+  --password "$(keystore_password operator)"
 
 export CREDENTIAL_VAULT=0x...               # output of the deployment above
-export ROLE_PRIVATE_KEY=0x...               # HOD key for the first run
+export ROLE_WALLET="$HOD_WALLET"
 forge script script/ApproveCredential.s.sol:ApproveCredential \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/hod" \
+  --password "$(keystore_password hod)"
 
 # Repeat the approval command with Dean and Registrar keys.
-export ROLE_PRIVATE_KEY=0x...
+export ROLE_WALLET="$DEAN_WALLET"
 forge script script/ApproveCredential.s.sol:ApproveCredential \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
-export ROLE_PRIVATE_KEY=0x...
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/dean" \
+  --password "$(keystore_password dean)"
+export ROLE_WALLET="$REGISTRAR_WALLET"
 forge script script/ApproveCredential.s.sol:ApproveCredential \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/registrar" \
+  --password "$(keystore_password registrar)"
 
-export RECIPIENT_PRIVATE_KEY=0x...
 export RECIPIENT_KEY_ID=0x...               # SHA-256 domain-separated browser key id
 export DEMO_DESTINATION=0x...               # nonzero bytes32 recipient destination
 forge script script/RequestDelivery.s.sol:RequestDelivery \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/graduate" \
+  --password "$(keystore_password graduate)"
 
 export TREASURY_RECIPIENT=0x...
 forge script script/WithdrawPayments.s.sol:WithdrawPayments \
-  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast
+  --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
+  --keystore "$WALLET_DIR/operator" \
+  --password "$(keystore_password operator)"
 ```
 
 The scripts refuse to run unless `DEPLOYMENT_APPROVED=true`; the commands above
@@ -229,8 +250,8 @@ buffer. This is a calculation, not a request to fund.
 
 The prepared [FundDemoAccounts.s.sol](../script/FundDemoAccounts.s.sol) script
 uses those actor allocations and refuses to broadcast unless
-`FUNDING_APPROVED=true`. Keep the funder and actor keys outside the browser,
-repository and chat. The frontend needs only the public wallet addresses.
+`FUNDING_APPROVED=true`. Keep the encrypted keystores outside the browser,
+repository, VPS and chat. The frontend needs only the public wallet addresses.
 
 ## Frontend configuration
 
