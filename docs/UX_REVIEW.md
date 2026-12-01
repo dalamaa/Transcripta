@@ -38,7 +38,7 @@ The `/developers` route labels the local outage and tamper controls as technical
 - The frontend production build passed after the presentation copy change.
 - Existing browser evidence passed normal verification, outage-mode verification and wrong-recipient rejection.
 - Existing Solidity regression evidence is 47/47 tests passed with the opt-in X Layer tests enabled.
-- Mobile and desktop behavior is covered by responsive CSS and the existing browser workflow. A fresh visual audit is limited by the unavailable local CDP session; screenshots are captured from the hosted page where available.
+- Desktop and mobile screenshots were captured from the hosted page after deployment and reviewed for hierarchy, wrapping, controls and overflow. The portal's responsive CSS and existing browser workflow were also inspected.
 
 ## Unverified or intentionally unresolved
 
