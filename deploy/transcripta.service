@@ -1,0 +1,16 @@
+[Unit]
+Description=Transcripta application and encrypted storage replicas
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/transcripta
+ExecStart=/usr/bin/docker compose -f /opt/transcripta/deploy/transcripta.compose.yml up -d
+ExecStop=/usr/bin/docker compose -f /opt/transcripta/deploy/transcripta.compose.yml down
+TimeoutStartSec=0
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

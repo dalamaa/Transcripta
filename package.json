@@ -1,0 +1,33 @@
+{
+  "name": "transcripta-protocol-experiments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "xlayer:experiment": "node experiments/xlayer-tapeout.mjs",
+    "xlayer:factory-abi": "node experiments/xlayer-factory-abi.mjs",
+    "xlayer:truth-table": "node experiments/xlayer-truth-table.mjs",
+    "xlayer:composed-and": "node experiments/xlayer-composed-and.mjs",
+    "xlayer:deployment-prereqs": "node experiments/xlayer-deployment-prereqs.mjs",
+    "xlayer:transistor-acquisition": "node experiments/xlayer-transistor-acquisition.mjs",
+    "xlayer:prepare-tapeout": "node experiments/prepare-corrected-tapeout.mjs",
+    "xlayer:estimate-vault-gas": "node experiments/estimate-vault-deployment-gas.mjs",
+    "xlayer:corrected-latch-proof": "node experiments/xlayer-corrected-latch-proof.mjs",
+    "xlayer:phase4-ecosystem": "node experiments/xlayer-phase4-ecosystem.mjs",
+    "xlayer:deweb-proof": "node experiments/xlayer-deweb-proof.mjs",
+    "xlayer:testnet-proof": "node experiments/xlayer-testnet-readonly-proof.mjs",
+    "xlayer:own-processor-proof": "node experiments/xlayer-own-processor-proof.mjs",
+    "xlayer:factory-gas-evidence": "node experiments/xlayer-factory-gas-evidence.mjs",
+    "compatible:estimate-gas": "node experiments/estimate-compatible-deployment-gas.mjs",
+    "credential:netlist": "node experiments/credential-netlist.mjs",
+    "taperelay:probe": "node experiments/taperelay-upload.mjs",
+    "taperelay:authenticated-upload": "node experiments/taperelay-authenticated-upload.mjs",
+    "taperelay:retrieve": "node experiments/taperelay-retrieve.mjs",
+    "taperelay:wrong-key": "node experiments/taperelay-wrong-key.mjs",
+    "taperelay:discovery-plan": "node experiments/taperelay-discovery-plan.mjs"
+  },
+  "dependencies": {
+    "@tapestore/client": "0.1.0-test.132",
+    "@taperelay/client": "0.1.0-test.132",
+    "viem": "^2.21.54"
+  }
+}

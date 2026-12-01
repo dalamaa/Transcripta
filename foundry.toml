@@ -1,0 +1,12 @@
+[profile.default]
+src = "contracts"
+test = "test"
+solc_version = "0.8.24"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+ffi = true
+libs = ["lib", "node_modules"]
+
+# The live integration test is opt-in and uses XLAYER_RPC_URL. It creates a
+# local fork and never signs or broadcasts a transaction to X Layer.

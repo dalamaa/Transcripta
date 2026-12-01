@@ -1,0 +1,39 @@
+.env
+.env.*
+!.env.example
+
+# Local credentials and sensitive material
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.seed
+*.mnemonic
+*.mnemonic.txt
+keystore/
+wallets/
+secrets/
+private/
+
+# Local data and encrypted payloads
+.local-relay/
+relay-data/
+storage/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Dependencies and generated application/build output
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/.next-final/
+frontend/*.tsbuildinfo
+out/
+cache/
+broadcast/
+artifacts/
+test/reference/__pycache__/
+.vercel/

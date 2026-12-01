@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: transcripta:local
+    container_name: transcripta-app
+    restart: unless-stopped
+    env_file:
+      - /opt/transcripta/.env.production
+    environment:
+      NODE_ENV: production
+      VERIFIGATE_RELAY_ENDPOINTS: http://relay-a:18741,http://relay-b:18742
+    ports:
+      - "127.0.0.1:3306:3000"
+    depends_on:
+      relay-a:
+        condition: service_started
+      relay-b:
+        condition: service_started
+    networks:
+      - transcripta-internal
+
+  relay-a:
+    image: transcripta:local
+    container_name: transcripta-relay-a
+    restart: unless-stopped
+    command: ["node", "/app/experiments/local-encrypted-store.mjs"]
+    environment:
+      RELAY_HOST: 0.0.0.0
+      RELAY_PORT: 18741
+      RELAY_STORAGE_DIR: /data
+    volumes:
+      - /opt/transcripta-data/relay-a:/data
+    expose:
+      - "18741"
+    networks:
+      - transcripta-internal
+
+  relay-b:
+    image: transcripta:local
+    container_name: transcripta-relay-b
+    restart: unless-stopped
+    command: ["node", "/app/experiments/local-encrypted-store.mjs"]
+    environment:
+      RELAY_HOST: 0.0.0.0
+      RELAY_PORT: 18742
+      RELAY_STORAGE_DIR: /data
+    volumes:
+      - /opt/transcripta-data/relay-b:/data
+    expose:
+      - "18742"
+    networks:
+      - transcripta-internal
+
+networks:
+  transcripta-internal:
+    driver: bridge
