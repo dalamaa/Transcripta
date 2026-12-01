@@ -118,17 +118,54 @@ FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm run build --pr
 - [Independent processor](docs/TAP02_COMPATIBLE_PROCESSOR.md)
 - [UX review and judge access](docs/UX_REVIEW.md)
 
-## Limitations
+## Current Capabilities, Trust Boundaries and Production Roadmap
 
-- No official TapeRelay integration is claimed.
-- Both encrypted storage replicas share one VPS; this is not geographic redundancy.
-- The independent TAP-02 processor is not an officially registered TapeOut processor.
-- The VPS firewall needs production hardening.
-- Initial institutional approvals still require authorized humans.
-- Academic validation cannot prove the truth of the university's source data.
-- Corruption, collusion and deliberate withholding cannot be entirely eliminated.
-- Downloaded transcripts cannot be recalled, and browser identity recovery is limited.
-- There is no WES or university production integration, Naira settlement or bank integration.
-- The X Layer public RPC did not expose `debug_traceTransaction`; evidence uses receipts, events, immutable adapter wiring and live read-only calls instead of an opcode trace.
+The frozen release is a functional X Layer mainnet hackathon MVP. It demonstrates an approved academic credential moving through validation, institutional governance, paid delivery and recipient verification. The boundaries below are part of the product definition: they distinguish what is demonstrated today from what still depends on institutional operations, infrastructure hardening or future integrations.
 
-This is a hackathon MVP and should not be described as production-ready.
+### TapeOut ecosystem integration
+
+**Current capability.** The delivery adapter requires the official TapeOut processor at `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, to evaluate fact-derived delivery conditions. A denial or failed call prevents delivery authorization. The independent TAP-02-compatible processor also executes registered NAND, LATCH and REF netlists for the reusable academic approval artifact.
+
+**Trust boundary.** The official processor and circuit-47 delivery path are integrated and demonstrated on X Layer mainnet. Transcripta's independent processor is not an officially registered TapeOut processor, and no official TapeRelay integration is claimed; encrypted storage uses Transcripta's local replica service. The public X Layer RPC also did not expose `debug_traceTransaction`, so the public evidence does not include an opcode-level trace.
+
+**Production roadmap.** Future work may include official registration or ecosystem review of the independent processor, official TapeRelay onboarding if its operational requirements fit the product, and further interoperability and security testing. These are expansion milestones, not current capabilities.
+
+### Infrastructure resilience
+
+**Current capability.** Transcripta stores encrypted transcript ciphertext in two replicas and demonstrates process-level failover: a surviving replica can serve an already-authorized record when the other storage process is stopped. Previously authorized verification does not depend on the university's record service being online, provided Transcripta's encrypted storage and blockchain infrastructure remain available.
+
+**Trust boundary.** Both replicas currently run on one VPS, so this is not geographic redundancy or protection from loss of that host. The VPS firewall also requires production hardening. The system does not claim a geographically distributed or multi-provider storage guarantee.
+
+**Production roadmap.** Production deployment should add geographic or provider-separated replication, tested disaster recovery, monitoring and retention procedures, and hardened firewall and access-control rules.
+
+### Human-governed academic integrity
+
+**Current capability.** Registry staff validate and issue records; authenticated HOD, Dean and Registrar wallets approve them in order. CredentialVault persists monotonic approval state, records corrections as versions and automates later eligible deliveries without requiring another Registrar signature. Approval, payment and delivery actions remain attributable on chain.
+
+**Trust boundary.** Authorized human approval is intentional institutional governance, not a missing automation feature. Transcripta cannot independently prove that the university's original source data is truthful, and it cannot entirely eliminate corruption, collusion, deliberate withholding or an authorized officer making a bad decision.
+
+**Production roadmap.** Institutional deployments should define separation of duties, officer onboarding and removal, key recovery, audit review and incident-response procedures while preserving legitimate correction, review and dispute-resolution processes.
+
+### Credential security and lifecycle management
+
+**Current capability.** Recipient-bound encryption, ciphertext-only storage, credential integrity checks, destination and version binding, and revocation checks protect the verification workflow. Encryption keys are not placed in verification URLs, logs or blockchain state. Revocation prevents a revoked credential from being accepted for new authorized access.
+
+**Trust boundary.** A document that was already downloaded cannot be remotely erased or recalled. Browser identity recovery and key rotation are limited in the MVP, and the security of a recipient's device and browser remains part of the trust boundary.
+
+**Production roadmap.** Future releases should add portable identity recovery, governed key rotation, institutional security policies and a fuller privacy, retention and incident-response review.
+
+### Institutional and commercial expansion
+
+**Current capability.** The public MVP demonstrates paid transcript delivery with an on-chain OKB payment accrued in CredentialVault, while preserving university-controlled approval and revenue collection. It is designed to sit alongside an existing student-information system or become dedicated transcript infrastructure.
+
+**Trust boundary.** There is no real university SIS or WES integration, Naira payment processing, bank settlement or claimed institutional partnership in this release. Administrative savings, infrastructure savings and customer demand remain to be measured; the commercial models described elsewhere are proposals, not current contracts or revenue.
+
+**Production roadmap.** The proposed next phase is a Nigerian university pilot, SIS integration, Naira and bank settlement, potential credential-evaluator workflows, and measurement of turnaround time, workload, correction rates, availability, graduate satisfaction and operating cost.
+
+### Technical evidence and reproducibility
+
+**Current capability.** The release is supported by public transaction receipts, deployed bytecode, contract events, immutable adapter configuration, live circuit evaluations and 47 passing Solidity regression tests. Local execution traces additionally document the delivery call path through the official TapeOut processor. The public evidence guide provides the addresses, verification procedures and known boundaries.
+
+**Trust boundary.** Because the X Layer public RPC did not expose `debug_traceTransaction`, public opcode-level traces are unavailable. The evidence therefore uses receipts, events, deployed bytecode, immutable wiring and live read-only calls rather than claiming an opcode trace. This remains a hackathon MVP and must not be described as production-ready.
+
+**Production roadmap.** A production release should add trace-capable evidence or an independently operated observation path, formal security review, operational monitoring, documented incident response and reproducible long-term evidence retention.
