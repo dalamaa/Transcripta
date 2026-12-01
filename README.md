@@ -1,19 +1,92 @@
-# Transcripta MVP
+# Transcripta
 
-Transcripta — “Your transcript. Without the wait.” — is a zero-budget hackathon MVP for one-time institutional credential approval followed by recipient-specific, paid transcript delivery. The product uses fictional academic records only.
+## Your transcript. Without the wait.
 
-## Scope freeze
+**Approve once. Deliver on demand. Verify independently.**
 
-The customer workflow is frozen at:
+Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption allegations, academic record manipulation, and missed scholarship and international education opportunities.
 
-1. Registry creates a transcript commitment.
-2. HOD, Dean and Registrar approve in order.
-3. Graduate pays for a destination-specific authorization.
-4. The recipient browser retrieves encrypted ciphertext, unwraps it with its enrolled P-256 identity, and verifies the document against CredentialVault.
+Our TapeOut-powered platform lets a university validate and approve an academic record once, automate later paid transcript deliveries, and let an authorized recipient verify a record while the university's record service is unavailable. The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available.
 
-## Start the local demo
+Universities are the primary customers. Graduates are the beneficiaries. Receiving universities, employers and credential evaluators are verification stakeholders.
 
-Prerequisites: Node.js 22.12+, Foundry/Anvil, and the repository dependencies.
+**Built on X Layer mainnet. Powered by TapeOut. Designed for universities.**
+
+Live application: [transcripta.penipex.com](https://transcripta.penipex.com)<br>
+Source: [github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)
+
+## Why it matters
+
+Universities keep legitimate transcript revenue while reducing repeated processing, manual record handling and opportunities for unofficial collection. Graduates receive faster access to records already approved by the institution, with fewer visits and fewer repeated approval steps. Recipients can check the approved record, recipient binding and document integrity against public chain state.
+
+Transcripta does not claim to eliminate human error, corruption or collusion. It makes actions attributable, approval order explicit, payments visible and corrections versioned.
+
+## What is live
+
+The fictional public demonstration completed on X Layer mainnet, chain ID `196`, on 2026-12-01:
+
+- Credential creation, correction, HOD approval, Dean approval and Registrar approval.
+- Paid recipient-specific delivery with a real `0.0001 OKB` application payment.
+- Official TapeOut processor `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, called by the delivery adapter. The delivery transaction emitted `DeliveryPolicyEvaluated` with fact-derived input `0x0f` and `allowed=true`.
+- An independently implemented TAP-02-compatible processor with academic base circuit `1` and REF wrapper `2` for the approval path. It is not an official TapeOut processor.
+- Browser retrieval and decryption of encrypted fictional transcript data, including a university-service outage flag. The storage is Transcripta's encrypted local replica service, not official TapeRelay.
+
+The public proof, exact addresses, receipts, costs, balances and limitations are in [docs/TECHNICAL_EVIDENCE.md](docs/TECHNICAL_EVIDENCE.md) and [docs/PUBLIC_DEPLOYMENT.md](docs/PUBLIC_DEPLOYMENT.md).
+
+## How the product works
+
+1. Registry staff validate academic data and create a transcript commitment.
+2. HOD, Dean and Registrar wallets approve the same record in order.
+3. The graduate chooses a destination and pays for a recipient-specific delivery.
+4. CredentialVault derives authenticated policy facts and requires the official TapeOut circuit-47 adapter to allow delivery.
+5. The recipient retrieves ciphertext, decrypts it with the enrolled browser identity, and checks the document hash and authorization against public chain state.
+
+The university is not asked to sign every future delivery. Initial approvals still require authorized institutional participation. A downloaded document can be copied and cannot be recalled.
+
+## Why TapeOut
+
+TapeOut is an operational policy boundary in this implementation, not a decorative demo:
+
+- The official circuit-47 adapter is mandatory for `requestDelivery`; a missing, reverting or denying policy call fails closed.
+- The independent processor executes registered NAND, LATCH and REF netlists for a reusable academic approval artifact. CredentialVault authenticates wallets and persists canonical state, while the circuit evaluates the policy transition.
+- These capabilities could be implemented conventionally, but TapeOut makes the selected policy logic separately addressable, inspectable and executable on X Layer. The advantage demonstrated here is protocol-level policy composition and evidence, not a claim that Solidity or Web2 cannot implement transcripts.
+
+See [docs/TAPEOUT_FIRST_ARCHITECTURE.md](docs/TAPEOUT_FIRST_ARCHITECTURE.md), [docs/TAP02_COMPATIBLE_PROCESSOR.md](docs/TAP02_COMPATIBLE_PROCESSOR.md) and [docs/TECHNICAL_EVIDENCE.md](docs/TECHNICAL_EVIDENCE.md).
+
+## Institutional adoption
+
+Universities can adopt Transcripta in three ways:
+
+- **Continuity layer:** keep the existing student-information system and retain approved credentials for independent delivery and verification.
+- **Dedicated transcript infrastructure:** keep the student-information system but move transcript approval, payment, delivery and verification to Transcripta.
+- **Primary transcript platform:** use Transcripta for institutions moving away from manual or fragmented transcript processes.
+
+The MVP has not integrated a real university system. The recommended first pilot is one Nigerian university and one graduating cohort, measured by turnaround time, processing workload, correction rates, payment reconciliation, availability, graduate satisfaction and operating cost.
+
+Administrator instructions are in [docs/INSTITUTION_ONBOARDING.md](docs/INSTITUTION_ONBOARDING.md). The Nigeria problem evidence is in [docs/NIGERIA_CASE_STUDY.md](docs/NIGERIA_CASE_STUDY.md).
+
+## Commercial model
+
+Proposed models are institutional licensing, implementation and integration fees, optional transaction revenue sharing, and support or maintenance. These are not current commercial arrangements.
+
+Illustrative scale only: `5,000 graduates × 2 destinations × ₦15,000 = ₦150,000,000` gross annual transcript revenue. This is not actual revenue or a forecast.
+
+The demonstrated payment is an on-chain OKB payment accrued in CredentialVault. It has not been converted to Naira or settled to a university bank account. The vault payment history and withdrawal permissions are documented in the public evidence record.
+
+## Judge access
+
+Start with [docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md) for a short read-only evaluation path. It links to the hosted application, source code, public contracts, OKLink receipts, the official TapeOut processor and the independent processor. A judge does not need our private wallets or OKB to inspect the public evidence.
+
+Submission materials:
+
+- [docs/JUDGING_CRITERIA.md](docs/JUDGING_CRITERIA.md)
+- [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md)
+- [docs/PITCH.md](docs/PITCH.md)
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+
+## Reproduce locally
+
+Prerequisites: Node.js 22.12+, Foundry/Anvil and repository dependencies.
 
 ```bash
 FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm install --prefix frontend
@@ -21,52 +94,37 @@ forge build --use /opt/homebrew/bin/solc
 FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 node experiments/start-local-demo.mjs
 ```
 
-Before starting, export a throwaway local-only BIP-39 mnemonic in your shell as `LOCAL_DEMO_MNEMONIC`. It is intentionally not stored in this repository, browser public configuration, or deployment logs. Open [http://localhost:3000](http://localhost:3000). The startup script forks X Layer mainnet locally, deploys the independent TAP-02-compatible factory/processor, tapes out the academic approval netlist with the standard `tapeout()` entry point, deploys CredentialVault, and starts Next.js with the resulting addresses. Press Ctrl-C to stop both child processes.
+The local launcher forks X Layer mainnet, deploys the independent processor and CredentialVault, and starts the Next.js demo. It uses only throwaway local accounts. It is not public-chain evidence.
 
-If Anvil and Next are already running, use the existing environment values instead of starting a second demo.
-
-## Test commands
+Run the regression suite:
 
 ```bash
 forge test --use /opt/homebrew/bin/solc --fuzz-runs 128
 FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm run build --prefix frontend
-FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 node experiments/browser-customer-workflow.mjs
-```
-
-The browser script covers transcript creation, unauthorized approval, ordered approvals, payment, URL key absence, retrieval, outage mode, tamper rejection and revocation rejection. `experiments/recipient-key-proof.mjs` runs the same reference in a fresh browser profile and proves that a different recipient key is rejected.
-
-For an authenticated-encryption check against an approved local reference:
-
-```bash
-VERIFIGATE_REFERENCE=0x... node experiments/tamper-ciphertext-proof.mjs
 ```
 
 ## Architecture and evidence
 
-- [Architecture diagram](docs/ARCHITECTURE.md)
-- [Technical evidence and exact traces](docs/TECHNICAL_EVIDENCE.md)
-- [TapeOut-first architecture decision](docs/TAPEOUT_FIRST_ARCHITECTURE.md)
-- [TapeOut unique-capability audit](docs/TAPEOUT_UNIQUE_CAPABILITIES.md)
-- [Three-minute demo script](docs/DEMO_SCRIPT.md)
-- [Public X Layer deployment record and cost evidence](docs/PUBLIC_DEPLOYMENT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Nigeria case study](docs/NIGERIA_CASE_STUDY.md)
+- [Institution onboarding](docs/INSTITUTION_ONBOARDING.md)
+- [Technical evidence](docs/TECHNICAL_EVIDENCE.md)
+- [Public deployment record](docs/PUBLIC_DEPLOYMENT.md)
+- [TapeOut-first architecture](docs/TAPEOUT_FIRST_ARCHITECTURE.md)
+- [Independent processor](docs/TAP02_COMPATIBLE_PROCESSOR.md)
+- [UX review and judge access](docs/UX_REVIEW.md)
 
-Public browser-mode configuration and the wallet funding split are documented
-in [the public deployment guide](docs/PUBLIC_DEPLOYMENT.md). The frontend uses
-wallet injection only in public mode; the local Anvil mnemonic is supplied by
-the local demo launcher and is not embedded in the public configuration.
+## Limitations
 
-## Security boundary
+- No official TapeRelay integration is claimed.
+- Both encrypted storage replicas share one VPS; this is not geographic redundancy.
+- The independent TAP-02 processor is not an officially registered TapeOut processor.
+- The VPS firewall needs production hardening.
+- Initial institutional approvals still require authorized humans.
+- Academic validation cannot prove the truth of the university's source data.
+- Corruption, collusion and deliberate withholding cannot be entirely eliminated.
+- Downloaded transcripts cannot be recalled, and browser identity recovery is limited.
+- There is no WES or university production integration, Naira settlement or bank integration.
+- The X Layer public RPC did not expose `debug_traceTransaction`; evidence uses receipts, events, immutable adapter wiring and live read-only calls instead of an opcode trace.
 
-The delivery URL contains only a CredentialVault authorization reference. The document key is wrapped with an ephemeral ECDH P-256 key exchange for the recipient identity. The recipient private key is a non-extractable Web Crypto key stored in browser IndexedDB. The relay receives ciphertext, public metadata and the ephemeral public key; it does not receive the private key.
-
-This is a hackathon browser-identity implementation, not a production wallet or institutional PKI. A separate real recipient device needs a deliberate key-enrollment/import flow, which is not included in the frozen MVP. XSS or a compromised recipient browser can access the active document. A PDF already downloaded can be copied and cannot be revoked. A key disclosed before this hardening may still unlock a legacy bearer envelope if that legacy ciphertext was retained; clear old local relay objects before a clean demo.
-
-## Honest TapeOut boundary
-
-The public delivery transaction calls Transcripta’s `VerifiGateTapeOutAdapter`, whose immutable wiring points to official X Layer processor `0x69F...62cA`, circuit `47`. `CredentialVault` derives the four policy bits from authenticated approval, exact payment, recipient/destination/key binding, and the current non-revoked version; the adapter evaluates the official circuit three times to compose a four-input AND, and the vault fails closed if that gate is absent, reverts, or denies. The public delivery emitted `DeliveryPolicyEvaluated` with fact-derived input `0x0f` and `allowed=true`.
-
-The sequential approval path uses the separately deployed independent TAP-02-compatible processor at `0x3E13...1d47`, circuit `2`, with a registered REF wrapper over the academic NAND/LATCH netlist. It is clearly separate from official TapeOut infrastructure and is not represented as an official processor. The complete public workflow is documented in [the public evidence record](docs/TECHNICAL_EVIDENCE.md). The encrypted storage used here is Transcripta’s independent replicated local service; no official TapeRelay object is claimed.
-
-## Submission readiness
-
-The public MVP now has an actual X Layer mainnet deployment, a fictional credential with ordered approvals, an official circuit-47 delivery decision, a paid delivery authorization, and browser retrieval from the hosted encrypted replicas. It still does not claim official TapeRelay integration, geographically distributed storage, or production-grade recipient key recovery. See the [official Build X Series page](https://web3.okx.com/xlayer/build-x-series) and [official X Layer RPC documentation](https://web3.okx.com/onchainos/dev-docs/xlayer/developer/rpc-endpoints/rpc-endpoints) for submission requirements and current event rules.
+This is a hackathon MVP and should not be described as production-ready.

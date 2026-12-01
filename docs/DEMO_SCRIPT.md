@@ -1,35 +1,47 @@
 # Three-minute demonstration script
 
-## 0:00–0:20 — Product promise
+Target duration: 2 minutes 50 seconds. Use fictional Nigerian graduate data and the public evidence record. Do not show private wallets, private keys or a fresh browser bypassing recipient encryption.
 
-“Transcripta lets a university approve a fictional academic credential once. A graduate then pays for a recipient-specific delivery without asking the Registrar to sign again.”
+## 0:00–0:20 — The human problem
 
-Open the local portal and keep the role selector visible only as a local demonstration control.
+“A graduate can finish a degree, pay for a transcript and still miss an admission or scholarship deadline if the record arrives too late. Universities also repeat approval and payment work for every destination. Transcripta is built to remove that wait after the record has been approved.”
 
-## 0:20–0:55 — Validate and create the record
+Show the landing page headline: **Your transcript. Without the wait.**
 
-As Registry staff, open **Student records → Issue transcript**. Briefly enter an invalid grade to show that issuance is blocked, then enter the fictional student and one valid course. Show the calculated credit units, CGPA and classification. Preview the transcript and issue it.
+## 0:20–0:45 — The institutional promise
 
-Say: “Personal record fields remain in the local encrypted application store. CredentialVault receives the credential ID and transcript hash.”
+“Universities are our customers. Transcripta lets them approve a record once, preserve legitimate transcript revenue, and make approvals, corrections and payments traceable. Graduates are the beneficiaries; receiving institutions verify the result.”
 
-## 0:55–1:30 — Institutional approval
+Open the institution portal with the fictional Northbridge University workspace.
 
-Open **Approval requests**. First switch to the Graduate role and click approval to show the contract rejection. Then switch to HOD, Dean and Registrar and approve in order. Show the timeline moving from 1 to 3 to 7.
+## 0:45–1:15 — Validate and create the record
 
-Say: “The vault authenticates each institutional wallet, passes the previous state to the sequential processor, validates the returned state and output, and persists only monotonic approval bits.”
+Open **Student records → Issue transcript**. Enter a fictional Nigerian graduate and one course. Briefly enter an invalid grade to show validation, then correct it. Show calculated units, CGPA and preview. Issue the transcript.
 
-## 1:30–2:05 — Paid delivery
+Say: “The application validates structured academic data before creating a commitment. Plaintext record data and document keys stay off-chain.”
 
-Switch to the Graduate workspace. Enter a fictional receiving institution and email. Confirm the `0.0001 OKB` local demonstration payment. The recipient browser key is registered once by the recipient wallet; the delivery transaction derives four eligibility bits from approval, payment, destination/key binding and credential version. Open the generated verification link and point out that it contains only the delivery reference, not an encryption key.
+## 1:15–1:40 — HOD, Dean and Registrar approval
 
-## 2:05–2:35 — Recipient verification
+Open **Approval requests**. Show the unauthorized or out-of-order failure state if it is already available in the prepared evidence. Then approve in order with HOD, Dean and Registrar. Show the timeline moving from `0x01` to `0x03` to `0x07` and the activity history.
 
-Click **Verify and retrieve**. Show the verified result and document hash. Explain that the recipient browser holds its private P-256 key in IndexedDB; the relay stores ciphertext and public wrapping metadata only.
+Say: “The contract authenticates each role, the academic policy processor evaluates the previous state, and CredentialVault persists only the validated monotonic transition.”
 
-Open the developer workspace, mark the optional university record service unavailable, and return to verification. The same encrypted relay and on-chain checks still pass. The two-node local storage proof separately stops one storage process and retrieves the ciphertext from the surviving replica.
+## 1:40–2:05 — Paid destination delivery
 
-## 2:35–3:00 — Failure cases and honesty
+Switch to the graduate workspace. Enter a fictional receiving institution and email. Review the `0.0001 OKB` application fee and confirm. Explain that this payment is separate from gas and remains accrued in the demonstration vault.
 
-Open the same reference in a separate recipient browser and show that its key is rejected. Tamper with the local relay object and verify that authentication/hash validation fails. Revoke the credential and verify that a new lookup fails. Finish in the developer workspace:
+Say: “Once approved, the graduate chooses a destination. The Registrar does not sign this same credential again.”
 
-“Native TapeOut circuit 47 is proven in the local X Layer fork. The approval path also runs the registered academic netlist through our independent TAP-02-compatible processor implementation. That processor is a local-fork deployment, not an official public X Layer processor; the distinction is documented rather than hidden.”
+## 2:05–2:30 — TapeOut evidence
+
+Open **Developer notes** or the judge guide. Point to official processor `0x69F...62cA`, circuit `47`, and the public delivery transaction. Explain:
+
+“The delivery transaction derives its policy input from authenticated application facts. The official TapeOut adapter is mandatory and fails closed if the circuit denies or reverts. The academic approval path uses a separate independently implemented TAP-02-compatible processor with registered NAND, LATCH and REF netlists.”
+
+Do not claim an opcode trace; show the receipt and `DeliveryPolicyEvaluated` event instead.
+
+## 2:30–2:50 — Recipient verification and honest boundary
+
+Open the enrolled verification browser and show the verified result, document hash and public delivery link. Toggle the university-service outage flag and show that the already authorized lookup still passes.
+
+Say: “The browser decrypts ciphertext with its enrolled identity and checks the approved hash and authorization against public state. This MVP does not claim official TapeRelay, geographic storage or production key recovery. It proves the core continuity and accountability workflow on X Layer.”
