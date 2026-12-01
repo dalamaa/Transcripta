@@ -1,7 +1,8 @@
-# Public X Layer deployment preparation
+# Public X Layer deployment record
 
-This document is a deployment package, not evidence of a public deployment. No
-transaction was signed or broadcast while preparing it.
+The reviewed deployment and fictional demonstration workflow were broadcast on
+X Layer mainnet on 2026-12-01 within the approved `0.001 OKB` allocation. This
+document keeps the reproducible commands and records the actual public result.
 
 ## Read-only quote captured
 
@@ -19,6 +20,39 @@ On 2026-12-01, the official X Layer mainnet RPC
 The quote is volatile. Re-run `npm run compatible:estimate-gas` immediately
 before any approved deployment. The script only calls `eth_estimateGas` and
 never signs or broadcasts.
+
+## Actual public run
+
+The deployed public addresses are:
+
+- Independent factory: `0x7430E66C296E5431E03f7965B39C661E62AdF68F`
+- Independent processor: `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47`
+- Academic base circuit: `1`
+- Academic REF wrapper: `2`
+- CredentialVault: `0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9`
+- Official delivery adapter: `0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129`
+- Official TapeOut processor: `0x69F663931209096037474d7C20402232E5C762cA`
+- Official TapeOut circuit: `47`
+
+The complete transaction list, receipt status, policy event and browser proof
+are in [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md). The headline evidence is
+the successful paid delivery transaction
+`0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5`, which
+emitted `DeliveryPolicyEvaluated` with input `0x0f`, `allowed=true`, and
+version `8`. The public application is [transcripta.penipex.com](https://transcripta.penipex.com).
+
+Actual public workflow totals were `8,803,145` gas and
+`0.000176062908803145 OKB` in gas at `20,000,001 wei`. The recipient also paid
+the configured `0.0001 OKB` delivery fee; it remains accrued in the vault and
+was not withdrawn. Total workflow outlay including that application payment
+was `0.000276062908803145 OKB`.
+
+The deployment and on-chain workflow were signed with local encrypted Foundry
+keystores. No private key or keystore was uploaded to the VPS or browser. The
+hosted browser subsequently retrieved and decrypted the encrypted fictional
+transcript from the two independent local relay replicas, including while the
+university-service flag was unavailable. This storage is not official
+TapeRelay.
 
 ## What is deployed in the workflow
 
@@ -261,14 +295,16 @@ authorization and `0.0001 OKB` fee. No frontend key is required. Do not replace
 the placeholders until public addresses exist. The current customer-facing
 frontend remains frozen; this is deployment configuration only.
 
-## Remaining blockers
+## Remaining limitations
 
-- There are no public Transcripta deployment addresses or public transaction
-  hashes yet because broadcasting is intentionally awaiting approval.
-- Gas-unit values for the state-changing application calls are fork-based
-  estimates; they must be confirmed by the actual public receipts after an
-  approved run.
 - The independent processor is a separate implementation and must not be
   represented as the official TapeOut factory or official processor.
-- The repository's storage layer remains the existing encrypted storage
-  abstraction; this deployment package does not claim TapeRelay integration.
+- The X Layer public RPC does not expose `debug_traceTransaction`; the evidence
+  therefore uses mined receipts, emitted policy events, immutable adapter
+  wiring, and live read-only processor calls rather than a node-native call tree.
+- The storage layer remains the existing encrypted local-replica abstraction;
+  this deployment does not claim official TapeRelay integration or geographic
+  distribution.
+- The public browser write path is prepared for injected wallets. The recorded
+  public writes were executed by the approved encrypted Foundry keystores, and
+  the hosted browser proof covered public reads, decryption, and verification.

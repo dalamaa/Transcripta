@@ -1,8 +1,89 @@
 # Technical evidence
 
-All transaction evidence below is local Anvil state. No public transaction was broadcast.
+This file records the actual X Layer mainnet run completed on 2026-12-01. All
+academic data is fictional. Wallet secrets remain in encrypted local keystores
+and are not part of this repository.
 
-## Local X Layer fork execution
+## Public X Layer mainnet execution
+
+- Network: X Layer mainnet, chain ID `196`
+- RPC: `https://xlayerrpc.okx.com`
+- Fresh `eth_gasPrice`: `20,000,001 wei` (`0.020000001 gwei`)
+- Public application: [transcripta.penipex.com](https://transcripta.penipex.com)
+- Operator: `0xA133c85Fd2a9370b47EE00FE1f373153830b0596`
+- Fictional credential: `0x4ee739878e0fe1a4cc0313450e0b125d557325223e115daf3f770f6989e0dbcc`
+- Browser transcript hash: `0xa2719483b1228fbc14f8d4379c731465a81480b3a68ce4042ee94bd14df04a3c`
+- Recipient key ID: `0x072fc95644d12718338c58e5aca2cf26f55bb1a513011545116db5f9c85efb0c`
+
+| Deployed item | Address / identifier |
+|---|---|
+| Independent factory | `0x7430E66C296E5431E03f7965B39C661E62AdF68F` |
+| Independent processor | `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47` |
+| Academic base circuit | `1` |
+| Academic REF wrapper | `2` |
+| CredentialVault | `0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9` |
+| Official TapeOut adapter | `0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129` |
+| Official TapeOut processor | `0x69F663931209096037474d7C20402232E5C762cA` |
+| Official circuit | `47` |
+
+All public receipts returned status `0x1`. The principal transaction hashes
+are:
+
+| Action | Transaction hash | Gas used |
+|---|---|---:|
+| HOD funding | `0xf7e3dd87442362be6c9576b9818bf96bf0138850ae4493180ca9771d86a545c3` | 21,000 |
+| Dean funding | `0x421aecced0f3a7ff6763b1ed16722a3298e91d3caac19664c458e2981a8920c3` | 21,000 |
+| Registrar funding | `0x98a75be0bc289e3e2ceffd0e438832d903e43e5e9bf569ee1a7872b921514608` | 21,000 |
+| Graduate funding | `0x6ce2a32dbd91f785e642dab733614c13cd1dd6924ee033fdb27e7e9bb513473d` | 21,000 |
+| Factory deployment | `0x3c46869209b6f66b61cb642aeb22f1e625810964f1d37ae1327304823cb3654c` | 2,728,049 |
+| Processor creation | `0x45f85e765c23d389418ee751ecf1388b07831a9fbf7aca54c6a43ea69d159dab` | 2,304,684 |
+| Base academic circuit | `0xc0e2bfbfd9d6e4bf2dd3e2288e291d60a4b818b49eac4ba1c3611ba43f88276e` | 262,051 |
+| REF wrapper circuit | `0xf24105ede11f88ae4d351abd5bb7b9dd3280c5f725ab027d2a504413cfa0ae20` | 189,179 |
+| CredentialVault deployment | `0x46298035b42195e55a5b227acd51af08b81abfb85db42a20e784d7420e01e3e0` | 1,814,987 |
+| Official adapter deployment | `0x1f055c1c168aa34d4ee4a2046a66cc164fc7dde98b50e9769e81fae4d228bbd2` | 431,068 |
+| Delivery policy configuration | `0x5b777795975f28b6477f4471731413c5589b436d0430083a5bc288126dbcc531` | 47,343 |
+| Fictional credential creation | `0x8794f058f32d2c7d4b08d9b4fd9b708901c67ad145af8e0f28d8685470b2fe10` | 116,522 |
+| Issuer correction to browser hash | `0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e` | 41,898 |
+| HOD approval | `0xbcbea2fdd9e99fe1ead745e7ec67af88bd6498799a3931e45229aa13ff5f1a71` | 186,113 |
+| Dean approval | `0xa1a27f2e917da620d235756cc98d28ad61b8b1e5bbbe285fbc0241d38e3ece64` | 188,301 |
+| Registrar approval | `0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064` | 190,515 |
+| Recipient key registration | `0xa03169f5a885fc1ff77294ce4b5e31155b39b68dbc030a2854e1abedc22009ff` | 51,397 |
+| Paid delivery authorization | `0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5` | 167,038 |
+
+The public run used `8,803,145` gas in total, including four account-funding
+transfers and the correction transaction. At `20,000,001 wei` this was
+`0.000176062908803145 OKB` in gas. The graduate also transferred the application
+fee of `0.0001 OKB`, which remains in `CredentialVault.accruedPayments()`;
+including that payment, public workflow outlay was `0.000276062908803145 OKB`.
+
+The corrected public state is `0x00 → 0x01 → 0x03 → 0x07`, version `8`,
+not revoked. The final destination was the keccak commitment of
+`Eastlake Graduate School|records@eastlake.example`. The resulting authorization
+ID was `0x5880a7677ea8100752f13e72afaf58d0fb5a9121ecdecb22336562df25b16624`.
+
+The official processor and circuit were checked before deployment: bytecode was
+present, `circuitInfo(47)` returned `(4,1,0,3)`, and the adapter’s immutable
+`processor()`/`circuitId()` returned the official address and `47`. The final
+fact-derived policy preview returned `0x0f`; a live read-only call to the adapter
+from the vault returned `true`; official circuit component reads returned
+`0x01`, `0x00`, `0x00`; and the mined delivery transaction emitted
+`DeliveryPolicyEvaluated(inputs=0x0f, allowed=true, expectedVersion=8,
+currentVersion=8)`.
+
+The public RPC does not expose `debug_traceTransaction`, so a node-native
+call-tree trace is unavailable. The evidence above combines the successful
+mined receipt, the vault policy event, immutable adapter wiring, and live
+read-only calls; it does not claim an unavailable public opcode trace.
+
+The hosted browser proof completed normally and with the university service
+flag unavailable. The URL contained only the authorization reference. The
+encrypted relay response was `replicated-local`; original and retrieved payload
+hashes were both
+`0xd01a9bdcd56af5dead6fc7bb1487a60aa48ac3275ff0955376ec45b3875bc831`, and
+the browser decrypted and verified the fictional transcript with a
+non-exportable recipient key.
+
+## Historical local X Layer fork execution (development evidence)
 
 - Fork source: `https://xlayerrpc.okx.com`
 - Source chain ID: `196`
@@ -103,4 +184,13 @@ The 14 processor tests include differential calls to the MIT TAP-02 Python refer
 
 ## Boundaries
 
-The compatible processor is an independent implementation with documented storage/resource limits. It has not been deployed publicly and is not claimed to be the official TapeOut factory. Its factory registry does not accept official processors, so standards-compatible `REF` interoperability with the official processor remains unproven. The delivery adapter does call official circuit `47` in the local X Layer fork, but no public Transcripta deployment is claimed. Encrypted storage is an independent local replicated service used for the demo; no official TapeRelay integration is claimed.
+The compatible processor is an independent implementation with documented
+storage/resource limits. It is deployed at the public address listed above but
+is not the official TapeOut factory or official processor. Its factory registry
+does not accept official processors, so standards-compatible `REF`
+interoperability with the official processor remains unproven. The official
+delivery adapter and circuit 47 were used in the public delivery transaction;
+the independent processor and REF wrapper handled academic approval state.
+Encrypted storage is an independent local replicated service used by the
+hosted demo; no official TapeRelay integration, geographic distribution, or
+cloud-cost reduction claim is made.
