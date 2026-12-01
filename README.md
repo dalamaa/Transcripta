@@ -48,7 +48,7 @@ VERIFIGATE_REFERENCE=0x... node experiments/tamper-ciphertext-proof.mjs
 - [TapeOut-first architecture decision](docs/TAPEOUT_FIRST_ARCHITECTURE.md)
 - [TapeOut unique-capability audit](docs/TAPEOUT_UNIQUE_CAPABILITIES.md)
 - [Three-minute demo script](docs/DEMO_SCRIPT.md)
-- [Public X Layer deployment preparation and cost evidence](docs/PUBLIC_DEPLOYMENT.md)
+- [Public X Layer deployment record and cost evidence](docs/PUBLIC_DEPLOYMENT.md)
 
 Public browser-mode configuration and the wallet funding split are documented
 in [the public deployment guide](docs/PUBLIC_DEPLOYMENT.md). The frontend uses

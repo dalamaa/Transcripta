@@ -80,34 +80,34 @@ record is created.
 
 ## Gas evidence and cost model
 
-The three constructor estimates below were obtained from the live mainnet RPC.
-The other gas values are gas used by the already captured X Layer-mainnet fork
-execution using the same compiled bytecode and calldata. They are estimates,
-not public transaction receipts.
+The values below are actual public X Layer receipts from the run documented in
+`TECHNICAL_EVIDENCE.md`, except where explicitly marked as an estimate or
+optional local test value.
 
 | Transaction | Gas | Evidence | Role |
 | --- | ---: | --- | --- |
-| Compatible factory deployment | 2,750,867 | live `eth_estimateGas` | deployer |
-| `factory.createProcessor` | 2,259,906 | corrected fork receipt | deployer |
-| Base academic `processor.tapeout` | 262,051 | corrected fork receipt | deployer |
-| REF wrapper `processor.tapeout` | 189,179 | corrected fork receipt | deployer |
-| CredentialVault deployment | 1,830,317 | live `eth_estimateGas` | deployer |
-| Official TapeOut adapter deployment | 435,427 | live `eth_estimateGas` | deployer |
-| `setDeliveryPolicy` | 47,343 | corrected fork receipt | deployer |
-| `createCredential` | 116,522 | corrected fork receipt | issuer/deployer |
-| Recipient key registration | 51,397 | corrected fork receipt | recipient |
-| HOD approval | 186,113 | corrected fork receipt | HOD |
-| Dean approval | 188,301 | corrected fork receipt | Dean |
-| Registrar approval | 190,515 | corrected fork receipt | Registrar |
-| `requestDelivery` | 167,038 | corrected fork receipt with fact-derived inputs | recipient |
+| Compatible factory deployment | 2,728,049 | public receipt | deployer |
+| `factory.createProcessor` | 2,304,684 | public receipt | deployer |
+| Base academic `processor.tapeout` | 262,051 | public receipt | deployer |
+| REF wrapper `processor.tapeout` | 189,179 | public receipt | deployer |
+| CredentialVault deployment | 1,814,987 | public receipt | deployer |
+| Official TapeOut adapter deployment | 431,068 | public receipt | deployer |
+| `setDeliveryPolicy` | 47,343 | public receipt | deployer |
+| `createCredential` | 116,522 | public receipt | issuer/deployer |
+| Issuer correction | 41,898 | public receipt | issuer |
+| Recipient key registration | 51,397 | public receipt | recipient |
+| HOD approval | 186,113 | public receipt | HOD |
+| Dean approval | 188,301 | public receipt | Dean |
+| Registrar approval | 190,515 | public receipt | Registrar |
+| `requestDelivery` | 167,038 | public receipt with fact-derived inputs | recipient |
 | `withdrawPayments` (optional) | 61,889 | successful local unit-test call trace | owner |
 
 At the captured `20,000,001 wei` gas quote:
 
 | Scenario | Gas | Gas cost | Application payment | Combined OKB |
 | --- | ---: | ---: | ---: | ---: |
-| Deployment + approvals + delivery | 8,674,976 | `0.000173499528674976` | `0.0001` | `0.000273499528674976` |
-| Same, including withdrawal | 8,736,865 | `0.000174737308736865` | `0.0001` | `0.000274737308736865` |
+| Actual public run, including four funding transfers and correction | 8,803,145 | `0.000176062908803145` | `0.0001` | `0.000276062908803145` |
+| Optional `withdrawPayments` (not run) | 61,889 | `0.000001237780061889` | — | add to gas only |
 
 The payment is transferred to the vault and is not gas. USD is intentionally
 not stated here because the quote is volatile; pass `OKB_USD` to the read-only
@@ -116,9 +116,8 @@ estimator if a current operator-supplied conversion is required.
 The minimum total funding for the full one-credential demonstration is the
 combined amount plus a safety margin for quote movement and gas-estimate
 variation. A practical approval ceiling of `0.001 OKB` is more than the
-measured estimate, but the current measured requirement is about
-`0.000263 OKB`. This is a funding recommendation, not a request to fund or
-broadcast.
+measured public gas plus application payment of `0.000276062908803145 OKB`.
+This is a historical funding result, not a request to fund or broadcast.
 
 The minimum per-wallet split, if each actor funds its own transactions, is:
 
@@ -130,7 +129,7 @@ The minimum per-wallet split, if each actor funds its own transactions, is:
 
 These figures exclude a separately chosen safety buffer.
 
-## Commands prepared for explicit approval
+## Reproducible deployment commands
 
 Keep private keys in the local encrypted keystores. Never put them in
 `.env.example`, the frontend, source control, the VPS or chat. The deployment
@@ -168,7 +167,7 @@ forge script script/FundDemoAccounts.s.sol:FundDemoAccounts \
   --keystore "$WALLET_DIR/operator" \
   --password "$(keystore_password operator)"
 
-# Broadcast only after a separate explicit approval and final quote review.
+# Do not rerun this against the already deployed public addresses.
 forge script script/DeployVerifiGateMainnet.s.sol:DeployVerifiGateMainnet \
   --rpc-url "$XLAYER_RPC_URL" --chain-id 196 --broadcast \
   --keystore "$WALLET_DIR/operator" \
@@ -207,14 +206,14 @@ forge script script/WithdrawPayments.s.sol:WithdrawPayments \
   --password "$(keystore_password operator)"
 ```
 
-The scripts refuse to run unless `DEPLOYMENT_APPROVED=true`; the commands above
-are intentionally not run in this preparation task. A public run should save
-each Foundry receipt, transaction hash, contract address and event log. The
-expected evidence is: factory/processor/circuit identifiers, vault and adapter
-addresses, `CredentialCreated`, three ordered `ApprovalRecorded` events whose
-state ends at `0x07`, a `DeliveryAuthorized` event containing the recipient,
-destination, transcript hash and chain-bound authorization id, and optionally
-`PaymentsWithdrawn`.
+The scripts refuse to run unless `DEPLOYMENT_APPROVED=true`. The successful run
+saved each receipt, transaction hash, contract address and event log. The
+recorded evidence is: factory/processor/circuit identifiers, vault and adapter
+addresses, `CredentialCreated`, correction, three ordered `ApprovalRecorded`
+events whose state ends at `0x07`, a `DeliveryAuthorized` event containing the
+recipient, destination, transcript hash and chain-bound authorization id, and
+the live official circuit-47 policy decision. `PaymentsWithdrawn` was not run;
+the `0.0001 OKB` payment remains accrued in the vault.
 
 ## Public browser mode
 
