@@ -50,6 +50,14 @@ are:
 | Recipient key registration | `0xa03169f5a885fc1ff77294ce4b5e31155b39b68dbc030a2854e1abedc22009ff` | 51,397 |
 | Paid delivery authorization | `0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5` | 167,038 |
 
+Explorer links: [factory deployment](https://www.oklink.com/xlayer/tx/0x3c46869209b6f66b61cb642aeb22f1e625810964f1d37ae1327304823cb3654c),
+[CredentialVault deployment](https://www.oklink.com/xlayer/tx/0x46298035b42195e55a5b227acd51af08b81abfb85db42a20e784d7420e01e3e0),
+[issuer correction](https://www.oklink.com/xlayer/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e),
+[HOD approval](https://www.oklink.com/xlayer/tx/0xbcbea2fdd9e99fe1ead745e7ec67af88bd6498799a3931e45229aa13ff5f1a71),
+[Dean approval](https://www.oklink.com/xlayer/tx/0xa1a27f2e917da620d235756cc98d28ad61b8b1e5bbbe285fbc0241d38e3ece64),
+[Registrar approval](https://www.oklink.com/xlayer/tx/0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064), and
+[paid delivery](https://www.oklink.com/xlayer/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5).
+
 The public run used `8,803,145` gas in total, including four account-funding
 transfers and the correction transaction. At `20,000,001 wei` this was
 `0.000176062908803145 OKB` in gas. The graduate also transferred the application
