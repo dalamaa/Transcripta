@@ -1,0 +1,113 @@
+{
+  "manifestVersion": 1,
+  "updatedAt": "2026-12-03",
+  "presentation": "Transcripta Phase 1",
+  "reviewOnlyDirectory": "private/transcripta-presentation-problems/",
+  "publicIntegration": {
+    "status": "blocked_pending_rights_clearance",
+    "expectedDirectory": "frontend/public/demo/images/problems/",
+    "note": "The raw downloads are retained privately and unchanged. No public copy was made because the CDN URLs do not establish the original creator, license, or permission for public use."
+  },
+  "assets": [
+    {
+      "key": "lost-opportunities",
+      "presentationPath": "/demo/images/problems/lost-opportunities.jpg",
+      "sourceUrl": "https://images.openai.com/static-rsc-4/7fpPLyFge9e0qKW94L-vWc_lODULYCF1KKxoFfSIQJMoGFC3yuYYwbC_a8o3GijCtZzvTiSx8gOjrk9Cx0mv7pDaSa_THE95U6-gvhnxH7PjmeGuEem_tfj8PUKevhG8yRWxvsdO71dp6ANRCbuJTgUWqCgSM9BCThA8jONf65-u3RDk_FpNMMW5r8wSuoFO?purpose=fullsize",
+      "retrieval": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "fileSizeBytes": 55721,
+        "dimensions": "1024x576",
+        "sha256": "ca8ae97f1917660c0686eeacb07d8981ad1201fabe11b359179f8ef0ce3ae565",
+        "verifiedDecodable": true,
+        "rawFile": "private/transcripta-presentation-problems/lost-opportunities.download"
+      },
+      "rights": {
+        "status": "unverified",
+        "originalSource": null,
+        "license": null,
+        "assessment": "The response identifies an OpenAI CDN delivery URL but provides no original publisher, creator, license, or public-use grant."
+      }
+    },
+    {
+      "key": "repetitive-processing",
+      "presentationPath": "/demo/images/problems/repetitive-processing.jpg",
+      "sourceUrl": "https://images.openai.com/static-rsc-4/s1dlaWx0rl-u9yQLT2gSm7hU6aNtBYXK_GTis7O9K1hC6IhNXj0De6xAB9nvrnXEej36vyUmR2ILJBgKFX1dIX4UPV8ShCYnRHrrjge54Yg8khuR9ADzeTbBOYaqnxUWWhWY9mARPChFOtknLYsrK7NQXpOHaP6Y2B60KAhEtK_ebzLpaqjs7a54ClA3YCL8?purpose=fullsize",
+      "retrieval": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "fileSizeBytes": 72490,
+        "dimensions": "640x640",
+        "sha256": "00dba6ae5e96d5c012fbb1c9302285f617cbf13021ed52892c192739d08d5f93",
+        "verifiedDecodable": true,
+        "rawFile": "private/transcripta-presentation-problems/repetitive-processing.download"
+      },
+      "rights": {
+        "status": "unverified",
+        "originalSource": null,
+        "license": null,
+        "assessment": "The response identifies an OpenAI CDN delivery URL but provides no original publisher, creator, license, or public-use grant."
+      }
+    },
+    {
+      "key": "corruption-revenue-leakage",
+      "presentationPath": "/demo/images/problems/corruption-revenue-leakage.jpg",
+      "sourceUrl": "https://images.openai.com/static-rsc-4/EGHzaYXL5_EjNnVF0bPpGIooB9CocLGWBcAlY7CpGCuPjkr_zTGYUPf5m0vAR_9GZgU44_QSmK65Oz1BVCXfESH4HnsMDT4axBjaPmOvLbb5fgC9a8gUt76HlKKI3hdp-V9pg15W99WuTDYmIS4ASk2JEKDLm_Wh233fJNzpSNhF52doOagkSTI0_W48d_re?purpose=fullsize",
+      "retrieval": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "fileSizeBytes": 55151,
+        "dimensions": "600x399",
+        "sha256": "f3cc6416a4a95219e0aea4ce1d2cc040374092b39d984acee80848313914db25",
+        "verifiedDecodable": true,
+        "rawFile": "private/transcripta-presentation-problems/corruption-revenue-leakage.download"
+      },
+      "rights": {
+        "status": "unverified",
+        "originalSource": null,
+        "license": null,
+        "assessment": "The response identifies an OpenAI CDN delivery URL but provides no original publisher, creator, license, or public-use grant."
+      }
+    },
+    {
+      "key": "record-manipulation",
+      "presentationPath": "/demo/images/problems/record-manipulation.jpg",
+      "sourceUrl": "https://images.openai.com/static-rsc-4/vfrUV0jGiiUUqS6PUcBq_WW7mIxBQrA473EZgkycgheQ2TL0_EZimf85JzXI0SJB_n30cPWTaQIOxMhU-FH1-xaYUO1KY71en0B2f0bWbcO2amPb5Z145voX6HW6-cUMnk0FVPkEdWENz6ECI3Zqk052HOxmyDk_AbchpjJ40BenDNH_JBTEUfpppdzV0lG7?purpose=fullsize",
+      "retrieval": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "fileSizeBytes": 73746,
+        "dimensions": "1200x675",
+        "sha256": "32346a44427ddeb7d02d1685563a270c890e1507764be0fb134eacf6d635a8d2",
+        "verifiedDecodable": true,
+        "rawFile": "private/transcripta-presentation-problems/record-manipulation.download"
+      },
+      "rights": {
+        "status": "unverified",
+        "originalSource": null,
+        "license": null,
+        "assessment": "The response identifies an OpenAI CDN delivery URL but provides no original publisher, creator, license, or public-use grant."
+      }
+    },
+    {
+      "key": "infrastructure-interruptions",
+      "presentationPath": "/demo/images/problems/infrastructure-interruptions.jpg",
+      "sourceUrl": "https://images.openai.com/static-rsc-4/ekYLmPJXkwe8kmazIXahukkrhuyVj7PcfxKao0U_zrY5YlUg_YQinKmH2pU0E8SN3DEH2b9Aw6QXbwgqbq4nETKv86Kuoo_awwWSVZRnAZy6bwU8cQYxxJ3etUndrtx5aEZFe6wGfwufIv_hXZK8cvDY9Qjv0dSfgnUC_iSH-NA?purpose=inline",
+      "retrieval": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "fileSizeBytes": 26312,
+        "dimensions": "960x551",
+        "sha256": "c005bd983db2f58abad943a82423d5080898a16afc1f8f8cbb06c7e4556153fc",
+        "verifiedDecodable": true,
+        "rawFile": "private/transcripta-presentation-problems/infrastructure-interruptions.download"
+      },
+      "rights": {
+        "status": "unverified",
+        "originalSource": null,
+        "license": null,
+        "assessment": "The response identifies an OpenAI CDN delivery URL but provides no original publisher, creator, license, or public-use grant."
+      }
+    }
+  ]
+}
