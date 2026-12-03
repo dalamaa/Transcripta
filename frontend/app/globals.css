@@ -66,13 +66,14 @@ h1, h2, h3, p { margin: 0; }
 .marketing-nav a:hover { color: var(--navy-950); }
 .marketing-actions { align-items: center; display: flex; gap: 20px; }
 .marketing-actions .text-link { color: var(--slate); font-size: 12px; }
-.hero-section { align-items: center; display: grid; gap: clamp(46px, 8vw, 105px); grid-template-columns: minmax(0, .9fr) minmax(400px, 1.1fr); min-height: 650px; padding-bottom: 75px; padding-top: 70px; }
+.hero-section { align-items: center; display: grid; gap: clamp(36px, 5vw, 64px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; padding-bottom: 56px; padding-top: 32px; }
 .hero-copy { position: relative; z-index: 1; }
 .eyebrow-pill { align-items: center; background: var(--emerald-soft); border: 1px solid #c8ecdc; border-radius: 999px; color: #08724d; display: inline-flex; font-size: 11px; font-weight: 700; gap: 8px; padding: 7px 12px; }
 .eyebrow-dot { background: var(--emerald); border-radius: 50%; height: 7px; width: 7px; }
 .hero-copy h1 { color: var(--navy-950); font-size: clamp(42px, 5.6vw, 75px); font-weight: 700; letter-spacing: -.072em; line-height: 1.04; margin-top: 24px; max-width: 670px; }
 .hero-copy h1 span { color: var(--blue); }
 .hero-lead { color: var(--slate); font-size: 18px; line-height: 1.65; margin-top: 23px; max-width: 540px; }
+.hero-usp span { white-space: nowrap; }
 .hero-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-note { align-items: center; color: var(--slate); display: flex; font-size: 12px; gap: 8px; margin-top: 24px; }
 .hero-note svg { color: var(--emerald); }
