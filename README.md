@@ -19,6 +19,24 @@ The outage claim applies to previously issued or authorized records and still re
 Live application: [transcripta.penipex.com](https://transcripta.penipex.com)<br>
 Source: [github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)
 
+## Built for universities. Powered by Web3.
+
+Transcripta is a B2B managed academic infrastructure service. Universities are the paying customers; students and graduates are the beneficiaries and end users; receiving institutions, employers and credential evaluators are verification stakeholders.
+
+The target institution is a traditional university that does not need blockchain expertise. Transcripta's job is not to teach academic staff about cryptocurrency. It is to make useful blockchain-backed accountability feel like an ordinary academic workflow. Staff work with records, approvals and corrections. Graduates request deliveries. Recipients verify results. Transcripta would manage the underlying chain operations, TapeOut resources, monitoring and support under an institutional service agreement.
+
+| Stakeholder | Value from adoption |
+| --- | --- |
+| Universities | Approve once, reduce repeated processing, preserve legitimate transcript revenue and keep an attributable correction and delivery history. |
+| Graduates | Request already-approved transcripts for new destinations without repeating the Registrar approval sequence. |
+| Transcripta | Operate recurring institutional infrastructure and delivery services under proposed subscription, onboarding and transaction-based models. |
+| X Layer | Gain recurring institutional transactions for record registration, approvals, corrections, revocation and paid delivery outside the existing crypto-native audience. |
+| TapeOut | Provides a demonstrated official circuit policy use case in a real academic workflow, with a potential path to compatible policy circuits and, subject to suitability and economics, TapeRelay. |
+
+The MVP already abstracts contract reads, role checks, policy inputs, transaction confirmation and explorer links behind the university and graduate portals. It still exposes injected-wallet connection, X Layer network switching, user signatures, OKB gas and the demonstrated OKB delivery fee. Embedded wallets or passkeys, sponsored transactions, Transcripta-managed gas and TapeOut resources, local-currency billing, institutional settlement and enterprise recovery are proposed commercial abstractions, not current features. Individual academic identities would remain attributable; a single unrestricted company wallet would not replace institutional role separation.
+
+The intended adoption path is progressive: verify the institution, agree roles and academic policy, start with one department or graduating cohort, import selected records, train staff on the existing academic workflow, activate graduate delivery, measure turnaround and reconciliation, then expand. This continuity-layer model avoids requiring an immediate system-wide migration from an existing student-information system. See the [institution onboarding guide](docs/INSTITUTION_ONBOARDING.md) and the detailed [ecosystem value record](docs/ECOSYSTEM_VALUE.md).
+
 ## Why it matters
 
 Universities keep legitimate transcript revenue while reducing repeated processing, manual record handling and opportunities for unofficial collection. Graduates receive faster access to records already approved by the institution, with fewer visits and fewer repeated approval steps. Recipients can check the approved record, recipient binding and document integrity against public chain state.
@@ -65,15 +83,15 @@ Universities can adopt Transcripta in three ways:
 - **Dedicated transcript infrastructure:** keep the student-information system but move transcript approval, payment, delivery and verification to Transcripta.
 - **Primary transcript platform:** use Transcripta for institutions moving away from manual or fragmented transcript processes.
 
-The MVP has not integrated a real university system. The recommended first pilot is one Nigerian university and one graduating cohort, measured by turnaround time, processing workload, correction rates, payment reconciliation, availability, graduate satisfaction and operating cost.
+The MVP has not integrated a real university system or provided self-service multi-university onboarding. The recommended first pilot is one Nigerian university and one graduating cohort, measured by turnaround time, processing workload, correction rates, payment reconciliation, availability, graduate satisfaction and operating cost. The commercial onboarding model is progressive: institutional verification, role and policy configuration, a limited cohort, staff training, graduate activation and measured expansion.
 
 Administrator instructions are in [docs/INSTITUTION_ONBOARDING.md](docs/INSTITUTION_ONBOARDING.md). The Nigeria problem evidence is in [docs/NIGERIA_CASE_STUDY.md](docs/NIGERIA_CASE_STUDY.md).
 
 ## Commercial model
 
-Proposed models are institutional licensing, implementation and integration fees, optional transaction revenue sharing, and support or maintenance. These are not current commercial arrangements.
+Transcripta is positioned as managed academic infrastructure rather than a one-time software sale. Proposed models are institutional subscriptions, onboarding and integration fees, transaction-based service revenue, optional revenue sharing, and support or maintenance. A low-upfront-cost pilot could let a university retain legitimate transcript revenue while Transcripta manages the underlying infrastructure expense. These are proposed models, not current commercial arrangements.
 
-Illustrative scale only: `5,000 graduates × 2 destinations × ₦15,000 = ₦150,000,000` gross annual transcript revenue. This is not actual revenue or a forecast.
+Illustrative scale only: `10 universities × 5,000 graduates × 2 destinations × ₦15,000 = ₦1.5 billion` gross annual institutional transcript revenue. This is not actual revenue, customer demand or a forecast. The assumptions and ecosystem transaction scenario are documented in [docs/ECOSYSTEM_VALUE.md](docs/ECOSYSTEM_VALUE.md).
 
 The demonstrated payment is an on-chain OKB payment accrued in CredentialVault. It has not been converted to Naira or settled to a university bank account. The vault payment history and withdrawal permissions are documented in the public evidence record.
 

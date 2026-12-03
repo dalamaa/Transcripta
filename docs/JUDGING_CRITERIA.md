@@ -1,6 +1,6 @@
 # X Layer TapeOut Accelerate alignment
 
-Source reviewed: [official Build X Series page](https://web3.okx.com/xlayer/build-x-series), accessed 2026-12-01. The page lists the event window as 16 October 2026 to 7 December 2026, 23:59 UTC, and says submissions are made through the linked form. This is an evidence map, not a guarantee of eligibility or selection.
+Source reviewed: [official Build X Series page](https://web3.okx.com/xlayer/build-x-series), accessed 2026-12-02. The page lists the event window as 16 October 2026 to 7 December 2026, 23:59 UTC, and says submissions are made through the linked form. This is an evidence map, not a guarantee of eligibility or selection.
 
 ## Published participation requirements
 
@@ -17,9 +17,9 @@ The official FAQ says not all functionality must run inside a circuit, projects 
 
 ### 1. User Value and Commercial Potential
 
-**Evidence:** [Nigeria case study](NIGERIA_CASE_STUDY.md), institutional adoption paths, proposed licensing/integration/support models, demonstrated payment accrual and public delivery workflow.
+**Evidence:** [Nigeria case study](NIGERIA_CASE_STUDY.md), [institution onboarding](INSTITUTION_ONBOARDING.md), proposed managed-service licensing/integration/support models, demonstrated payment accrual and public delivery workflow.
 
-**Assessment:** Strong problem evidence and a plausible institutional buyer. No paying customer, university integration or revenue is claimed.
+**Assessment:** Strong problem evidence and a plausible institutional buyer. The continuity-layer model gives traditional universities a progressive path without immediate system-wide migration. The MVP still exposes wallets, signatures, OKB and deployment-time role configuration; no paying customer, university integration or revenue is claimed.
 
 ### 2. Innovation
 
@@ -29,15 +29,15 @@ The official FAQ says not all functionality must run inside a circuit, projects 
 
 ### 3. Ecosystem Integration
 
-**Evidence:** official X Layer processor `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, adapter policy event, independent processor on X Layer, circuit IDs `1` and `2`, and public transaction evidence.
+**Evidence:** official X Layer processor `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, mandatory adapter policy event, independent processor on X Layer, circuit IDs `1` and `2`, public transaction evidence and the [ecosystem value record](ECOSYSTEM_VALUE.md). Read-only checks on 2026-12-02 confirmed chain ID `196`, factory registration, circuit metadata `(4,1,0,3)` and `eval(47, 0x03) = 0x01`.
 
-**Assessment:** Meaningful official integration is present in delivery authorization. TapeRelay is not used and is not claimed. The independent processor is not official and is documented separately.
+**Assessment:** Meaningful official integration is present in delivery authorization. The current circuit evaluation consumes X Layer gas but is not claimed to create an automatic TapeOut payment. TapeRelay is not used and is not claimed. The independent processor is not official and is documented separately. Future circuit fabrication, transistor demand and TapeRelay adoption remain conditional on protocol economics and suitability.
 
 ### 4. Product Readiness and User Experience
 
 **Evidence:** hosted URL, fictional record workflow, ordered role states, payment flow, recipient verification, error states, encrypted retrieval and public explorer links. Frontend build passed.
 
-**Assessment:** Functional hackathon MVP. Privileged institutional wallets, browser identity recovery, production storage redundancy and real SIS integration remain blockers to production readiness.
+**Assessment:** Functional hackathon MVP. Privileged institutional wallets, visible OKB requirements, browser identity recovery, production storage redundancy, enterprise onboarding and real SIS integration remain blockers to production readiness. Blockchain complexity is reduced in the workflow but not yet commercially absorbed.
 
 ### 5. Demo Video
 
@@ -53,3 +53,7 @@ The official FAQ says not all functionality must run inside a circuit, projects 
 - Confirm the final deadline and any event-specific wording immediately before submission.
 
 No outcome or eligibility guarantee is made here.
+
+## Ecosystem value boundary
+
+Transcripta's current value to X Layer is recurring institutional transaction activity: record registration, corrections, three accountable approvals, recipient-key registration, revocation and paid delivery. Its current value to TapeOut is mandatory use of an official circuit in delivery authorization plus a separately documented compatible academic processor. The [ecosystem value record](ECOSYSTEM_VALUE.md) distinguishes network gas, application payments, circuit-creation fees, transistor-resource economics and possible future commercial arrangements. It makes no claim that ordinary circuit evaluation pays TapeOut or that adoption guarantees protocol revenue.

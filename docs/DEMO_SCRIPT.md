@@ -10,7 +10,7 @@ Show the landing page headline: **Your transcript. Without the wait.**
 
 ## 0:20–0:45 — The institutional promise
 
-“Universities are our customers. Transcripta lets them approve a record once, preserve legitimate transcript revenue, and make approvals, corrections and payments traceable. Graduates are the beneficiaries; receiving institutions verify the result.”
+“Universities are our customers. Transcripta is managed academic infrastructure for institutions that do not need blockchain expertise. A pilot can start with one department alongside the existing student-information system. Staff approve a record once, preserve legitimate transcript revenue, and make approvals, corrections and payments traceable. Graduates are the beneficiaries; receiving institutions verify the result.”
 
 Open the institution portal with the fictional Northbridge University workspace.
 
@@ -32,6 +32,8 @@ Switch to the graduate workspace. Enter a fictional receiving institution and em
 
 Say: “Once approved, the graduate chooses a destination. The Registrar does not sign this same credential again.”
 
+Add: “The current demo uses wallet signatures and OKB. A commercial service would absorb that complexity through managed gas, familiar authentication and local-currency settlement, while keeping individual officer accountability.”
+
 ## 2:05–2:30 — TapeOut evidence
 
 Open **Developer notes** or the judge guide. Point to official processor `0x69F...62cA`, circuit `47`, and the public delivery transaction. Explain:
@@ -44,4 +46,4 @@ Do not claim an opcode trace; show the receipt and `DeliveryPolicyEvaluated` eve
 
 Open the enrolled verification browser and show the verified result, document hash and public delivery link. Toggle the university-service outage flag and show that the already authorized lookup still passes.
 
-Say: “The browser decrypts ciphertext with its enrolled identity and checks the approved hash and authorization against public state. This MVP does not claim official TapeRelay, geographic storage or production key recovery. It proves the core continuity and accountability workflow on X Layer.”
+Say: “The browser decrypts ciphertext with its enrolled identity and checks the approved hash and authorization against public state. This MVP creates genuine X Layer activity and requires official TapeOut circuit 47 for delivery. It does not claim official TapeRelay, geographic storage or production key recovery. It proves the core continuity and accountability workflow and a credible managed-service path for universities.”

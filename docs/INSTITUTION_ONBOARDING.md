@@ -8,6 +8,27 @@ Transcripta is an institutional credential continuity layer. A university valida
 
 The public demonstration uses Northbridge University and fictional records. It is not connected to a real student information system.
 
+## Adoption without blockchain expertise
+
+The intended buyer is a traditional university. Academic staff should be trained on validation, approvals, corrections and exception handling, not on cryptocurrency infrastructure. Transcripta is intended to operate the application, chain configuration, protocol resources, monitoring and support as a managed service while preserving individual officer accountability.
+
+The current hosted MVP still requires an injected wallet, X Layer network switching, user signatures, OKB for gas and the demonstrated OKB delivery fee. Role wallets and policy addresses are configured through deployment procedures, and recipient encryption identity is created in the browser. Embedded wallets or passkeys, sponsored transactions, Transcripta-managed gas, local-currency billing, institution-controlled bank settlement and enterprise key recovery are proposed commercial capabilities, not current features.
+
+## Progressive onboarding path
+
+An institution can adopt the continuity-layer model without replacing its student-information system immediately:
+
+1. Complete institutional verification and agree accountable roles and service terms.
+2. Configure the issuer, HOD, Dean, Registrar and academic policy.
+3. Start with one department or graduating cohort.
+4. Import or prepare selected records and validate local grading and correction procedures.
+5. Train staff on the ordinary academic workflow.
+6. Activate graduate delivery and recipient verification.
+7. Measure turnaround, processing workload, correction rates, payment reconciliation, availability, satisfaction and operating cost.
+8. Expand progressively after the institution accepts the results.
+
+The MVP supports the workflow and evidence for fictional data, but it does not provide self-service multi-university onboarding, a production SIS connector or an existing university pilot.
+
 ## Administrator workflow
 
 ### 1. Configure the institution and roles

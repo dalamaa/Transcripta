@@ -24,15 +24,19 @@ The public workflow uses official TapeOut circuit 47 for the delivery policy and
 - Beneficiaries: graduates who need records for further study, scholarships or employment.
 - Verification stakeholders: receiving universities, employers and credential evaluators.
 
+Transcripta is positioned as a B2B managed academic infrastructure service for traditional universities that may have no Web3 expertise. The commercial product would abstract wallet operations, gas, TapeOut resource management, monitoring and support while preserving attributable identities for individual academic officers. The current MVP still requires injected wallets, user signatures, X Layer and OKB; embedded wallets, sponsored transactions, local-currency billing and institution-controlled settlement are proposed, not implemented.
+
 ## Customer acquisition and retention
 
 Start with one Nigerian university and one graduating cohort. Approach the Registrar, academic affairs leadership, Bursar and ICT Director with a continuity-layer pilot alongside the existing student-information system. Measure turnaround time, workload, correction rates, payment reconciliation, availability, satisfaction and operating cost. Universities pay because they retain transcript revenue, reduce repetitive processing and improve accountability. New cohorts, alumni and multiple destinations create recurring demand.
+
+Onboarding is intended to be progressive: verify the institution, configure roles and policy, start with one department or cohort, train staff on ordinary academic workflows, activate delivery, measure results and expand. This avoids requiring an immediate system-wide migration.
 
 No partnership, paying customer or institutional endorsement is claimed today.
 
 ## Revenue model
 
-Proposed institutional licensing, implementation/integration fees, optional transaction revenue sharing and support/maintenance. The demonstrated OKB fee is a technical payment mechanism only; there is no Naira or bank settlement integration.
+Transcripta is intended to be managed infrastructure rather than a one-time software sale. Proposed institutional subscriptions, onboarding/integration fees, transaction-based service revenue, optional transaction revenue sharing and support/maintenance would let Transcripta manage underlying infrastructure costs while universities retain legitimate transcript revenue. The demonstrated OKB fee is a technical payment mechanism only; there is no Naira, invoicing or bank settlement integration.
 
 ## TapeOut and X Layer integration
 
@@ -40,6 +44,10 @@ Proposed institutional licensing, implementation/integration fees, optional tran
 - Official integration: `VerifiGateTapeOutAdapter` is the mandatory delivery policy gate. The public delivery transaction called the adapter and emitted a policy decision event with fact-derived input `0x0f` and `allowed=true`.
 - Independent processor: `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47`, academic circuits `1` and `2`. This is an independent TAP-02-compatible implementation, not an official TapeOut processor.
 - TapeRelay: not integrated and not claimed.
+
+The official circuit-47 evaluation is mandatory in the delivery authorization path. It creates genuine X Layer protocol usage inside an academic transaction, but ordinary evaluation is not claimed to pay TapeOut directly. Tapeout fees and transistor-resource requirements apply to circuit creation under the deployed implementation. See [ECOSYSTEM_VALUE.md](ECOSYSTEM_VALUE.md) for the current read-only economic evidence and official protocol sources.
+
+Illustrative only: 10 universities with 5,000 graduates, two paid deliveries per graduate and three approvals per graduate could represent 250,000 annual approval-plus-delivery transactions under the current individual-transaction model. This is not current customer or revenue evidence and does not imply one new circuit per graduate.
 
 ## Public evidence
 
