@@ -483,14 +483,15 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 620px) {
-  .marketing-container { width: min(100% - 34px, 1160px); }
-  .marketing-header { gap: 12px; min-height: 68px; padding: 0 17px; }
+  .marketing-container { max-width: 100%; width: calc(100% - 34px); }
+  .marketing-header { gap: 10px; max-width: 100%; min-height: 68px; overflow: hidden; padding: 0 17px; width: 100%; }
   .marketing-header .brand-lockup { flex: 1 1 auto; min-width: 0; }
   .marketing-actions { flex: 0 0 auto; }
-  .marketing-actions .button { font-size: 12px; min-height: 38px; padding: 0 10px; }
+  .marketing-actions .button { font-size: 11px; min-height: 38px; padding: 0 9px; white-space: nowrap; }
   .hero-section { padding-top: 42px; }
-  .hero-copy h1 { font-size: 43px; max-width: 100%; overflow-wrap: anywhere; }
-  .hero-lead { font-size: 15px; }
+  .hero-copy { max-width: 100%; min-width: 0; }
+  .hero-copy h1 { font-size: 40px; max-width: 100%; overflow-wrap: normal; }
+  .hero-lead { font-size: 15px; max-width: 100%; overflow-wrap: anywhere; }
   .hero-actions { align-items: stretch; flex-direction: column; }
   .hero-actions .button { width: 100%; }
   .hero-visual { min-height: 360px; }
