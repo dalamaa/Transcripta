@@ -25,22 +25,58 @@ import {
   type CSSProperties,
 } from "react";
 
-type SceneId = "promise" | "problem" | "transformation";
+type SceneId =
+  | "promise"
+  | "problem"
+  | "transformation"
+  | "graduate-request"
+  | "payment-confirmed"
+  | "registrar-overview"
+  | "record-lookup"
+  | "tapeout-delivery"
+  | "recipient-notification"
+  | "recipient-verification"
+  | "missing-record"
+  | "resumed-delivery";
+
+type PhaseId = "Phase 1" | "Phase 2";
 
 type Scene = {
   id: SceneId;
   label: string;
   start: number;
   end: number;
+  phase: PhaseId;
 };
 
 const scenes: Scene[] = [
-  { id: "promise", label: "Product promise", start: 0, end: 8 },
-  { id: "problem", label: "The problem", start: 8, end: 33 },
-  { id: "transformation", label: "Transformation", start: 33, end: 38 },
+  { id: "promise", label: "Product promise", start: 0, end: 6, phase: "Phase 1" },
+  { id: "problem", label: "The problem", start: 6, end: 26, phase: "Phase 1" },
+  { id: "transformation", label: "Transformation", start: 26, end: 30, phase: "Phase 1" },
+  { id: "graduate-request", label: "Graduate request", start: 30, end: 38, phase: "Phase 2" },
+  { id: "payment-confirmed", label: "Local test payment", start: 38, end: 45, phase: "Phase 2" },
+  { id: "registrar-overview", label: "Registrar overview", start: 45, end: 52, phase: "Phase 2" },
+  { id: "record-lookup", label: "Automatic record lookup", start: 52, end: 61, phase: "Phase 2" },
+  { id: "tapeout-delivery", label: "TapeOut delivery authorization", start: 61, end: 69, phase: "Phase 2" },
+  { id: "recipient-notification", label: "Recipient notification", start: 69, end: 76, phase: "Phase 2" },
+  { id: "recipient-verification", label: "Recipient verification", start: 76, end: 84, phase: "Phase 2" },
+  { id: "missing-record", label: "Missing record exception", start: 84, end: 91, phase: "Phase 2" },
+  { id: "resumed-delivery", label: "Original request resumes", start: 91, end: 94, phase: "Phase 2" },
 ];
 
-const TOTAL_DURATION = 38;
+const TOTAL_DURATION = 94;
+
+const phase2Routes: Record<Extract<SceneId, `${string}-${string}`>, string> = {
+  "graduate-request": "/demo?workspace=graduate&section=requests",
+  "payment-confirmed": "/demo?workspace=graduate&section=requests",
+  "registrar-overview": "/demo?workspace=institution&section=overview",
+  "record-lookup": "/demo?workspace=institution&section=records&record=CFU-2025-0387",
+  "tapeout-delivery": "/demo?workspace=institution&section=deliveries",
+  "recipient-notification": "/demo?workspace=graduate&section=requests",
+  "recipient-verification": "/recipient",
+  "missing-record": "/demo?workspace=institution&section=attention",
+  "resumed-delivery": "/demo?workspace=institution&section=deliveries",
+};
 
 const problemItems = [
   {
@@ -161,7 +197,7 @@ function PromiseScene() {
 }
 
 function ProblemScene({ progress }: { progress: number }) {
-  const visibleCount = Math.min(5, Math.max(0, Math.floor(progress * 5) + 1));
+  const visibleCount = Math.min(5, Math.max(1, Math.floor(progress * 5) + 1));
 
   return (
     <section className="presentation-scene problem-scene" aria-label="The problem">
@@ -199,12 +235,7 @@ function TransformationScene() {
 
 function TechnicalEvidence({ scene }: { scene: SceneId }) {
   if (scene === "problem") {
-    return (
-      <div className="technical-quiet">
-        <span>Technical context</span>
-        <p>No technical event in this scene.</p>
-      </div>
-    );
+    return <div className="technical-quiet" aria-label="No technical event" />;
   }
 
   if (scene === "transformation") {
@@ -213,6 +244,64 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
         <span>Next scene</span>
         <strong>Graduate portal</strong>
         <p>The working product demonstration begins in Phase 2.</p>
+      </div>
+    );
+  }
+
+  const phase2Evidence: Partial<Record<SceneId, { label: string; title: string; detail: string }>> = {
+    "graduate-request": {
+      label: "Product event",
+      title: "Request registered",
+      detail: "Destination details are bound to the graduate's request.",
+    },
+    "payment-confirmed": {
+      label: "Local test event",
+      title: "Payment confirmed",
+      detail: "The paid request is durable even when a record needs attention.",
+    },
+    "registrar-overview": {
+      label: "Institution event",
+      title: "Registry queue",
+      detail: "Certified records, paid requests and exceptions stay visible together.",
+    },
+    "record-lookup": {
+      label: "Institution event",
+      title: "Record located",
+      detail: "The Registry resolves the request against Cedarfield's record system.",
+    },
+    "tapeout-delivery": {
+      label: "Protocol event",
+      title: "TapeOut policy",
+      detail: "The local fork evaluates delivery authorization from request facts.",
+    },
+    "recipient-notification": {
+      label: "Local test event",
+      title: "Notification preview",
+      detail: "The encrypted delivery is available through the local transport.",
+    },
+    "recipient-verification": {
+      label: "Independent event",
+      title: "Recipient verifies",
+      detail: "The recipient checks authorization and downloads the PDF.",
+    },
+    "missing-record": {
+      label: "Exception event",
+      title: "Requires attention",
+      detail: "The original paid request stays open while the Registry finds the record.",
+    },
+    "resumed-delivery": {
+      label: "Workflow event",
+      title: "Original request resumes",
+      detail: "Certification releases the existing paid request without a duplicate payment.",
+    },
+  };
+  const evidence = phase2Evidence[scene];
+  if (evidence) {
+    return (
+      <div className="technical-evidence-content phase2-technical-evidence">
+        <span className="technical-label">{evidence.label}</span>
+        <h2>{evidence.title}</h2>
+        <p className="technical-disclosure">{evidence.detail}</p>
       </div>
     );
   }
@@ -233,6 +322,52 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
       </div>
       <p className="technical-disclosure">Illustrative workflow. No transaction is shown.</p>
     </div>
+  );
+}
+
+function Phase2Scene({ scene }: { scene: SceneId }) {
+  const defaultRoute = phase2Routes[scene as keyof typeof phase2Routes] ?? "/demo";
+  const [route, setRoute] = useState(defaultRoute);
+  useEffect(() => {
+    let nextRoute = defaultRoute;
+    try {
+      const records = JSON.parse(window.localStorage.getItem("verifigate.records.v3") ?? "[]") as Array<{ seeded?: boolean; matriculationNumber?: string }>;
+      const requests = JSON.parse(window.localStorage.getItem("transcripta.transcript-requests.v1") ?? "[]") as Array<{ seeded?: boolean; requestId?: string; issue?: string; status?: string }>;
+      if (scene === "record-lookup") {
+        const liveRecord = records.find((item) => !item.seeded && item.matriculationNumber);
+        if (liveRecord?.matriculationNumber) nextRoute = `/demo?workspace=institution&section=records&record=${encodeURIComponent(liveRecord.matriculationNumber)}`;
+      }
+      if (scene === "missing-record") {
+        const openRequest = requests.find((item) => !item.seeded && item.issue === "academic_record_not_found" && item.status === "action_required");
+        if (openRequest?.requestId) nextRoute = `/demo?workspace=institution&section=attention&issue=academic_record_not_found&request=${encodeURIComponent(openRequest.requestId)}`;
+      }
+    } catch {
+      // The static route remains the review fallback when no live browser state exists.
+    }
+    setRoute(nextRoute);
+  }, [defaultRoute, scene]);
+  const labels: Partial<Record<SceneId, string>> = {
+    "graduate-request": "Cedarfield University · Graduate portal",
+    "payment-confirmed": "Cedarfield University · Confirmed local test payment",
+    "registrar-overview": "Cedarfield University · Registrar overview",
+    "record-lookup": "Cedarfield University · Automatic record lookup",
+    "tapeout-delivery": "Cedarfield University · Delivery evidence",
+    "recipient-notification": "Cedarfield University · Recipient notification preview",
+    "recipient-verification": "Recipient access · Independent verification",
+    "missing-record": "Cedarfield University · Requires attention",
+    "resumed-delivery": "Cedarfield University · Delivery resumed",
+  };
+
+  return (
+    <section className="presentation-scene phase2-scene" aria-label={labels[scene]}>
+      <div className="phase2-scene-heading">
+        <span className="scene-kicker">Phase 2 · Working product demonstration</span>
+        <strong>{labels[scene]}</strong>
+      </div>
+      <div className="phase2-viewport">
+        <iframe key={route} src={route} title={labels[scene]} />
+      </div>
+    </section>
   );
 }
 
@@ -397,7 +532,7 @@ function PresentationControls({
   return (
     <div className="presentation-controls" aria-label="Presentation playback controls">
       <div className="control-status">
-        <span className="control-phase">Phase 1 · Silent storyboard</span>
+        <span className="control-phase">{scene.phase} · Silent presentation</span>
         <span className="control-scene">{scene.label}</span>
       </div>
       <div className="control-main">
@@ -413,7 +548,7 @@ function PresentationControls({
         <button className="control-icon" type="button" onClick={onNext} aria-label="Next scene" title="Next scene">
           <ChevronRight size={18} aria-hidden="true" />
         </button>
-        <span className="control-time" aria-live="polite">{formatTime(elapsed)} / 00:38</span>
+        <span className="control-time" aria-live="polite">{formatTime(elapsed)} / 01:34</span>
       </div>
       <div className="control-actions">
         <button className="control-text-button" type="button" onClick={onToggleRecording}>
@@ -570,6 +705,7 @@ export default function PresentationExperience() {
               {scene.id === "promise" && <PromiseScene />}
               {scene.id === "problem" && <ProblemScene progress={progress} />}
               {scene.id === "transformation" && <TransformationScene />}
+              {scene.phase === "Phase 2" && <Phase2Scene scene={scene.id} />}
             </div>
             <aside className="technical-panel" aria-label="Contextual technical evidence">
               <div className="technical-panel-heading">
@@ -579,7 +715,10 @@ export default function PresentationExperience() {
               <TechnicalEvidence scene={scene.id} />
             </aside>
           </div>
-          <Ecosystem progress={clamp(elapsed / 8)} subdued={scene.id === "problem"} />
+          <Ecosystem
+            progress={scene.phase === "Phase 1" ? clamp(elapsed / 6) : clamp((elapsed - 30) / 64)}
+            subdued={scene.id === "problem"}
+          />
         </div>
       </div>
 

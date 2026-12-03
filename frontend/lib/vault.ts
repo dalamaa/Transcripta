@@ -1,5 +1,4 @@
-import { createPublicClient, createWalletClient, defineChain, http, parseEventLogs, type Address, type Hex, type PublicClient } from "viem";
-import { mnemonicToAccount } from "viem/accounts";
+import { createPublicClient, defineChain, http, parseEventLogs, type Address, type Hex, type PublicClient } from "viem";
 import { deployment } from "./deployment";
 
 export const vaultAbi = [
@@ -75,8 +74,13 @@ export const configuredChain = defineChain({
   ...(deployment.explorerBase ? { blockExplorers: { default: { name: "OKLink", url: deployment.explorerBase } } } : {}),
 });
 
-const localMnemonic = process.env.NEXT_PUBLIC_LOCAL_DEMO_MNEMONIC;
-const localAccountIndexes: Record<LocalDemoRole, number> = { registry: 0, hod: 1, dean: 2, registrar: 3, graduate: 4, receiving: 5 };
+const localRoleAddresses = (() => {
+  try {
+    return JSON.parse(process.env.NEXT_PUBLIC_LOCAL_ROLE_ADDRESSES ?? "{}") as Partial<Record<LocalDemoRole, Address>>;
+  } catch {
+    return {} as Partial<Record<LocalDemoRole, Address>>;
+  }
+})();
 
 export const localDemoRoles: { id: LocalDemoRole; label: string; description: string }[] = [
   { id: "registry", label: "Registry staff", description: "Issue and withdraw records" },
@@ -88,13 +92,11 @@ export const localDemoRoles: { id: LocalDemoRole; label: string; description: st
 ];
 
 export function localDemoAddress(role: LocalDemoRole): Address {
-  if (!localMnemonic) return "0x0000000000000000000000000000000000000000";
-  return mnemonicToAccount(localMnemonic, { addressIndex: localAccountIndexes[role] }).address;
+  return localRoleAddresses[role] ?? "0x0000000000000000000000000000000000000000";
 }
 
 export function localDemoWallet(role: LocalDemoRole) {
-  if (!localMnemonic) throw new Error("Local demo mnemonic is not configured.");
-  return createWalletClient({ account: mnemonicToAccount(localMnemonic, { addressIndex: localAccountIndexes[role] }), chain: localChain, transport: http(localChain.rpcUrls.default.http[0]) });
+  throw new Error(`Local browser signing is disabled for ${role}; use the loopback transaction boundary.`);
 }
 
 export function localDemoPublicClient() {

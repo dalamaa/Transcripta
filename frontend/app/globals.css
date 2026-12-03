@@ -1114,6 +1114,13 @@ body[data-transcripta-mode="local"] .creator-card > form > .form-grid.two::after
 .technical-quiet p { color: rgba(226,238,247,.62); font-size: clamp(9px, .76vw, 12px); line-height: 1.5; margin-top: 12px; max-width: 160px; }
 .technical-next strong { display: block; font-size: clamp(15px, 1.5vw, 24px); letter-spacing: -.05em; margin-top: 14px; }
 .technical-next p { color: rgba(226,238,247,.62); font-size: clamp(9px, .76vw, 12px); line-height: 1.5; margin-top: 11px; max-width: 180px; }
+.phase2-scene { background: #dfe7ef; overflow: hidden; padding: clamp(11px, 1.5vw, 24px); }
+.phase2-scene-heading { align-items: baseline; display: flex; gap: 12px; left: clamp(18px, 2.3vw, 42px); position: absolute; right: clamp(18px, 2.3vw, 42px); top: clamp(13px, 2vh, 22px); z-index: 3; }
+.phase2-scene-heading .scene-kicker { font-size: clamp(7px, .62vw, 10px); }
+.phase2-scene-heading strong { color: var(--presentation-ink); font-size: clamp(9px, .85vw, 13px); font-weight: 800; }
+.phase2-viewport { background: #fff; border: 1px solid rgba(7,26,45,.18); box-shadow: 0 16px 36px rgba(7,26,45,.13); inset: clamp(43px, 6vh, 64px) clamp(11px, 1.5vw, 24px) clamp(11px, 1.5vw, 24px); overflow: hidden; position: absolute; z-index: 1; }
+.phase2-viewport iframe { background: #fff; border: 0; height: 100%; width: 100%; }
+.phase2-technical-evidence { margin-top: clamp(42px, 9vh, 112px); }
 .ecosystem { background: #eaf1f8; border-top: 1px solid rgba(7,26,45,.1); height: 20%; min-height: 0; overflow: hidden; position: relative; transition: filter 600ms ease, opacity 600ms ease; width: 100%; }
 .ecosystem.is-subdued { filter: grayscale(1); opacity: .68; }
 .ecosystem-route { border-top: 1px dashed rgba(7,26,45,.22); height: 0; position: absolute; z-index: 0; }
@@ -1186,6 +1193,8 @@ body[data-transcripta-mode="local"] .creator-card > form > .form-grid.two::after
   .technical-evidence-content, .technical-quiet, .technical-next { margin-top: 48px; }
   .technical-stack > div { padding: 9px 0; }
   .technical-disclosure { margin-top: 24px; }
+  .phase2-scene-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .phase2-viewport { top: 58px; }
   .ecosystem-node { gap: 5px; }
   .ecosystem-node span { white-space: normal; }
   .graduate-node { left: 2%; }

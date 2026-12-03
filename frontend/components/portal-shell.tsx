@@ -75,7 +75,6 @@ import {
   localDemoAddress,
   localDemoPublicClient,
   localDemoRoles,
-  localDemoWallet,
   readCredentialHistory,
   type CredentialHistoryItem,
   type LocalDemoRole,
@@ -579,16 +578,25 @@ export default function PortalShell({
       } else {
         if (!localMode)
           throw new Error("Local CredentialVault configuration is missing.");
-        hash = await localDemoWallet(signerRole).writeContract({
-          address: configuredVault,
-          abi: vaultAbi,
-          functionName: name as never,
-          args: args as never,
-          ...(value === undefined ? {} : { value }),
-        } as never);
-        receipt = await localDemoPublicClient().waitForTransactionReceipt({
-          hash,
+        const response = await fetch("/api/local-transactions", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            functionName: name,
+            args,
+            value: value?.toString(),
+            role: signerRole,
+          }),
         });
+        const body = (await response.json().catch(() => ({}))) as {
+          hash?: Hex;
+          receipt?: { status: "success" | "reverted"; logs: never[] };
+          error?: string;
+        };
+        if (!response.ok || !body.hash || !body.receipt)
+          throw new Error(body.error ?? "The local transaction could not be completed.");
+        hash = body.hash;
+        receipt = body.receipt;
       }
       if (receipt.status !== "success")
         throw new Error("The action could not be completed.");

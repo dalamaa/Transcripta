@@ -60,7 +60,7 @@ for (const [index, port] of [18741, 18742].entries()) {
 }
 const frontendEnv = {
   ...process.env,
-  NEXT_PUBLIC_LOCAL_DEMO_MNEMONIC: localMnemonic,
+  LOCAL_DEMO_MNEMONIC: localMnemonic,
   NEXT_PUBLIC_NETWORK_MODE: "local",
   NEXT_PUBLIC_CHAIN_ID: "31337",
   NEXT_PUBLIC_LOCAL_RPC_URL: rpcUrl,
@@ -74,6 +74,13 @@ const frontendEnv = {
   NEXT_PUBLIC_TAPEOUT_CIRCUIT_ID: vault.deliveryPolicy.circuitId,
   NEXT_PUBLIC_COMPATIBLE_PROCESSOR: deployment.compatibleTapeOut.processorAddress,
   NEXT_PUBLIC_COMPATIBLE_CIRCUIT_ID: deployment.compatibleTapeOut.correctedCircuitId,
+  NEXT_PUBLIC_LOCAL_ROLE_ADDRESSES: JSON.stringify({
+    registry: vault.issuer,
+    hod: vault.hodWallet,
+    dean: vault.deanWallet,
+    registrar: vault.registrarWallet,
+    graduate: vault.recipient,
+  }),
   VERIFIGATE_RELAY_ENDPOINTS: relayEndpoints,
   TRANSCRIPTA_ORCHESTRATION_DIR: process.env.TRANSCRIPTA_ORCHESTRATION_DIR ?? `/private/tmp/transcripta-local-orchestration-${vault.address.toLowerCase()}`,
 };
