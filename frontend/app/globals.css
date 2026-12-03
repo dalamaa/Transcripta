@@ -484,10 +484,12 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 620px) {
   .marketing-container { width: min(100% - 34px, 1160px); }
-  .marketing-header { min-height: 68px; padding: 0 17px; }
-  .marketing-actions .button { min-height: 38px; padding: 0 11px; }
+  .marketing-header { gap: 12px; min-height: 68px; padding: 0 17px; }
+  .marketing-header .brand-lockup { flex: 1 1 auto; min-width: 0; }
+  .marketing-actions { flex: 0 0 auto; }
+  .marketing-actions .button { font-size: 12px; min-height: 38px; padding: 0 10px; }
   .hero-section { padding-top: 42px; }
-  .hero-copy h1 { font-size: 43px; }
+  .hero-copy h1 { font-size: 43px; max-width: 100%; overflow-wrap: anywhere; }
   .hero-lead { font-size: 15px; }
   .hero-actions { align-items: stretch; flex-direction: column; }
   .hero-actions .button { width: 100%; }
