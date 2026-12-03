@@ -166,7 +166,7 @@ const shortAddress = (value?: string) => {
   const isLocalRoleAddress =
     value && localRoleAddressSet.has(value.toLowerCase());
   return isLocalRoleAddress
-    ? "Disposable local identity"
+    ? "Demonstration role"
     : value && !/^0x0{40}$/i.test(value)
       ? `${value.slice(0, 6)}…${value.slice(-4)}`
       : "Not connected";
@@ -553,7 +553,7 @@ export default function PortalShell({
   ) => {
     if (publicMode && !publicDeploymentReady)
       throw new Error(
-        "Public X Layer deployment is pending; no transaction was sent.",
+        "Public service configuration is pending; no action was sent.",
       );
     if (!configuredVault)
       throw new Error("The CredentialVault address is not configured.");
@@ -564,7 +564,7 @@ export default function PortalShell({
       if (publicMode) {
         if (!address || !walletClient || !publicClient)
           throw new Error(
-            "Connect the institutional or recipient wallet first.",
+            "Sign in with the institutional or recipient account first.",
           );
         if (connectedChainId !== deployment.chainId)
           await switchChainAsync({ chainId: deployment.chainId });
@@ -591,7 +591,7 @@ export default function PortalShell({
         });
       }
       if (receipt.status !== "success")
-        throw new Error("The transaction was reverted.");
+        throw new Error("The action could not be completed.");
       setTxEvidence({ label, hash });
       return { hash, receipt };
     } finally {
@@ -652,7 +652,7 @@ export default function PortalShell({
       );
       if (validationErrors.length) throw new Error(validationErrors.join(" "));
       if (publicMode && (!address || !publicClient))
-        throw new Error("Connect the university issuer wallet first.");
+        throw new Error("Sign in with the university issuer account first.");
       if (publicMode) {
         const issuer = await publicClient!.readContract({
           address: configuredVault!,
@@ -661,7 +661,7 @@ export default function PortalShell({
         });
         if (issuer.toLowerCase() !== address!.toLowerCase())
           throw new Error(
-            "This wallet is not the configured university issuer.",
+            "This account is not the configured university issuer.",
           );
       } else if (role !== "registry")
         throw new Error("Select Registry staff before registering a record.");
@@ -688,7 +688,7 @@ export default function PortalShell({
         }
         identityReserved = true;
       }
-      setNotice("Encrypting the record and creating its commitment…");
+      setNotice("Preparing the record for certification…");
       const secureDocument = await createSecureDocument(
         draftWithIdentity as Omit<
           AcademicRecord,
@@ -837,7 +837,7 @@ export default function PortalShell({
     try {
       if (publicMode) {
         if (!address || !publicClient)
-          throw new Error("Connect the institutional wallet first.");
+          throw new Error("Sign in with the institutional account first.");
         const expectedRole = roleName.startsWith("Head")
           ? 1
           : roleName.startsWith("Dean")
@@ -851,7 +851,7 @@ export default function PortalShell({
         });
         if (Number(actualRole) !== expectedRole)
           throw new Error(
-            "This wallet is not authorized for the selected institutional role.",
+            "This account is not authorized for the selected institutional role.",
           );
       }
       await transact(
@@ -860,7 +860,7 @@ export default function PortalShell({
         undefined,
         `${roleName} approval`,
       );
-      setNotice(`${roleName} approval confirmed on the CredentialVault.`);
+      setNotice(`${roleName} approval recorded for the academic record.`);
       await refresh();
     } catch (error) {
       setNotice(`${roleName} approval was rejected. ${errorText(error)}`);
@@ -883,7 +883,7 @@ export default function PortalShell({
           certification: { ...(record.certification ?? {}), status: "revoked" },
         });
       setRecords(loadRecords());
-      setNotice("Record withdrawn. New delivery authorization is blocked.");
+      setNotice("Record withdrawn. New transcript deliveries are blocked.");
       await refresh();
     } catch (error) {
       setNotice(`Withdrawal failed. ${errorText(error)}`);
@@ -1086,13 +1086,13 @@ export default function PortalShell({
     signerRole: LocalDemoRole = role,
   ) => {
     if (!target.secureDocument.encryptedPayload)
-      throw new Error("This record has no encrypted transcript package.");
+      throw new Error("This record has no transcript available for delivery.");
     if (!publicMode && signerRole !== "graduate")
       throw new Error(
         "Delivery processing requires the local Graduate identity.",
       );
     if (publicMode && (!address || !publicClient))
-      throw new Error("Connect the graduate wallet first.");
+      throw new Error("Sign in with the graduate account first.");
     const chainClient = publicMode ? publicClient! : localDemoPublicClient();
     const details = (await chainClient.readContract({
       address: configuredVault!,
@@ -1101,7 +1101,7 @@ export default function PortalShell({
       args: [target.credentialId],
     })) as CredentialDetailsRead;
     if (publicMode && details[1].toLowerCase() !== address!.toLowerCase())
-      throw new Error("This wallet is not the recorded graduate recipient.");
+      throw new Error("This account is not the recorded graduate recipient.");
     const expectedVersion = details[2];
     const keyId = await getRecipientKeyId();
     const registeredKey = (await chainClient.readContract({
@@ -1136,7 +1136,7 @@ export default function PortalShell({
           keyId,
         ],
         undefined,
-        "TapeOut delivery authorization",
+        "Transcript delivery",
         signerRole,
       );
       hash = result.hash;
@@ -1146,7 +1146,7 @@ export default function PortalShell({
         "requestDelivery",
         [target.credentialId, destinationHash, expectedVersion, keyId],
         fee,
-        "TapeOut delivery authorization",
+        "Transcript delivery",
         signerRole,
       );
       hash = result.hash;
@@ -1200,7 +1200,7 @@ export default function PortalShell({
     }
     if (!response?.ok)
       throw new Error(
-        "Encrypted test transport did not accept the payload after three attempts.",
+        "The transcript could not be prepared for delivery after three attempts.",
       );
     const delivery: DeliveryRecord = {
       requestId: request?.requestId,
@@ -1247,7 +1247,7 @@ export default function PortalShell({
       setRequests(loadRequests());
     }
     setNotice(
-      "Paid request authorized, encrypted package stored and marked delivered to the local test transport.",
+      "Paid request accepted, transcript prepared and marked ready for delivery.",
     );
     void refresh();
     return delivery;
@@ -1457,7 +1457,7 @@ export default function PortalShell({
         paymentStatus: localMode ? "local_test_confirmed" : "unpaid",
         issue: "academic_record_incomplete",
         issueDetail:
-          "Payment is confirmed, but no encrypted transcript package is available for release.",
+          "Payment is confirmed, but no transcript is available for release.",
       });
       setRequests(loadRequests());
       setNotice(
@@ -1539,7 +1539,7 @@ export default function PortalShell({
   const retryDelivery = async (request: TranscriptRequest) => {
     if (request.seeded) {
       setNotice(
-        "This seeded exception is demonstration history only. No local transaction or delivery can be fabricated from it.",
+        "This exception is demonstration history only. No local delivery can be recreated from it.",
       );
       return;
     }
@@ -1747,7 +1747,7 @@ export default function PortalShell({
         issue: "unresolved_delivery_failure",
         issueDetail:
           body.job.lastError ??
-          "The delivery worker could not complete the encrypted dispatch.",
+          "The delivery service could not complete the transcript dispatch.",
         lastError: body.job.lastError,
       });
     } else if (
@@ -1925,13 +1925,13 @@ export default function PortalShell({
   );
   const publicWalletPanel = publicMode ? (
     <div className="demo-role-box">
-      <span className="sidebar-label">Public wallet</span>
+      <span className="sidebar-label">Account access</span>
       {isConnected && address ? (
         <>
           <small>
             {connectedChainId === deployment.chainId
-              ? "Institutional wallet connected · X Layer"
-              : "Switch network required"}
+              ? `${workspace === "institution" ? "Institution" : "Graduate"} account connected`
+              : "Sign in on the required network"}
           </small>
           <button
             className="button button-secondary button-small"
@@ -1946,7 +1946,7 @@ export default function PortalShell({
           disabled={connecting || connectors.length === 0}
           onClick={connectWallet}
         >
-          {connecting ? "Connecting…" : "Connect wallet"}
+          {connecting ? "Signing in…" : "Sign in"}
         </button>
       )}
       {connectError && (
@@ -2046,7 +2046,7 @@ export default function PortalShell({
           )}
           <div className="demo-sidebar-note">
             <span className="status-dot green" />{" "}
-            {publicMode ? "Public X Layer" : "Demonstration environment"}
+              {publicMode ? "Live service" : "Demonstration environment"}
             <br />
             <small>Fictional records only</small>
           </div>
@@ -2061,7 +2061,7 @@ export default function PortalShell({
                 {publicMode
                   ? address
                     ? shortAddress(address)
-                    : "Wallet not connected"
+                    : "Sign-in required"
                   : demoEnvironment
                     ? localDemoRoles.find((item) => item.id === role)?.label
                     : workspace === "graduate"
@@ -2070,9 +2070,9 @@ export default function PortalShell({
               </strong>
               <small>
                 {publicMode
-                  ? "Authenticated wallet"
+                  ? "Signed-in account"
                   : demoEnvironment
-                    ? "Local demo identity"
+                    ? "Demonstration role"
                     : "Restricted portal access"}
               </small>
             </span>
@@ -2103,7 +2103,7 @@ export default function PortalShell({
           </div>
           <span className="demo-chip">
             <span className="status-dot green" />
-            {publicMode ? deployment.networkName : "Local demonstration"}
+            {publicMode ? "Production service" : "Local demonstration"}
           </span>
         </header>
         <div className="product-content">
@@ -2155,8 +2155,8 @@ export default function PortalShell({
             <div className="product-alert warning" role="status">
               <CircleAlert size={17} aria-hidden="true" />
               <span>
-                Public X Layer delivery is available only through the reviewed
-                deployment configuration.
+                Public transcript delivery is available only through the
+                reviewed service configuration.
               </span>
             </div>
           )}
@@ -2864,8 +2864,8 @@ function RecordDetail({
             Save new record version
           </button>
           <p>
-            This creates a new commitment and clears delivery eligibility until
-            the corrected record is certified again.
+            This creates a new record version and clears delivery eligibility
+            until the corrected record is certified again.
           </p>
         </div>
       )}
@@ -3100,7 +3100,7 @@ function Creator({
           <p>
             Preserve the institution’s supplied history and evidence. Historical
             names and dates are recorded as reported evidence, not recreated
-            blockchain signatures.
+            as new approvals.
           </p>
         </div>
         <div className="creator-header-actions">
@@ -3140,7 +3140,11 @@ function Creator({
             "matriculationNumber",
             "CFU-2022-0147",
           )}
-          {input("Graduate wallet", "recipientAddress", "0x…")}
+          {input(
+            "Graduate recipient reference",
+            "recipientAddress",
+            "Recipient reference",
+          )}
           {input("Faculty", "Faculty of Computing")}
           {input("Department", "Computer Science")}
           {input("Academic programme", "BSc Computer Science")}
@@ -3500,14 +3504,14 @@ function AttentionIssueDetail({
             <strong>{institutionalRequestReference(request)}</strong>
           </div>
           <div>
-            <span>Technical request ID</span>
+          <span>Request reference</span>
             <strong>{shortAddress(request.requestId)}</strong>
           </div>
           <div>
             <span>Paid request</span>
             <strong>
               {request.paymentStatus === "local_test_confirmed"
-                ? "Local test payment"
+                ? "Demonstration payment"
                 : request.paymentStatus}
             </strong>
           </div>
@@ -3560,9 +3564,8 @@ function AttentionIssueDetail({
           {issue === "unresolved_delivery_failure" && (
             <>
               <p>
-                Review the failed encrypted delivery. Retry is available only
-                when the credential is certified, current and has a valid
-                encrypted package.
+                Review the failed delivery. Retry is available when the record
+                is certified, current and ready for release.
               </p>
               <button
                 className="button button-primary"
@@ -4153,8 +4156,7 @@ function GraduateRequestFlow({
             </div>
           </div>
           <p className="payment-disclosure">
-            This local test confirms the request lifecycle; it is not a Naira
-            settlement.
+            Demonstration payment only · no Naira settlement is connected.
           </p>
           {error && (
             <div className="inline-error" role="alert">
@@ -4191,7 +4193,7 @@ function GraduateRequestFlow({
           </h2>
           <p>
             {result?.status === "delivered"
-              ? "The encrypted package was accepted by the local test transport."
+              ? "Your transcript is ready for delivery."
               : "Your transcript request is being processed. You will be notified once your transcript has been sent to the requested destination."}
           </p>
           {result && (
@@ -4203,21 +4205,14 @@ function GraduateRequestFlow({
                 {settlementLabel(result.settlement, result.paymentStatus)}
               </small>
               {result.paymentStatus !== "unpaid" && (
-                <small>Payment successful · local test confirmation</small>
-              )}
-              {result.paymentTransactionHash && (
-                <small>
-                  Payment confirmation:{" "}
-                  {shortAddress(result.paymentTransactionHash)}
-                </small>
+                <small>Payment recorded · demonstration only</small>
               )}
               {result.authorizationId && (
                 <Link
                   className="button button-secondary button-small"
                   href={`/verify?reference=${result.authorizationId}`}
                 >
-                  <Search size={14} aria-hidden="true" /> Open recipient
-                  verification
+                  <Search size={14} aria-hidden="true" /> Open verification
                 </Link>
               )}
             </div>
@@ -4445,8 +4440,7 @@ function RequestFlow({
             </div>
           </div>
           <p className="payment-disclosure">
-            A local test payment will exercise the request flow; no Naira
-            settlement is connected in this environment.
+            Demonstration payment only · no Naira settlement is connected.
           </p>
           {error && (
             <div className="inline-error" role="alert">
@@ -4483,7 +4477,7 @@ function RequestFlow({
           </h2>
           <p>
             {result?.status === "delivered"
-              ? "The encrypted package was accepted by the local test transport."
+              ? "Your transcript is ready for delivery."
               : "Your transcript request is being processed. You will be notified once your transcript has been sent to the requested destination."}
           </p>
           {result && (
@@ -4495,15 +4489,14 @@ function RequestFlow({
                 {settlementLabel(result.settlement, result.paymentStatus)}
               </small>
               {result.paymentStatus !== "unpaid" && (
-                <small>Payment successful · local test confirmation</small>
+                <small>Payment recorded · demonstration only</small>
               )}
               {result.authorizationId && (
                 <Link
                   className="button button-secondary button-small"
                   href={`/verify?reference=${result.authorizationId}`}
                 >
-                  <Search size={14} aria-hidden="true" /> Open recipient
-                  verification
+                  <Search size={14} aria-hidden="true" /> Open verification
                 </Link>
               )}
             </div>
@@ -4632,7 +4625,7 @@ function ReceiptPage({ requests }: { requests: TranscriptRequest[] }) {
               </strong>
               <Badge good>
                 {request.paymentStatus === "local_test_confirmed"
-                  ? "Local test"
+                  ? "Demonstration"
                   : "Recorded"}
               </Badge>
             </div>
@@ -4652,7 +4645,7 @@ function ProfilePage() {
     <>
       <Heading
         title="Profile"
-        copy="Your graduate identity is used to bind a request to its authorized recipient."
+        copy="Your profile helps prepare transcript requests for the right recipient."
       />
       <section className="content-card settings-list">
         <div className="setting-row">
@@ -4660,10 +4653,10 @@ function ProfilePage() {
             <ShieldCheck size={18} aria-hidden="true" />
           </span>
           <div>
-            <strong>Recipient access key</strong>
+            <strong>Transcript access</strong>
             <p>
-              The private browser key never enters the request reference, relay
-              or blockchain state.
+              Your transcript access is protected and available only through
+              the verification process.
             </p>
           </div>
           <Badge good>Protected</Badge>
@@ -4688,7 +4681,7 @@ function HistoryPanel({ history }: { history: CredentialHistoryItem[] }) {
       <CardTitle title="Credential activity" eyebrow="Accountability record" />
       <p className="history-intro">
         Registration, certification, correction, withdrawal and delivery events
-        are read from the credential contract.
+        are preserved in the record history.
       </p>
       {history.map((item, index) => (
         <div
@@ -4991,7 +4984,7 @@ function InstitutionDeliveries({
         recipientDepartment: delivery.recipientDepartment ?? "Recipient office",
         recipientEmail: delivery.recipientEmail,
         payment: formatNgn(TRANSCRIPT_FEE_NGN),
-        paymentDetail: "Local configured fee · Naira settlement not connected",
+        paymentDetail: "Demonstration fee · no Naira settlement",
         status:
           delivery.relayStatus === "accepted" ? "Dispatched" : "Storage failed",
         statusGood: delivery.relayStatus === "accepted",
@@ -5042,7 +5035,7 @@ function InstitutionDeliveries({
     <>
       <Heading
         title="Transcript deliveries"
-        copy="Track paid requests, authorization, encrypted dispatch and recipient access separately."
+        copy="Track paid requests, delivery progress and recipient access in one place."
       />
       <section className="content-card">
         <div className="table-toolbar">
@@ -5296,7 +5289,7 @@ function AttentionQueue({
                       <small>{institutionalRequestReference(request)}</small>
                       <small>
                         {request.paymentStatus === "local_test_confirmed"
-                          ? "Local test payment"
+                          ? "Demonstration payment"
                           : request.paymentStatus}
                       </small>
                     </td>
@@ -5435,11 +5428,10 @@ function RevenuePage({
     <>
       <Heading
         title="Revenue"
-        copy="Transcript fees configured by Cedarfield University. Seeded local history is clearly separated from real Naira settlement."
+        copy="Transcript fees configured by Cedarfield University, with demonstration history clearly separated from real Naira settlement."
       />
       <section className="demo-note">
-        Seeded local history · fictional receipts only · no Naira settlement is
-        connected
+        Seeded local history · fictional receipts only · no Naira settlement is connected
       </section>
       <section className="metric-grid three">
         <Metric
@@ -5546,7 +5538,7 @@ function RevenuePage({
                     <td>
                       <Badge good>
                         {item.paymentStatus === "local_test_confirmed"
-                          ? "Local test"
+                          ? "Demonstration"
                           : "Recorded"}
                       </Badge>
                     </td>
@@ -5588,7 +5580,7 @@ function SettingsPage() {
           <div>
             <strong>Cedarfield University</strong>
             <p>
-              Fictional local demonstration institution · identity and academic
+              Fictional demonstration institution · identity and academic
               records are isolated to this workspace.
             </p>
           </div>
@@ -5601,8 +5593,8 @@ function SettingsPage() {
           <div>
             <strong>Operating currency and transcript fee</strong>
             <p>
-              ₦15,000 per destination · NGN (₦) · local test payments only; no
-              Naira settlement is connected.
+              ₦15,000 per destination · NGN (₦) · demonstration payments only;
+              no Naira settlement is connected.
             </p>
           </div>
           <Badge>Configured</Badge>
@@ -5627,9 +5619,8 @@ function SettingsPage() {
           <div>
             <strong>Delivery preferences</strong>
             <p>
-              Recipient-specific encrypted packages are retained through two
-              local encrypted storage replicas. Plaintext and keys remain
-              outside blockchain state.
+              Delivery copies are retained through two local storage replicas,
+              with transcript content protected throughout the process.
             </p>
           </div>
           <Badge good>Active</Badge>

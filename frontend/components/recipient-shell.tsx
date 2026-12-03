@@ -90,8 +90,7 @@ export default function RecipientShell() {
           <span className="section-label">Official transcript delivery</span>
           <h2>Secure documents from the institution.</h2>
           <p>
-            Open an official notification to verify the recipient-bound delivery
-            and retrieve the transcript PDF. No account or wallet is required.
+            Access, verify and download your official academic transcript.
           </p>
         </div>
 
@@ -101,7 +100,7 @@ export default function RecipientShell() {
         >
           <div className="recipient-card-heading">
             <div>
-              <span className="section-label">Local test inbox</span>
+              <span className="section-label">Transcript notifications</span>
               <h2 id="inbox-title">Registrar notifications</h2>
             </div>
             <Inbox size={20} aria-hidden="true" />
@@ -114,7 +113,7 @@ export default function RecipientShell() {
                   Cedarfield University · Office of the Registrar
                 </span>
                 <span className="recipient-test-badge">
-                  Local test dispatch
+                  Demonstration notification
                 </span>
               </div>
               <h3>Official academic transcript available</h3>
@@ -128,29 +127,27 @@ export default function RecipientShell() {
                   <dd>{latest.reference}</dd>
                 </div>
                 <div>
-                  <dt>Notification status</dt>
-                  <dd>Encrypted package accepted by local test transport</dd>
+                  <dt>Delivery status</dt>
+                  <dd>Ready to verify</dd>
                 </div>
               </dl>
               <Link
                 className="button button-primary recipient-open-button"
                 href={`/verify?reference=${encodeURIComponent(latest.delivery.authorizationId)}`}
               >
-                Open secure delivery <ArrowRight size={16} aria-hidden="true" />
+                View transcript <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <p className="recipient-privacy-note">
                 <LockKeyhole size={14} aria-hidden="true" />
-                Academic details remain hidden until this recipient device
-                passes authorization and integrity checks.
+                Transcript details will appear after verification.
               </p>
             </article>
           ) : (
             <div className="recipient-empty-state">
               <Inbox size={20} aria-hidden="true" />
-              <strong>No local test notifications yet</strong>
+              <strong>No transcript notifications yet</strong>
               <p>
-                Complete a fresh transcript delivery in the local Graduate
-                portal, then return here to open the recipient notification.
+                When a transcript is ready, its notification will appear here.
               </p>
             </div>
           )}
@@ -202,8 +199,7 @@ export default function RecipientShell() {
           Powered by TapeOut <span aria-hidden="true">·</span> Built on X Layer
         </p>
         <p className="recipient-disclosure">
-          Local test dispatch only. External email delivery and verified sender
-          domains are configured during institutional production onboarding.
+          Demonstration mode · notification delivery is simulated locally.
         </p>
       </section>
     </main>

@@ -32,7 +32,7 @@ import {
   type DeliveryRecord,
 } from "../../lib/secure-record";
 import { updateRequest } from "../../lib/request-state";
-import { deployment, explorerTransactionUrl } from "../../lib/deployment";
+import { deployment } from "../../lib/deployment";
 
 type VerificationPayload = Record<string, unknown>;
 type VerificationRecord = Omit<AcademicRecord, "secureDocument" | "deliveries">;
@@ -64,11 +64,6 @@ function isHash(value: unknown): value is Hex {
   return typeof value === "string" && /^0x[0-9a-fA-F]{64}$/.test(value);
 }
 
-function shortHash(value: unknown) {
-  const text = String(value ?? "");
-  return text.length > 14 ? `${text.slice(0, 8)}…${text.slice(-6)}` : text;
-}
-
 function humanReference(delivery: DeliveryRecord, record: VerificationRecord) {
   const year =
     record.graduationYear || new Date(delivery.createdAt).getFullYear();
@@ -87,23 +82,23 @@ function friendlyVerificationError(error: unknown) {
   )
     return "This secure link is unavailable or has expired. Request a new delivery from the issuing university.";
   if (message.includes("recipient") || message.includes("key"))
-    return "This secure delivery is not authorized for this recipient device.";
+    return "This transcript is not available for this recipient.";
   if (message.includes("revok") || message.includes("certif"))
-    return "This credential is no longer available for recipient verification.";
+    return "This transcript is no longer available for verification.";
   if (
     message.includes("hash") ||
     message.includes("authentication") ||
     message.includes("tamper")
   )
-    return "The retrieved transcript failed its integrity check and was not released.";
+    return "The transcript could not be verified and was not released.";
   if (
     message.includes("authorization") ||
     message.includes("tapeout") ||
     message.includes("transaction") ||
     message.includes("policy")
   )
-    return "The delivery authorization could not be confirmed. The transcript was not released.";
-  return "We couldn’t verify this transcript. Please request a new secure delivery from the issuing university.";
+    return "The transcript delivery could not be confirmed. The transcript was not released.";
+  return "We couldn’t verify this transcript. Please request a new delivery from the issuing university.";
 }
 
 async function recordRecipientEvent(
@@ -188,7 +183,7 @@ export default function VerifyPage() {
       if (!response.ok) throw new Error("The secure delivery was not found.");
       const body = (await response.json()) as { payload?: VerificationPayload };
       if (!body.payload)
-        throw new Error("The encrypted delivery was not found.");
+        throw new Error("The transcript delivery was not found.");
       setUniversityAvailable(false);
 
       const envelope = body.payload;
@@ -216,7 +211,7 @@ export default function VerifyPage() {
         throw new Error("The secure delivery metadata is invalid.");
       if (authorizationId.toLowerCase() !== reference.toLowerCase())
         throw new Error(
-          "The delivery authorization does not match this reference.",
+          "The transcript reference does not match the delivery.",
         );
 
       const client = configuredPublicClient();
@@ -255,14 +250,14 @@ export default function VerifyPage() {
       const approved = stateNumber(state[0]) === 7 || certified;
       if (!approved || state[2] || details[4])
         throw new Error(
-          "The credential is revoked or not currently certified.",
+          "The transcript is withdrawn or not currently certified.",
         );
       if (
         details[0].toLowerCase() !== transcriptHash.toLowerCase() ||
         details[0].toLowerCase() !== documentHash.toLowerCase()
       )
         throw new Error(
-          "The approved transcript hash does not match the encrypted document.",
+          "The transcript does not match the institution’s approved record.",
         );
       if (
         registeredKey.toLowerCase() !== recipientKeyId.toLowerCase() ||
@@ -274,7 +269,7 @@ export default function VerifyPage() {
         policyAddress.toLowerCase() ===
           "0x0000000000000000000000000000000000000000"
       )
-        throw new Error("The TapeOut delivery policy is not configured.");
+        throw new Error("The transcript delivery service is not configured.");
       const [policyProcessor, policyCircuitId] = await Promise.all([
         client.readContract({
           address: policyAddress,
@@ -294,7 +289,7 @@ export default function VerifyPage() {
         policyCircuitId !== deployment.officialTapeOutCircuitId
       )
         throw new Error(
-          "The configured delivery policy is not the verified official TapeOut circuit.",
+          "The transcript delivery service could not be confirmed.",
         );
 
       const computedAuthorization = (await client.readContract({
@@ -304,13 +299,13 @@ export default function VerifyPage() {
         args: [credentialId, destination, BigInt(deliveryNonce)],
       })) as Hex;
       if (computedAuthorization.toLowerCase() !== authorizationId.toLowerCase())
-        throw new Error("The delivery authorization could not be confirmed.");
+        throw new Error("The transcript delivery could not be confirmed.");
 
       const receipt = await client.getTransactionReceipt({
         hash: transactionHash,
       });
       if (receipt.status !== "success")
-        throw new Error("The delivery authorization transaction failed.");
+        throw new Error("The transcript delivery could not be completed.");
       const logs = parseEventLogs({
         abi: vaultAbi,
         logs: receipt.logs as never[],
@@ -345,7 +340,7 @@ export default function VerifyPage() {
       });
       if (!authorized || !policy)
         throw new Error(
-          "The TapeOut delivery authorization event could not be confirmed.",
+          "The transcript delivery could not be confirmed.",
         );
 
       const block = await client.getBlock({ blockNumber: receipt.blockNumber });
@@ -415,8 +410,7 @@ export default function VerifyPage() {
           <span className="section-label">Recipient verification</span>
           <h1 id="verify-title">Official transcript delivery</h1>
           <p>
-            Confirm the issuing institution, recipient authorization and
-            document integrity before downloading.
+            Confirm the institution and transcript details before downloading.
           </p>
         </div>
         <section className="verify-card" aria-labelledby="check-title">
@@ -443,7 +437,7 @@ export default function VerifyPage() {
               onClick={() => void verify()}
               disabled={!reference || !configuredVault}
             >
-              Verify secure delivery <Check size={16} aria-hidden="true" />
+              Verify transcript <Check size={16} aria-hidden="true" />
             </button>
           </div>
           {checked && !passed && (
@@ -459,10 +453,10 @@ export default function VerifyPage() {
             <div className="verify-result success">
               <BadgeCheck size={19} aria-hidden="true" />
               <div>
-                <h2>Verified and authorized for this recipient</h2>
+                <h2>Transcript verified</h2>
                 <p>
-                  Integrity, current credential status, recipient binding and
-                  the official TapeOut delivery authorization were confirmed.
+                  The institution, transcript status and delivery details were
+                  confirmed.
                 </p>
               </div>
             </div>
@@ -509,10 +503,9 @@ export default function VerifyPage() {
             </dl>
             <div className="verify-download-row">
               <div>
-                <strong>Ready for secure download</strong>
+                <strong>Ready to download</strong>
                 <p>
-                  The encrypted document was authenticated against the approved
-                  transcript commitment.
+                  This transcript matches the institution’s approved record.
                 </p>
               </div>
               <button
@@ -533,8 +526,7 @@ export default function VerifyPage() {
             </div>
             {downloaded && (
               <p className="verify-download-confirmation">
-                <Check size={14} aria-hidden="true" /> Download recorded in the
-                local delivery audit.
+                <Check size={14} aria-hidden="true" /> Download complete.
               </p>
             )}
             <button
@@ -552,36 +544,20 @@ export default function VerifyPage() {
             {detailsOpen && (
               <div className="verification-details">
                 <div>
-                  <span>Credential status</span>
-                  <strong>Certified · not revoked</strong>
+                  <span>Record status</span>
+                  <strong>Current</strong>
                 </div>
                 <div>
-                  <span>Delivery policy</span>
-                  <strong>Official TapeOut authorization confirmed</strong>
+                  <span>Issuing office</span>
+                  <strong>Cedarfield University · Registrar</strong>
                 </div>
                 <div>
-                  <span>Network</span>
-                  <strong>{deployment.networkName}</strong>
+                  <span>Transcript reference</span>
+                  <strong>{humanReferenceValue}</strong>
                 </div>
                 <div>
-                  <span>Transcript commitment</span>
-                  <strong>{shortHash(payload.documentHash)}</strong>
-                </div>
-                <div>
-                  <span>Authorization transaction</span>
-                  <strong>
-                    {explorerTransactionUrl(delivery.transactionHash) ? (
-                      <a
-                        href={explorerTransactionUrl(delivery.transactionHash)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        View public receipt
-                      </a>
-                    ) : (
-                      shortHash(delivery.transactionHash)
-                    )}
-                  </strong>
+                  <span>Date issued</span>
+                  <strong>{issuedAt}</strong>
                 </div>
               </div>
             )}
@@ -596,14 +572,13 @@ export default function VerifyPage() {
           Powered by TapeOut <span aria-hidden="true">·</span> Built on X Layer
         </p>
         <p className="verify-footnote">
-          <LockKeyhole size={14} aria-hidden="true" /> Recipient-specific
-          encrypted access · University service availability is not required
-          after authorization.
+          <LockKeyhole size={14} aria-hidden="true" /> Verification remains
+          available when the university’s records office is unavailable.
         </p>
         {!universityAvailable && checked && passed && (
           <p className="verify-local-note">
-            Independent verification used the encrypted delivery package and
-            public credential state. No university record service was contacted.
+            This transcript was verified independently of the university’s
+            records office.
           </p>
         )}
       </section>
