@@ -18,6 +18,8 @@ private/
 
 # Local data and encrypted payloads
 .local-relay/
+.local-orchestration/
+frontend/.local-orchestration/
 relay-data/
 storage/
 *.sqlite

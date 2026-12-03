@@ -830,6 +830,26 @@ h1, h2, h3, p { margin: 0; }
 .admin-empty { color: var(--muted); font-size: 11px; padding: 20px 0; }
 .admin-disclosure { align-items: flex-start; background: var(--blue-soft); border: 1px solid #cfe0ff; border-radius: 7px; color: var(--slate); display: flex; font-size: 10px; gap: 9px; line-height: 1.5; margin-top: 17px; padding: 12px; }
 .admin-disclosure svg { color: var(--blue); flex: 0 0 auto; }
+.admin-section-actions { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+.admin-section-actions .search-field { flex: 1 1 300px; max-width: 500px; }
+.admin-scope-card { margin-top: 17px; }
+.admin-scope-card > p, .admin-paragraph, .admin-inline-note { color: var(--slate); font-size: 11px; line-height: 1.6; }
+.admin-scope-stats { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px; }
+.admin-scope-stats span { color: var(--muted); font-size: 10px; }
+.admin-scope-stats strong { color: var(--navy-950); display: block; font-size: 20px; letter-spacing: -.04em; margin-bottom: 3px; }
+.admin-inline-note { margin: 17px 0 0; }
+.admin-policy-list { border-top: 1px solid var(--line-soft); display: grid; gap: 10px; margin-top: 19px; padding-top: 16px; }
+.admin-policy-list span { align-items: center; color: var(--slate); display: flex; font-size: 10px; gap: 7px; }
+.admin-policy-list svg { color: var(--emerald); }
+.onboarding-card { margin-bottom: 17px; }
+.onboarding-card form { margin-top: 18px; }
+.onboarding-card form .button { margin-top: 16px; }
+.billing-list { border-top: 1px solid var(--line-soft); margin-top: 18px; }
+.billing-row { align-items: flex-start; border-bottom: 1px solid var(--line-soft); display: flex; gap: 20px; justify-content: space-between; padding: 15px 0; }
+.billing-row:last-child { border-bottom: 0; }
+.billing-row strong { color: var(--ink); font-size: 11px; }
+.billing-row > strong { color: var(--navy-950); font-size: 16px; white-space: nowrap; }
+.billing-row p { color: var(--muted); font-size: 10px; line-height: 1.5; margin-top: 4px; max-width: 650px; }
 
 @media (max-width: 900px) {
   .attention-grid, .evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -868,6 +888,10 @@ h1, h2, h3, p { margin: 0; }
   .admin-header { align-items: flex-start; flex-direction: column; }
   .admin-header .button { width: 100%; }
   .admin-main { padding: 28px 17px 55px; }
+  .admin-section-actions { align-items: stretch; flex-direction: column; }
+  .admin-section-actions .search-field { max-width: none; }
+  .admin-section-actions .button { width: 100%; }
+  .billing-row { flex-direction: column; gap: 7px; }
 }
 
 /* Keep word separation legible at compact workspace heading sizes. */
