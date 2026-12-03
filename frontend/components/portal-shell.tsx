@@ -69,6 +69,10 @@ import {
   academicRecordCredentialId,
 } from "../lib/academic-identity";
 import {
+  loadPresentationContinuity,
+  type ContinuityManifest,
+} from "../lib/presentation-continuity";
+import {
   configuredCredential,
   configuredDeliveryFee,
   configuredVault,
@@ -259,6 +263,10 @@ export default function PortalShell({
   const [history, setHistory] = useState<CredentialHistoryItem[]>([]);
   const [attentionIssue, setAttentionIssue] = useState<RequestIssue>();
   const [attentionRequestId, setAttentionRequestId] = useState<Hex>();
+  const [requestFocusId, setRequestFocusId] = useState<Hex>();
+  const [graduateMatriculation, setGraduateMatriculation] = useState("");
+  const [presentationReplayRequest, setPresentationReplayRequest] =
+    useState<TranscriptRequest>();
   const [recordSearch, setRecordSearch] = useState("");
   const [recordPrefill, setRecordPrefill] = useState<{
     studentName: string;
@@ -343,14 +351,30 @@ export default function PortalShell({
     const loadedRecords = loadRecords();
     setRecords(loadedRecords);
     setRequests(loadRequests());
+    const params = new URLSearchParams(window.location.search);
+    const requestedMatriculation = params.get("matriculation") ?? "";
     const selected = window.localStorage.getItem(
       "verifigate.selectedCredential.v3",
     ) as Hex | null;
-    if (portalMode === "graduate") {
+    const requestedRecord = params.get("record");
+    const routedRecord = requestedRecord
+      ? loadedRecords.find(
+          (item) =>
+            !item.seeded &&
+            item.matriculationNumber.toLowerCase() ===
+              requestedRecord.toLowerCase(),
+        )
+      : undefined;
+    if (routedRecord) setCredentialId(routedRecord.credentialId);
+    if (
+      portalMode === "graduate" ||
+      (demoEnvironment && params.get("workspace") === "graduate")
+    && !routedRecord) {
       const localGraduate = loadedRecords.find(
         (item) =>
           !item.seeded &&
-          item.matriculationNumber === DEMO_GRADUATE_MATRICULATION,
+          item.matriculationNumber ===
+            (requestedMatriculation || DEMO_GRADUATE_MATRICULATION),
       );
       setCredentialId(
         selected &&
@@ -361,8 +385,7 @@ export default function PortalShell({
           ? selected
           : (localGraduate?.credentialId ?? configuredCredential),
       );
-    } else if (selected) setCredentialId(selected);
-    const params = new URLSearchParams(window.location.search);
+    } else if (selected && !routedRecord) setCredentialId(selected);
     if (demoEnvironment && params.get("workspace") === "graduate")
       setWorkspace("graduate");
     if (params.get("section")) setSection(params.get("section")!);
@@ -370,7 +393,22 @@ export default function PortalShell({
       setAttentionIssue(params.get("issue") as RequestIssue);
     if (params.get("request"))
       setAttentionRequestId(params.get("request") as Hex);
+    if (params.get("focus")) setRequestFocusId(params.get("focus") as Hex);
+    setGraduateMatriculation(requestedMatriculation);
     if (params.get("record")) setRecordSearch(params.get("record")!);
+    if (params.get("register") === "1") {
+      setRecordPrefill({
+        studentName: params.get("studentName") ?? "",
+        matriculationNumber: requestedMatriculation,
+        programme: params.get("programme") ?? "",
+        graduationYear: params.get("graduationYear") ?? "",
+      });
+    }
+    if (params.get("replay") === "missing-record") {
+      const continuity = loadPresentationContinuity() as ContinuityManifest;
+      const snapshot = continuity.scenarioB.attentionSnapshot;
+      if (snapshot) setPresentationReplayRequest(snapshot as TranscriptRequest);
+    }
   }, [demoEnvironment, portalMode]);
   useEffect(() => {
     const onPopState = () => {
@@ -382,7 +420,21 @@ export default function PortalShell({
       setSection(params.get("section") ?? "overview");
       setAttentionIssue(params.get("issue") as RequestIssue | undefined);
       setAttentionRequestId(params.get("request") as Hex | undefined);
+      setRequestFocusId(params.get("focus") as Hex | undefined);
+      setGraduateMatriculation(params.get("matriculation") ?? "");
       setRecordSearch(params.get("record") ?? "");
+      if (params.get("register") === "1") {
+        setRecordPrefill({
+          studentName: params.get("studentName") ?? "",
+          matriculationNumber: params.get("matriculation") ?? "",
+          programme: params.get("programme") ?? "",
+          graduationYear: params.get("graduationYear") ?? "",
+        });
+      } else setRecordPrefill(undefined);
+      if (params.get("replay") === "missing-record") {
+        const snapshot = loadPresentationContinuity().scenarioB.attentionSnapshot;
+        setPresentationReplayRequest(snapshot as TranscriptRequest | undefined);
+      } else setPresentationReplayRequest(undefined);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -464,9 +516,11 @@ export default function PortalShell({
   const graduateRecords = useMemo(
     () =>
       allKnownRecords.filter(
-        (item) => item.matriculationNumber === DEMO_GRADUATE_MATRICULATION,
+        (item) =>
+          item.matriculationNumber ===
+          (graduateMatriculation || DEMO_GRADUATE_MATRICULATION),
       ),
-    [allKnownRecords],
+    [allKnownRecords, graduateMatriculation],
   );
   const graduateRecord =
     graduateRecords.find(
@@ -1893,17 +1947,30 @@ export default function PortalShell({
     () =>
       requests.filter(
         (item) =>
-          !item.seeded ||
-          item.matriculationNumber === DEMO_GRADUATE_MATRICULATION,
+          (!item.seeded ||
+            item.matriculationNumber ===
+              (graduateMatriculation || DEMO_GRADUATE_MATRICULATION)) &&
+          (!requestFocusId ||
+            item.requestId.toLowerCase() === requestFocusId.toLowerCase()),
       ),
-    [requests],
+    [graduateMatriculation, requestFocusId, requests],
   );
+  const institutionRequests = presentationReplayRequest
+    ? [
+        ...requests.filter(
+          (item) =>
+            item.requestId.toLowerCase() !==
+            presentationReplayRequest.requestId.toLowerCase(),
+        ),
+        presentationReplayRequest,
+      ]
+    : requests;
   const page = sectionLoading ? (
     <SectionSkeleton />
   ) : workspace === "institution" ? (
     <InstitutionWorkspace
       records={allKnownRecords}
-      requests={requests}
+      requests={institutionRequests}
       record={record}
       state={state}
       version={version}
@@ -1916,6 +1983,8 @@ export default function PortalShell({
       section={section}
       attentionIssue={attentionIssue}
       attentionRequestId={attentionRequestId}
+      requestFocusId={requestFocusId}
+      presentationReplayRequest={presentationReplayRequest}
       recordSearch={recordSearch}
       recordPrefill={recordPrefill}
       navigate={navigate}
@@ -1950,6 +2019,15 @@ export default function PortalShell({
       navigate={navigate}
       onSubmit={submitRequest}
       onReportIssue={reportDestinationIssue}
+      focusRequest={
+        requestFocusId
+          ? requests.find(
+              (item) =>
+                item.requestId.toLowerCase() === requestFocusId.toLowerCase(),
+            )
+          : undefined
+      }
+      initialStep={Number(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("requestStep") ?? "1")}
     />
   );
   const publicWalletPanel = publicMode ? (
@@ -2416,6 +2494,8 @@ type InstitutionProps = {
   section: string;
   attentionIssue?: RequestIssue;
   attentionRequestId?: Hex;
+  requestFocusId?: Hex;
+  presentationReplayRequest?: TranscriptRequest;
   recordSearch: string;
   recordPrefill?: {
     studentName: string;
@@ -2463,6 +2543,8 @@ function InstitutionWorkspace(props: InstitutionProps) {
     busy,
     attentionIssue,
     attentionRequestId,
+    requestFocusId,
+    presentationReplayRequest,
     recordSearch,
     recordPrefill,
     onIssue,
@@ -2498,7 +2580,12 @@ function InstitutionWorkspace(props: InstitutionProps) {
     );
   if (section === "deliveries")
     return (
-      <InstitutionDeliveries records={records} requests={requests} fee={fee} />
+      <InstitutionDeliveries
+        records={records}
+        requests={requests}
+        fee={fee}
+        focusRequestId={requestFocusId}
+      />
     );
   if (section === "attention")
     return (
@@ -2507,6 +2594,7 @@ function InstitutionWorkspace(props: InstitutionProps) {
         records={records}
         selectedIssue={attentionIssue}
         selectedRequestId={attentionRequestId}
+        presentationReplayRequest={presentationReplayRequest}
         onSelectIssue={(issue, requestId) =>
           navigate("attention", issue, undefined, undefined, requestId)
         }
@@ -3449,6 +3537,7 @@ function AttentionIssueDetail({
   onOpenIssueRecords,
   onRetryDelivery,
   onUpdateDestination,
+  readOnly = false,
 }: {
   issue: RequestIssue;
   requests: TranscriptRequest[];
@@ -3462,6 +3551,7 @@ function AttentionIssueDetail({
     request: TranscriptRequest,
     destination: DeliveryDetails,
   ) => Promise<void>;
+  readOnly?: boolean;
 }) {
   const request = requests[0];
   const [destination, setDestination] = useState<DeliveryDetails>({
@@ -3565,6 +3655,12 @@ function AttentionIssueDetail({
         </div>
         <div className="issue-resolution-panel">
           <span className="section-label">Next required action</span>
+          {readOnly && (
+            <div className="notice-box">
+              Captured before registration · local presentation replay. No
+              application state is changed from this view.
+            </div>
+          )}
           {action && (
             <>
               <p>
@@ -3576,18 +3672,20 @@ function AttentionIssueDetail({
                       ? "Review the historical evidence and certify the matching record."
                       : "Review the discrepancy and record a corrected version."}
               </p>
-              <button
-                className="button button-primary"
-                onClick={() => onOpenIssueRecords(request, action)}
-              >
-                {action === "search"
-                  ? "Search or register record"
-                  : action === "complete"
-                    ? "Complete academic record"
-                    : action === "certify"
-                      ? "Review and certify"
-                      : "Review and correct"}
-              </button>
+              {!readOnly && (
+                <button
+                  className="button button-primary"
+                  onClick={() => onOpenIssueRecords(request, action)}
+                >
+                  {action === "search"
+                    ? "Search or register record"
+                    : action === "complete"
+                      ? "Complete academic record"
+                      : action === "certify"
+                        ? "Review and certify"
+                        : "Review and correct"}
+                </button>
+              )}
             </>
           )}
           {issue === "unresolved_delivery_failure" && (
@@ -3697,6 +3795,8 @@ type GraduateProps = {
   record?: AcademicRecord;
   records: AcademicRecord[];
   requests: TranscriptRequest[];
+  focusRequest?: TranscriptRequest;
+  initialStep?: number;
   eligible: boolean;
   revoked: boolean;
   fee: bigint;
@@ -3718,6 +3818,8 @@ function GraduateWorkspace({
   record,
   records,
   requests,
+  focusRequest,
+  initialStep = 1,
   eligible,
   revoked,
   fee: _fee,
@@ -3795,6 +3897,8 @@ function GraduateWorkspace({
           busy={busy}
           onSubmit={onSubmit}
           onComplete={() => navigate("requests")}
+          focusRequest={focusRequest}
+          initialStep={initialStep}
         />
       ) : (
         <section className="customer-start">
@@ -3827,6 +3931,8 @@ function GraduateWorkspace({
 function GraduateRequestFlow({
   record,
   records,
+  focusRequest,
+  initialStep = 1,
   fee: _fee,
   busy,
   onSubmit,
@@ -3834,28 +3940,37 @@ function GraduateRequestFlow({
 }: {
   record?: AcademicRecord;
   records: AcademicRecord[];
+  focusRequest?: TranscriptRequest;
+  initialStep?: number;
   fee: bigint;
   busy: boolean;
   onSubmit: GraduateProps["onSubmit"];
   onComplete: () => void;
 }) {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(Math.min(3, Math.max(1, initialStep)));
   const [student, setStudent] = useState({
-    studentName: record?.studentName ?? "",
-    matriculationNumber: record?.matriculationNumber ?? "",
-    programme: record?.programme ?? "",
-    graduationYear: record?.graduationYear ?? "",
+    studentName: focusRequest?.studentName ?? record?.studentName ?? "",
+    matriculationNumber:
+      focusRequest?.matriculationNumber ?? record?.matriculationNumber ?? "",
+    programme: focusRequest?.programme ?? record?.programme ?? "",
+    graduationYear:
+      focusRequest?.graduationYear ?? record?.graduationYear ?? "",
   });
   const [destination, setDestination] = useState<DeliveryDetails>({
-    institution: "",
-    department: "",
-    email: "",
-    reference: "",
-    referenceNotApplicable: false,
-    country: "Nigeria",
-    destinationType: "University",
-    purpose: "",
-    method: "local-test-transport",
+    institution: focusRequest?.recipientInstitution ?? "",
+    department: focusRequest?.recipientDepartment ?? "",
+    email: focusRequest?.recipientEmail ?? "",
+    reference:
+      focusRequest?.applicationReference === "Not applicable"
+        ? ""
+        : (focusRequest?.applicationReference ?? ""),
+    referenceNotApplicable:
+      focusRequest?.referenceNotApplicable ??
+      focusRequest?.applicationReference === "Not applicable",
+    country: focusRequest?.destinationCountry ?? "Nigeria",
+    destinationType: focusRequest?.destinationType ?? "University",
+    purpose: focusRequest?.purpose ?? "",
+    method: focusRequest?.deliveryMethod ?? "local-test-transport",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -4810,6 +4925,9 @@ function RecordDirectory({
     setPage(1);
   }, [query, pageSize]);
   useEffect(() => {
+    if (prefill) setCreating(true);
+  }, [prefill]);
+  useEffect(() => {
     writeListState("transcripta.records.table", { query, page, pageSize });
   }, [query, page, pageSize]);
   return (
@@ -4947,10 +5065,12 @@ function InstitutionDeliveries({
   records,
   requests,
   fee: _fee,
+  focusRequestId,
 }: {
   records: AcademicRecord[];
   requests: TranscriptRequest[];
   fee: bigint;
+  focusRequestId?: Hex;
 }) {
   const stored = readListState("transcripta.deliveries.table");
   const [query, setQuery] = useState(stored.query ?? "");
@@ -5025,6 +5145,7 @@ function InstitutionDeliveries({
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = allRows.filter(
     (row) =>
+      (!focusRequestId || row.key.toLowerCase() === focusRequestId.toLowerCase()) &&
       [
         row.studentName,
         row.matriculationNumber,
@@ -5165,6 +5286,7 @@ function AttentionQueue({
   records,
   selectedIssue,
   selectedRequestId,
+  presentationReplayRequest,
   onSelectIssue,
   onOpenIssueRecords,
   onRetryDelivery,
@@ -5174,6 +5296,7 @@ function AttentionQueue({
   records: AcademicRecord[];
   selectedIssue?: RequestIssue;
   selectedRequestId?: Hex;
+  presentationReplayRequest?: TranscriptRequest;
   onSelectIssue: (issue?: RequestIssue, requestId?: Hex) => void;
   onOpenIssueRecords: (
     request: TranscriptRequest,
@@ -5249,6 +5372,7 @@ function AttentionQueue({
         onOpenIssueRecords={onOpenIssueRecords}
         onRetryDelivery={onRetryDelivery}
         onUpdateDestination={onUpdateDestination}
+        readOnly={Boolean(presentationReplayRequest)}
       />
     );
   return (

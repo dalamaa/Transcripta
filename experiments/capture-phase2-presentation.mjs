@@ -4,7 +4,7 @@ import WebSocket from "ws";
 const APP = process.env.VERIFIGATE_APP_URL ?? "http://127.0.0.1:3100";
 const OUT = process.env.TRANSCRIPTA_PRESENTATION_CAPTURE_DIR ?? "/private/tmp/transcripta-phase2-capture";
 const FRAME_DIR = `${OUT}/frames`;
-const CHECKPOINTS = [0, 20, 30, 52, 76, 94];
+const CHECKPOINTS = [0, 12, 25, 45, 65, 82];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const targets = await (await fetch("http://127.0.0.1:9222/json/list")).json();
@@ -64,9 +64,9 @@ for (const time of CHECKPOINTS) {
 await page.navigate(`${APP}/demo/presentation`);
 await page.click(".control-text-button");
 await page.keySpace();
-for (let frame = 0; frame <= 470; frame += 1) {
+for (let frame = 0; frame <= 410; frame += 1) {
   await page.screenshot(`${FRAME_DIR}/frame-${String(frame).padStart(5, "0")}.jpg`, "jpeg");
   await sleep(200);
 }
-console.log(JSON.stringify({ checkpoints: CHECKPOINTS.map((time) => `checkpoint-${String(time).padStart(3, "0")}.png`), frameCount: 471, frameRate: 5, durationSeconds: 94, output: OUT }, null, 2));
+console.log(JSON.stringify({ checkpoints: CHECKPOINTS.map((time) => `checkpoint-${String(time).padStart(3, "0")}.png`), frameCount: 411, frameRate: 5, durationSeconds: 82, output: OUT }, null, 2));
 page.socket.close();

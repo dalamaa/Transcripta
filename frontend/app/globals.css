@@ -1120,6 +1120,10 @@ body[data-transcripta-mode="local"] .creator-card > form > .form-grid.two::after
 .phase2-scene-heading strong { color: var(--presentation-ink); font-size: clamp(9px, .85vw, 13px); font-weight: 800; }
 .phase2-viewport { background: #fff; border: 1px solid rgba(7,26,45,.18); box-shadow: 0 16px 36px rgba(7,26,45,.13); inset: clamp(43px, 6vh, 64px) clamp(11px, 1.5vw, 24px) clamp(11px, 1.5vw, 24px); overflow: hidden; position: absolute; z-index: 1; }
 .phase2-viewport iframe { background: #fff; border: 0; height: 100%; width: 100%; }
+.phase2-cursor-layer { pointer-events: none; position: absolute; transform: translate(-3px, -3px); transition: left 180ms ease, top 180ms ease; z-index: 4; }
+.phase2-cursor { background: #fff; border: 2px solid var(--presentation-ink); border-radius: 2px 8px 8px 8px; box-shadow: 0 3px 8px rgba(7,26,45,.28); display: block; height: 19px; transform: rotate(-18deg); width: 14px; }
+.phase2-cursor::after { border: 2px solid var(--presentation-mint); border-radius: 50%; content: ""; height: 26px; left: -7px; position: absolute; top: -7px; width: 26px; }
+.phase2-action-chip { background: var(--presentation-ink); color: #fff; display: block; font-size: clamp(7px, .62vw, 10px); font-weight: 800; margin: 7px 0 0 12px; padding: 5px 7px; white-space: nowrap; }
 .phase2-technical-evidence { margin-top: clamp(42px, 9vh, 112px); }
 .ecosystem { background: #eaf1f8; border-top: 1px solid rgba(7,26,45,.1); height: 20%; min-height: 0; overflow: hidden; position: relative; transition: filter 600ms ease, opacity 600ms ease; width: 100%; }
 .ecosystem.is-subdued { filter: grayscale(1); opacity: .68; }
