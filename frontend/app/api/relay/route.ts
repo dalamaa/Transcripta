@@ -102,7 +102,20 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   if (!allowRequest(request)) return NextResponse.json({ error: "Relay request rate limit exceeded." }, { status: 429 });
-  const reference = safeReference(new URL(request.url).searchParams.get("reference") ?? "");
+  const params = new URL(request.url).searchParams;
+  if (params.get("health") === "1") {
+    const endpoints = relayEndpoints();
+    const replicas = await Promise.all(endpoints.map(async (endpoint) => {
+      try {
+        const response = await replicaRequest(endpoint, "/objects/__transcripta_health_probe__");
+        return { endpoint, available: response.status === 404 || response.ok };
+      } catch {
+        return { endpoint, available: false };
+      }
+    }));
+    return NextResponse.json({ service: "encrypted-local-relay", available: replicas.some((item) => item.available) || endpoints.length === 0, replicas, encryptedOnly: true });
+  }
+  const reference = safeReference(params.get("reference") ?? "");
   if (!reference) return NextResponse.json({ error: "A delivery reference is required." }, { status: 400 });
   const endpoints = relayEndpoints();
   for (const endpoint of endpoints) {

@@ -9,20 +9,31 @@ export const vaultAbi = [
   { type: "function", name: "previewDeliveryPolicyInputs", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "caller", type: "address" }, { name: "destination", type: "bytes32" }, { name: "payment", type: "uint256" }, { name: "expectedVersion", type: "uint64" }, { name: "keyId", type: "bytes32" }], outputs: [{ type: "bytes1" }] },
   { type: "function", name: "deliveryFee", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "issuer", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "certifier", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "certified", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "certificationEvidenceHash", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "roleOf", stateMutability: "view", inputs: [{ name: "wallet", type: "address" }], outputs: [{ type: "uint8" }] },
   { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [] },
   { type: "function", name: "registerRecipientKey", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "keyId", type: "bytes32" }], outputs: [] },
   { type: "function", name: "createCredential", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "recipient", type: "address" }, { name: "transcriptHash", type: "bytes32" }], outputs: [] },
+  { type: "function", name: "certifyImportedCredential", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "evidenceHash", type: "bytes32" }], outputs: [] },
+  { type: "function", name: "correctCredential", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "newTranscriptHash", type: "bytes32" }], outputs: [] },
   { type: "function", name: "revokeCredential", stateMutability: "nonpayable", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [] },
   { type: "function", name: "requestDelivery", stateMutability: "payable", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "destination", type: "bytes32" }, { name: "expectedVersion", type: "uint64" }, { name: "keyId", type: "bytes32" }], outputs: [{ name: "authorizationId", type: "bytes32" }] },
+  { type: "function", name: "registerPaidRequest", stateMutability: "payable", inputs: [{ name: "requestId", type: "bytes32" }, { name: "destination", type: "bytes32" }], outputs: [] },
+  { type: "function", name: "requestDeliveryForPaidRequest", stateMutability: "nonpayable", inputs: [{ name: "requestId", type: "bytes32" }, { name: "credentialId", type: "bytes32" }, { name: "destination", type: "bytes32" }, { name: "expectedVersion", type: "uint64" }, { name: "keyId", type: "bytes32" }], outputs: [{ name: "authorizationId", type: "bytes32" }] },
+  { type: "function", name: "paidRequests", stateMutability: "view", inputs: [{ name: "requestId", type: "bytes32" }], outputs: [{ name: "requester", type: "address" }, { name: "destination", type: "bytes32" }, { name: "amount", type: "uint256" }, { name: "exists", type: "bool" }, { name: "consumed", type: "bool" }] },
   { type: "function", name: "computeAuthorizationId", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "destination", type: "bytes32" }, { name: "nonce", type: "uint64" }], outputs: [{ name: "", type: "bytes32" }] },
   { type: "event", name: "DeliveryAuthorized", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: true, name: "recipient", type: "address" }, { indexed: true, name: "destination", type: "bytes32" }, { indexed: false, name: "authorizationId", type: "bytes32" }, { indexed: false, name: "transcriptHash", type: "bytes32" }, { indexed: false, name: "credentialVersion", type: "uint64" }, { indexed: false, name: "deliveryNonce", type: "uint64" }] },
   { type: "event", name: "CredentialCreated", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: true, name: "recipient", type: "address" }, { indexed: false, name: "transcriptHash", type: "bytes32" }, { indexed: false, name: "version", type: "uint64" }] },
+  { type: "event", name: "CredentialCertified", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: true, name: "evidenceHash", type: "bytes32" }, { indexed: true, name: "certifier", type: "address" }, { indexed: false, name: "version", type: "uint64" }] },
   { type: "event", name: "ApprovalRecorded", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: true, name: "role", type: "uint8" }, { indexed: true, name: "wallet", type: "address" }, { indexed: false, name: "state", type: "bytes" }, { indexed: false, name: "version", type: "uint64" }] },
   { type: "event", name: "CredentialCorrected", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: false, name: "transcriptHash", type: "bytes32" }, { indexed: false, name: "version", type: "uint64" }] },
   { type: "event", name: "CredentialRevokedRecord", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: false, name: "version", type: "uint64" }] },
   { type: "event", name: "RecipientKeyRegistered", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: true, name: "recipient", type: "address" }, { indexed: true, name: "keyId", type: "bytes32" }, { indexed: false, name: "credentialVersion", type: "uint64" }] },
   { type: "event", name: "DeliveryPolicyEvaluated", anonymous: false, inputs: [{ indexed: true, name: "credentialId", type: "bytes32" }, { indexed: false, name: "inputs", type: "bytes1" }, { indexed: false, name: "allowed", type: "bool" }, { indexed: false, name: "expectedVersion", type: "uint64" }, { indexed: false, name: "currentVersion", type: "uint64" }] },
+  { type: "event", name: "PaidRequestRegistered", anonymous: false, inputs: [{ indexed: true, name: "requestId", type: "bytes32" }, { indexed: true, name: "requester", type: "address" }, { indexed: true, name: "destination", type: "bytes32" }, { indexed: false, name: "amount", type: "uint256" }] },
+  { type: "event", name: "PaidRequestConsumed", anonymous: false, inputs: [{ indexed: true, name: "requestId", type: "bytes32" }, { indexed: true, name: "credentialId", type: "bytes32" }, { indexed: false, name: "authorizationId", type: "bytes32" }] },
 ] as const;
 
 export const configuredVault = deployment.vaultAddress;
@@ -40,11 +51,11 @@ export const hasLocalDemo = Boolean(
 export const fictionalRecord = {
   student: "Alice Example",
   credential: "BSc Computer Science",
-  institution: "Northbridge University",
+  institution: "Cedarfield University",
   graduation: "June 2026",
 };
 
-export type LocalDemoRole = "registry" | "hod" | "dean" | "registrar" | "graduate";
+export type LocalDemoRole = "registry" | "hod" | "dean" | "registrar" | "graduate" | "receiving";
 
 export const localChain = {
   id: 31337,
@@ -62,7 +73,7 @@ export const configuredChain = defineChain({
 });
 
 const localMnemonic = process.env.NEXT_PUBLIC_LOCAL_DEMO_MNEMONIC;
-const localAccountIndexes: Record<LocalDemoRole, number> = { registry: 0, hod: 1, dean: 2, registrar: 3, graduate: 4 };
+const localAccountIndexes: Record<LocalDemoRole, number> = { registry: 0, hod: 1, dean: 2, registrar: 3, graduate: 4, receiving: 5 };
 
 export const localDemoRoles: { id: LocalDemoRole; label: string; description: string }[] = [
   { id: "registry", label: "Registry staff", description: "Issue and withdraw records" },
@@ -70,6 +81,7 @@ export const localDemoRoles: { id: LocalDemoRole; label: string; description: st
   { id: "dean", label: "Dean of Faculty", description: "Faculty approval" },
   { id: "registrar", label: "University Registrar", description: "Final approval" },
   { id: "graduate", label: "Graduate / recipient", description: "Request delivery" },
+  { id: "receiving", label: "Receiving institution (viewer)", description: "Recipient verification only" },
 ];
 
 export function localDemoAddress(role: LocalDemoRole): Address {
@@ -130,6 +142,7 @@ export async function readCredentialHistory(client: PublicClient, address: Addre
     let title = kind;
     let detail = "On-chain record event";
     if (kind === "CredentialCreated") { title = "Credential submitted"; detail = "Registry created the transcript commitment."; }
+    if (kind === "CredentialCertified") { title = "Record certified"; detail = "An authenticated institutional officer certified the imported record evidence package."; }
     if (kind === "ApprovalRecorded") { title = `${roleLabel} approval`; detail = `Authenticated approval recorded by ${String(args.wallet ?? "institutional wallet")}.`; }
     if (kind === "CredentialCorrected") { title = "Credential corrected"; detail = "A new transcript version was issued and requires fresh approval."; }
     if (kind === "CredentialRevokedRecord") { title = "Credential withdrawn"; detail = "Future delivery authorization is blocked."; }

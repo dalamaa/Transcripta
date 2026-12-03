@@ -76,6 +76,7 @@ contract CredentialVaultTest is Test {
     bytes32 internal constant TRANSCRIPT_V2 = keccak256("transcript-v2");
     bytes32 internal constant DESTINATION = keccak256("destination-1");
     bytes32 internal constant RECIPIENT_KEY = keccak256("recipient-key-1");
+    bytes32 internal constant PAID_REQUEST = keccak256("paid-request-1");
 
     address internal constant HOD = address(0x1001);
     address internal constant DEAN = address(0x1002);
@@ -147,6 +148,28 @@ contract CredentialVaultTest is Test {
         assertEq(uint8(state[0]), 0x07);
         assertEq(version, 4);
         assertTrue(vault.isApproved(CREDENTIAL));
+    }
+
+    function testAuthorizedCertifierCanCertifyImportedRecordWithoutReplay() public {
+        bytes32 evidenceHash = keccak256("historical-evidence-package");
+        vault.certifyImportedCredential(CREDENTIAL, evidenceHash);
+
+        assertTrue(vault.certified(CREDENTIAL));
+        assertEq(vault.certificationEvidenceHash(CREDENTIAL), evidenceHash);
+        assertTrue(vault.isApproved(CREDENTIAL));
+
+        vm.prank(HOD);
+        vm.expectPartialRevert(CredentialVault.CertifiedCredentialCannotUseLegacyApproval.selector);
+        vault.approve(CREDENTIAL);
+    }
+
+    function testUnauthorizedCertifierAndMissingEvidenceAreRejected() public {
+        vm.prank(OUTSIDER);
+        vm.expectPartialRevert(CredentialVault.UnauthorizedCertifier.selector);
+        vault.certifyImportedCredential(CREDENTIAL, keccak256("evidence"));
+
+        vm.expectRevert(CredentialVault.CertificationEvidenceMissing.selector);
+        vault.certifyImportedCredential(CREDENTIAL, bytes32(0));
     }
 
     function testDeliveryPolicyInputsAreFactDerived() public {
@@ -304,6 +327,45 @@ contract CredentialVaultTest is Test {
         vm.prank(RECIPIENT);
         vm.expectPartialRevert(CredentialVault.DuplicateDelivery.selector);
         vault.requestDelivery{value: FEE}(CREDENTIAL, DESTINATION, 4, RECIPIENT_KEY);
+    }
+
+    function testPaidRequestCanBeRegisteredBeforeCredentialIsAvailableAndConsumedOnce() public {
+        bytes32 destination = keccak256("paid-request-destination");
+        vm.prank(RECIPIENT);
+        vault.registerPaidRequest{value: FEE}(PAID_REQUEST, destination);
+        assertEq(vault.accruedPayments(), FEE);
+
+        _approveAll();
+        vm.prank(RECIPIENT);
+        bytes32 authorizationId = vault.requestDeliveryForPaidRequest(
+            PAID_REQUEST,
+            CREDENTIAL,
+            destination,
+            4,
+            RECIPIENT_KEY
+        );
+        assertTrue(authorizationId != bytes32(0));
+        assertEq(vault.accruedPayments(), FEE);
+
+        vm.prank(RECIPIENT);
+        vm.expectPartialRevert(CredentialVault.PaidRequestAlreadyConsumed.selector);
+        vault.requestDeliveryForPaidRequest(PAID_REQUEST, CREDENTIAL, destination, 4, RECIPIENT_KEY);
+    }
+
+    function testPaidRequestCannotBeReplacedOrConsumedByAnotherWallet() public {
+        bytes32 destination = keccak256("paid-request-destination-2");
+        vm.prank(RECIPIENT);
+        vault.registerPaidRequest{value: FEE}(PAID_REQUEST, destination);
+
+        _approveAll();
+        vm.deal(OUTSIDER, 1 ether);
+        vm.prank(OUTSIDER);
+        vm.expectPartialRevert(CredentialVault.PaidRequestCallerMismatch.selector);
+        vault.requestDeliveryForPaidRequest(PAID_REQUEST, CREDENTIAL, destination, 4, RECIPIENT_KEY);
+
+        vm.prank(RECIPIENT);
+        vm.expectPartialRevert(CredentialVault.PaidRequestAlreadyExists.selector);
+        vault.registerPaidRequest{value: FEE}(PAID_REQUEST, destination);
     }
 
     function testSupersededCredentialRequiresFreshApprovals() public {

@@ -51,7 +51,7 @@ export default function DevelopersPage() {
     <main className="developer-shell">
       <header className="developer-header">
         <Link className="brand-lockup" href="/"><span className="brand-symbol"><ShieldCheck size={18} aria-hidden="true" /></span>Transcripta</Link>
-        <div className="developer-nav"><span className="developer-chip"><Code2 size={14} aria-hidden="true" /> Developer workspace</span><Link className="text-link" href="/portal">Open product portal <ExternalLink size={14} aria-hidden="true" /></Link></div>
+        <div className="developer-nav"><span className="developer-chip"><Code2 size={14} aria-hidden="true" /> Developer workspace</span><Link className="text-link" href="/demo">Open local demo <ExternalLink size={14} aria-hidden="true" /></Link></div>
       </header>
       <div className="developer-container">
         <div className="developer-intro"><Link className="back-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to product</Link><span className="section-label">Technical demonstration</span><h1>Proof behind the product.</h1><p>This route keeps implementation evidence visible for builders and judges without putting protocol details in front of academic users.</p></div>
@@ -63,7 +63,7 @@ export default function DevelopersPage() {
           <section className="developer-card wide"><div className="developer-card-head"><div className="developer-icon"><FileCode2 size={19} aria-hidden="true" /></div><div><span className="section-label">Tamper test</span><h2>Corrupt a local relay object</h2></div></div><p className="developer-muted">Enter a request reference from a completed delivery. This changes only the local encrypted object and gives the verifier a real integrity failure to detect.</p><div className="developer-test-row"><input className="form-input" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Delivery request reference" /><button className="button button-secondary" disabled={!reference.trim()} onClick={() => void tamperRelay()}>Tamper object</button></div>{tamperStatus && <p className="developer-muted" role="status">{tamperStatus}</p>}</section>
           <section className="developer-card wide"><div className="developer-card-head"><div className="developer-icon"><Terminal size={19} aria-hidden="true" /></div><div><span className="section-label">Reproduction</span><h2>Run the local demonstration</h2></div></div><div className="code-block"><div><span className="code-comment"># Start an X Layer mainnet fork</span><code>anvil --fork-url https://xlayerrpc.okx.com --chain-id 31337</code></div><div><span className="code-comment"># Build contracts</span><code>forge build</code></div><div><span className="code-comment"># Run issue → approve → deliver through the compatible processor</span><code>node frontend/scripts/local-anvil-demo.mjs</code></div></div></section>
         </div>
-        <footer className="developer-footer"><span>Transcripta technical workspace · {deployment.networkName}</span><Link href="/portal">Return to product portal <ExternalLink size={14} aria-hidden="true" /></Link></footer>
+        <footer className="developer-footer"><span>Transcripta technical workspace · {deployment.networkName}</span><Link href="/institution">Return to institution portal <ExternalLink size={14} aria-hidden="true" /></Link></footer>
       </div>
     </main>
   );

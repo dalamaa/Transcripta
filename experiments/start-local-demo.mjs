@@ -73,9 +73,18 @@ const frontendEnv = {
   NEXT_PUBLIC_COMPATIBLE_PROCESSOR: deployment.compatibleTapeOut.processorAddress,
   NEXT_PUBLIC_COMPATIBLE_CIRCUIT_ID: deployment.compatibleTapeOut.correctedCircuitId,
   VERIFIGATE_RELAY_ENDPOINTS: relayEndpoints,
+  TRANSCRIPTA_ORCHESTRATION_DIR: process.env.TRANSCRIPTA_ORCHESTRATION_DIR ?? `/private/tmp/transcripta-local-orchestration-${vault.address.toLowerCase()}`,
 };
 const next = start(npmBin, ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", String(appPort)], { cwd: `${root}/frontend`, env: frontendEnv });
 next.on("exit", (code) => { if (code && code !== 0) process.exitCode = code; });
+start(process.execPath, ["experiments/local-transcripta-orchestrator.mjs"], {
+  cwd: root,
+  env: {
+    ...frontendEnv,
+    LOCAL_ORCHESTRATOR_VAULT_ADDRESS: vault.address,
+    LOCAL_ORCHESTRATOR_APP_URL: appUrl,
+  },
+});
 console.log(JSON.stringify({ app: appUrl, rpc: rpcUrl, chainId: 31337, credentialVault: vault.address, compatibleProcessor: deployment.compatibleTapeOut.processorAddress, compatibleCircuitId: deployment.compatibleTapeOut.correctedCircuitId, credentialId: vault.credentialId }, null, 2));
 
 const shutdown = () => { for (const child of children) child.kill("SIGTERM"); };

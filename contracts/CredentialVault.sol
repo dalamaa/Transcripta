@@ -62,10 +62,19 @@ contract CredentialVault {
     error DeliveryPolicyAlreadyConfigured();
     error DeliveryPolicyFailure();
     error DeliveryPolicyDenied();
+    error CertificationAlreadyRecorded(bytes32 credentialId);
+    error CertificationEvidenceMissing();
+    error UnauthorizedCertifier(address caller);
+    error CertifiedCredentialCannotUseLegacyApproval(bytes32 credentialId);
     error RecipientKeyAlreadyRegistered(bytes32 credentialId);
     error RecipientKeyMissing(bytes32 credentialId);
     error RecipientKeyMismatch(bytes32 expected, bytes32 actual);
     error StaleCredentialVersion(uint64 expected, uint64 actual);
+    error PaidRequestAlreadyExists(bytes32 requestId);
+    error UnknownPaidRequest(bytes32 requestId);
+    error PaidRequestAlreadyConsumed(bytes32 requestId);
+    error PaidRequestCallerMismatch(address expected, address actual);
+    error PaidRequestDestinationMismatch(bytes32 expected, bytes32 actual);
 
     struct Credential {
         bytes32 transcriptHash;
@@ -77,12 +86,21 @@ contract CredentialVault {
         bool revoked;
     }
 
+    struct PaidRequest {
+        address requester;
+        bytes32 destination;
+        uint256 amount;
+        bool exists;
+        bool consumed;
+    }
+
     address public owner;
     address public pendingOwner;
     address public issuer;
     address public hodWallet;
     address public deanWallet;
     address public registrarWallet;
+    address public certifier;
     address public immutable processor;
     uint256 public immutable circuitId;
     uint256 public immutable deliveryFee;
@@ -93,6 +111,9 @@ contract CredentialVault {
     mapping(bytes32 => Credential) private credentials;
     mapping(bytes32 => mapping(bytes32 => uint64)) private deliveryIssuedAtVersion;
     mapping(bytes32 => bytes32) public recipientKeyId;
+    mapping(bytes32 => bool) public certified;
+    mapping(bytes32 => bytes32) public certificationEvidenceHash;
+    mapping(bytes32 => PaidRequest) public paidRequests;
 
     event CredentialCreated(bytes32 indexed credentialId, address indexed recipient, bytes32 transcriptHash, uint64 version);
     event ApprovalRecorded(bytes32 indexed credentialId, uint8 indexed role, address indexed wallet, bytes state, uint64 version);
@@ -115,6 +136,10 @@ contract CredentialVault {
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event PaymentsWithdrawn(address indexed recipient, uint256 amount);
     event DeliveryPolicyConfigured(address indexed policy);
+    event CertifierUpdated(address indexed previousCertifier, address indexed newCertifier);
+    event CredentialCertified(bytes32 indexed credentialId, bytes32 indexed evidenceHash, address indexed certifier, uint64 version);
+    event PaidRequestRegistered(bytes32 indexed requestId, address indexed requester, bytes32 indexed destination, uint256 amount);
+    event PaidRequestConsumed(bytes32 indexed requestId, bytes32 indexed credentialId, bytes32 authorizationId);
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert Unauthorized(msg.sender);
@@ -123,6 +148,11 @@ contract CredentialVault {
 
     modifier onlyIssuer() {
         if (msg.sender != issuer) revert UnauthorizedIssuer(msg.sender);
+        _;
+    }
+
+    modifier onlyCertifier() {
+        if (msg.sender != certifier) revert UnauthorizedCertifier(msg.sender);
         _;
     }
 
@@ -144,6 +174,7 @@ contract CredentialVault {
         if (processor_ == address(0)) revert InvalidAddress();
         owner = msg.sender;
         issuer = msg.sender;
+        certifier = msg.sender;
         processor = processor_;
         circuitId = circuitId_;
         deliveryFee = deliveryFee_;
@@ -175,6 +206,15 @@ contract CredentialVault {
         if (newIssuer == address(0)) revert InvalidAddress();
         emit IssuerUpdated(issuer, newIssuer);
         issuer = newIssuer;
+    }
+
+    /// @notice Set the institutional officer who can certify an already-approved
+    /// historical record package. This is deliberately separate from the legacy
+    /// HOD/Dean/Registrar review path.
+    function setCertifier(address newCertifier) external onlyOwner {
+        if (newCertifier == address(0)) revert InvalidAddress();
+        emit CertifierUpdated(certifier, newCertifier);
+        certifier = newCertifier;
     }
 
     /// @notice Configure the native TapeOut policy gate exactly once.
@@ -209,6 +249,7 @@ contract CredentialVault {
     function approve(bytes32 credentialId) external {
         Credential storage credential = _credential(credentialId);
         if (credential.revoked) revert CredentialRevoked(credentialId);
+        if (certified[credentialId]) revert CertifiedCredentialCannotUseLegacyApproval(credentialId);
 
         uint8 role = _roleOf(msg.sender);
         uint8 roleBit = _roleBit(role);
@@ -224,6 +265,24 @@ contract CredentialVault {
         credential.state = newState;
         credential.version += 1;
         emit ApprovalRecorded(credentialId, role, msg.sender, newState, credential.version);
+    }
+
+    /// @notice Certify an existing institutional record package without replaying
+    /// historical academic approvals. The evidence hash commits to the encrypted
+    /// source package and metadata held by the institution.
+    /// @dev The official TapeOut delivery policy remains mandatory after this
+    /// certification. The certification flag is application-owned state; it is
+    /// not represented as a historical digital signature.
+    function certifyImportedCredential(bytes32 credentialId, bytes32 evidenceHash) external onlyCertifier {
+        Credential storage credential = _credential(credentialId);
+        if (credential.revoked) revert CredentialRevoked(credentialId);
+        if (evidenceHash == bytes32(0)) revert CertificationEvidenceMissing();
+        if (certified[credentialId]) revert CertificationAlreadyRecorded(credentialId);
+        if (_stateByte(credential.state) != 0) revert CertificationAlreadyRecorded(credentialId);
+        certified[credentialId] = true;
+        certificationEvidenceHash[credentialId] = evidenceHash;
+        credential.version += 1;
+        emit CredentialCertified(credentialId, evidenceHash, msg.sender, credential.version);
     }
 
     /// @notice Bind the recipient wallet to one browser/public-key identity.
@@ -249,11 +308,65 @@ contract CredentialVault {
         returns (bytes32 authorizationId)
     {
         Credential storage credential = _credential(credentialId);
+        return _authorizeDelivery(credentialId, credential, destination, expectedVersion, keyId, msg.value, true);
+    }
+
+    /// @notice Register a paid delivery commitment before the issuing record is
+    /// available. This is the local MVP's durable request boundary: the payment
+    /// is recorded once, while record lookup and TapeOut authorization may run
+    /// later when the institution resolves an exception.
+    /// @dev This function is also useful for event-driven SaaS orchestration.
+    /// It does not certify a credential or authorize delivery by itself.
+    function registerPaidRequest(bytes32 requestId, bytes32 destination) external payable {
+        if (requestId == bytes32(0) || destination == bytes32(0)) revert InvalidDestination();
+        if (paidRequests[requestId].exists) revert PaidRequestAlreadyExists(requestId);
+        if (msg.value != deliveryFee) revert IncorrectPayment(deliveryFee, msg.value);
+        paidRequests[requestId] = PaidRequest({
+            requester: msg.sender,
+            destination: destination,
+            amount: msg.value,
+            exists: true,
+            consumed: false
+        });
+        accruedPayments += msg.value;
+        emit PaidRequestRegistered(requestId, msg.sender, destination, msg.value);
+    }
+
+    /// @notice Consume one previously paid request after a matching credential
+    /// becomes available. The same official TapeOut policy gate is mandatory.
+    /// No second payment is accepted or required.
+    function requestDeliveryForPaidRequest(
+        bytes32 requestId,
+        bytes32 credentialId,
+        bytes32 destination,
+        uint64 expectedVersion,
+        bytes32 keyId
+    ) external returns (bytes32 authorizationId) {
+        PaidRequest storage paid = paidRequests[requestId];
+        if (!paid.exists) revert UnknownPaidRequest(requestId);
+        if (paid.consumed) revert PaidRequestAlreadyConsumed(requestId);
+        if (paid.requester != msg.sender) revert PaidRequestCallerMismatch(paid.requester, msg.sender);
+        if (paid.destination != destination) revert PaidRequestDestinationMismatch(paid.destination, destination);
+        Credential storage credential = _credential(credentialId);
+        authorizationId = _authorizeDelivery(credentialId, credential, destination, expectedVersion, keyId, paid.amount, false);
+        paid.consumed = true;
+        emit PaidRequestConsumed(requestId, credentialId, authorizationId);
+    }
+
+    function _authorizeDelivery(
+        bytes32 credentialId,
+        Credential storage credential,
+        bytes32 destination,
+        uint64 expectedVersion,
+        bytes32 keyId,
+        uint256 payment,
+        bool collectPayment
+    ) internal returns (bytes32 authorizationId) {
         // The four circuit inputs are derived from distinct authenticated
         // conditions. They are not a constant success word:
         // bit 0 = approvals, bit 1 = exact payment, bit 2 = recipient/destination,
         // bit 3 = live credential and caller-supplied current version/key.
-        bytes1 policyInputs = _deliveryPolicyInputs(credentialId, credential, msg.sender, destination, msg.value, expectedVersion, keyId);
+        bytes1 policyInputs = _deliveryPolicyInputs(credentialId, credential, msg.sender, destination, payment, expectedVersion, keyId);
         if (deliveryPolicy == address(0)) revert DeliveryPolicyFailure();
         bool allowed;
         try ITapeOutDeliveryPolicy(deliveryPolicy).evaluateComposedAnd(abi.encodePacked(policyInputs)) returns (bool result) {
@@ -262,13 +375,13 @@ contract CredentialVault {
             revert DeliveryPolicyFailure();
         }
         emit DeliveryPolicyEvaluated(credentialId, policyInputs, allowed, expectedVersion, credential.version);
-        if (!allowed) _revertDeliveryEligibility(credential, credentialId, destination, expectedVersion, keyId);
+        if (!allowed) _revertDeliveryEligibility(credential, credentialId, destination, expectedVersion, keyId, payment);
         if (deliveryIssuedAtVersion[credentialId][destination] == credential.version) {
             revert DuplicateDelivery(credentialId, destination);
         }
 
         credential.deliveryNonce += 1;
-        accruedPayments += msg.value;
+        if (collectPayment) accruedPayments += payment;
         deliveryIssuedAtVersion[credentialId][destination] = credential.version;
         authorizationId = _authorizationId(credentialId, credential, destination);
         emit DeliveryAuthorized(
@@ -310,6 +423,8 @@ contract CredentialVault {
         credential.transcriptHash = newTranscriptHash;
         credential.state = hex"00";
         credential.revoked = false;
+        certified[credentialId] = false;
+        certificationEvidenceHash[credentialId] = bytes32(0);
         credential.version += 1;
         emit CredentialCorrected(credentialId, newTranscriptHash, credential.version);
     }
@@ -330,7 +445,7 @@ contract CredentialVault {
 
     function isApproved(bytes32 credentialId) external view returns (bool) {
         Credential storage credential = _credential(credentialId);
-        return !credential.revoked && _stateByte(credential.state) == 0x07;
+        return !credential.revoked && _isDeliveryEligible(credentialId, credential);
     }
 
     function deliveryWasIssued(bytes32 credentialId, bytes32 destination) external view returns (bool) {
@@ -428,7 +543,7 @@ contract CredentialVault {
         bytes32 keyId
     ) internal view returns (bytes1 inputs) {
         uint8 packed;
-        if (_stateByte(credential.state) == 0x07) packed |= 0x01;
+        if (_isDeliveryEligible(credentialId, credential)) packed |= 0x01;
         if (payment == deliveryFee) packed |= 0x02;
         if (caller == credential.recipient && destination != bytes32(0) && keyId != bytes32(0) && recipientKeyId[credentialId] == keyId) {
             packed |= 0x04;
@@ -442,13 +557,14 @@ contract CredentialVault {
         bytes32 credentialId,
         bytes32 destination,
         uint64 expectedVersion,
-        bytes32 keyId
+        bytes32 keyId,
+        uint256 payment
     ) internal view {
         if (credential.revoked) revert CredentialRevoked(credentialId);
         if (msg.sender != credential.recipient) revert UnauthorizedRecipient(msg.sender);
-        if (msg.value != deliveryFee) revert IncorrectPayment(deliveryFee, msg.value);
+        if (payment != deliveryFee) revert IncorrectPayment(deliveryFee, payment);
         if (destination == bytes32(0)) revert InvalidDestination();
-        if (_stateByte(credential.state) != 0x07) revert NotApproved(credentialId);
+        if (!_isDeliveryEligible(credentialId, credential)) revert NotApproved(credentialId);
         if (expectedVersion != credential.version) revert StaleCredentialVersion(expectedVersion, credential.version);
         bytes32 registeredKey = recipientKeyId[credentialId];
         if (registeredKey == bytes32(0)) revert RecipientKeyMissing(credentialId);
@@ -481,6 +597,10 @@ contract CredentialVault {
         uint8 value = uint8(state[0]);
         if ((value & 0xf8) != 0) revert InvalidState(state);
         return value;
+    }
+
+    function _isDeliveryEligible(bytes32 credentialId, Credential storage credential) internal view returns (bool) {
+        return _stateByte(credential.state) == 0x07 || certified[credentialId];
     }
 
     function _step(bytes memory state, bytes memory input) internal view returns (bytes memory newState, bytes memory output) {
