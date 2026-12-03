@@ -75,6 +75,9 @@ TapeOut is an operational policy boundary in this implementation, not a decorati
 
 See [docs/TAPEOUT_FIRST_ARCHITECTURE.md](docs/TAPEOUT_FIRST_ARCHITECTURE.md), [docs/TAP02_COMPATIBLE_PROCESSOR.md](docs/TAP02_COMPATIBLE_PROCESSOR.md) and [docs/TECHNICAL_EVIDENCE.md](docs/TECHNICAL_EVIDENCE.md).
 
+The consolidated dependency, public/local alignment, security and economic
+audit is in [docs/TAPEOUT_DEPENDENCY_AUDIT.md](docs/TAPEOUT_DEPENDENCY_AUDIT.md).
+
 ## Institutional adoption
 
 Universities can adopt Transcripta in three ways:
