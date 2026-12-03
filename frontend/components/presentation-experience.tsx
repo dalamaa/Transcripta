@@ -46,27 +46,27 @@ const problemItems = [
   {
     title: "Lost opportunities",
     description: "Scholarships, admissions and careers delayed.",
-    src: "/demo/images/problems/lost-opportunities.jpg",
+    src: "/demo/private-assets/problems/lost-opportunities",
   },
   {
     title: "Repetitive processing and human errors",
     description: "Approved academic records processed repeatedly.",
-    src: "/demo/images/problems/repetitive-processing.jpg",
+    src: "/demo/private-assets/problems/repetitive-processing",
   },
   {
     title: "Corruption and revenue leakage",
     description: "Unofficial payments undermine transparency and institutional revenue.",
-    src: "/demo/images/problems/corruption-revenue-leakage.jpg",
+    src: "/demo/private-assets/problems/corruption-revenue-leakage",
   },
   {
     title: "Academic record manipulation",
     description: "Academic integrity and institutional reputation at risk.",
-    src: "/demo/images/problems/record-manipulation.jpg",
+    src: "/demo/private-assets/problems/record-manipulation",
   },
   {
     title: "Infrastructure interruptions",
     description: "Strikes, outages and unavailable systems disrupt transcript processing.",
-    src: "/demo/images/problems/infrastructure-interruptions.jpg",
+    src: "/demo/private-assets/problems/infrastructure-interruptions",
   },
 ];
 
@@ -126,7 +126,7 @@ function ProblemFrame({
         )}
         <div className="problem-photo-pending">
           <span>Approved photograph pending</span>
-          <small>{item.src.replace("/presentation/problem/", "")}</small>
+          <small>{item.src.replace("/demo/private-assets/problems/", "")}</small>
         </div>
       </div>
       <div className="problem-copy-block">
