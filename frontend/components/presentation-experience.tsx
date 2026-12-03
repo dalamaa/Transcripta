@@ -46,27 +46,27 @@ const problemItems = [
   {
     title: "Lost opportunities",
     description: "Scholarships, admissions and careers delayed.",
-    src: "/presentation/problem/lost-opportunities.jpg",
+    src: "/demo/images/problems/lost-opportunities.jpg",
   },
   {
     title: "Repetitive processing and human errors",
     description: "Approved academic records processed repeatedly.",
-    src: "/presentation/problem/repetitive-processing.jpg",
+    src: "/demo/images/problems/repetitive-processing.jpg",
   },
   {
     title: "Corruption and revenue leakage",
     description: "Unofficial payments undermine transparency and institutional revenue.",
-    src: "/presentation/problem/corruption-revenue-leakage.jpg",
+    src: "/demo/images/problems/corruption-revenue-leakage.jpg",
   },
   {
     title: "Academic record manipulation",
     description: "Academic integrity and institutional reputation at risk.",
-    src: "/presentation/problem/record-manipulation.jpg",
+    src: "/demo/images/problems/record-manipulation.jpg",
   },
   {
     title: "Infrastructure interruptions",
     description: "Strikes, outages and unavailable systems disrupt transcript processing.",
-    src: "/presentation/problem/infrastructure-interruptions.jpg",
+    src: "/demo/images/problems/infrastructure-interruptions.jpg",
   },
 ];
 
@@ -447,15 +447,40 @@ export default function PresentationExperience() {
   const frameRef = useRef<number | null>(null);
   const startedAtRef = useRef(0);
   const baseTimeRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const isPlayingRef = useRef(false);
+
+  elapsedRef.current = elapsed;
+  isPlayingRef.current = isPlaying;
 
   const scene = useMemo(() => getScene(elapsed), [elapsed]);
   const progress = useMemo(() => sceneProgress(elapsed, scene), [elapsed, scene]);
 
   const setPosition = useCallback((value: number) => {
     const next = clamp(value, 0, TOTAL_DURATION);
+    elapsedRef.current = next;
     baseTimeRef.current = next;
     startedAtRef.current = performance.now();
     setElapsed(next);
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    if (elapsedRef.current >= TOTAL_DURATION) setPosition(0);
+    setIsPlaying((current) => !current);
+  }, [setPosition]);
+
+  const restart = useCallback(() => {
+    const wasPlaying = isPlayingRef.current;
+    setPosition(0);
+    setIsPlaying(wasPlaying);
+  }, [setPosition]);
+
+  const toggleFullscreen = useCallback(async () => {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen?.();
+    } else {
+      await document.exitFullscreen?.();
+    }
   }, []);
 
   useEffect(() => {
@@ -489,11 +514,27 @@ export default function PresentationExperience() {
     const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && recording) setRecording(false);
-      if (event.key === " ") {
-        const target = event.target as HTMLElement | null;
-        if (target?.tagName === "INPUT" || target?.tagName === "BUTTON") return;
+      const target = event.target as HTMLElement | null;
+      const isTypingTarget = Boolean(
+        target &&
+          (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName) ||
+            target.isContentEditable),
+      );
+      if (isTypingTarget) return;
+      if (event.code === "Space") {
         event.preventDefault();
-        setIsPlaying((current) => !current);
+        togglePlay();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const direction = event.key === "ArrowLeft" ? -1 : 1;
+        const step = event.shiftKey ? 5 : 1;
+        setPosition(elapsedRef.current + direction * step);
+      } else if (event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        void toggleFullscreen();
+      } else if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        restart();
       }
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
@@ -503,18 +544,7 @@ export default function PresentationExperience() {
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [recording]);
-
-  const togglePlay = () => {
-    if (elapsed >= TOTAL_DURATION) setPosition(0);
-    setIsPlaying((current) => !current);
-  };
-
-  const restart = () => {
-    const wasPlaying = isPlaying;
-    setPosition(0);
-    setIsPlaying(wasPlaying);
-  };
+  }, [recording, restart, setPosition, toggleFullscreen, togglePlay]);
 
   const moveScene = (direction: -1 | 1) => {
     const currentIndex = scenes.findIndex((item) => item.id === scene.id);
@@ -522,55 +552,52 @@ export default function PresentationExperience() {
     setPosition(scenes[nextIndex].start);
   };
 
-  const toggleFullscreen = async () => {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen?.();
-    } else {
-      await document.exitFullscreen?.();
-    }
-  };
-
   return (
     <main className={`presentation-shell ${recording ? "is-recording" : ""} ${isFullscreen ? "is-fullscreen" : ""}`}>
-      <div className="presentation-upper">
-        <div className="presentation-main">
-          <div className="presentation-brand" aria-label="Transcripta">
-            <span className="presentation-brand-mark"><ShieldCheck size={15} aria-hidden="true" /></span>
-            <span>Transcripta</span>
+      <div className="presentation-canvas-frame">
+        <div className="presentation-canvas">
+          <div className="presentation-upper">
+            <div className="presentation-main">
+              <div className="presentation-brand" aria-label="Transcripta">
+                <span className="presentation-brand-mark"><ShieldCheck size={15} aria-hidden="true" /></span>
+                <span>Transcripta</span>
+              </div>
+              <div className="scene-progress-indicator" aria-hidden="true">
+                {scenes.map((item) => (
+                  <span key={item.id} className={item.id === scene.id ? "is-current" : item.end <= elapsed ? "is-complete" : ""} />
+                ))}
+              </div>
+              {scene.id === "promise" && <PromiseScene />}
+              {scene.id === "problem" && <ProblemScene progress={progress} />}
+              {scene.id === "transformation" && <TransformationScene />}
+            </div>
+            <aside className="technical-panel" aria-label="Contextual technical evidence">
+              <div className="technical-panel-heading">
+                <span>Context</span>
+                <span className="technical-live-dot" aria-hidden="true" />
+              </div>
+              <TechnicalEvidence scene={scene.id} />
+            </aside>
           </div>
-          <div className="scene-progress-indicator" aria-hidden="true">
-            {scenes.map((item) => (
-              <span key={item.id} className={item.id === scene.id ? "is-current" : item.end <= elapsed ? "is-complete" : ""} />
-            ))}
-          </div>
-          {scene.id === "promise" && <PromiseScene />}
-          {scene.id === "problem" && <ProblemScene progress={progress} />}
-          {scene.id === "transformation" && <TransformationScene />}
+          <Ecosystem progress={clamp(elapsed / 8)} subdued={scene.id === "problem"} />
         </div>
-        <aside className="technical-panel" aria-label="Contextual technical evidence">
-          <div className="technical-panel-heading">
-            <span>Context</span>
-            <span className="technical-live-dot" aria-hidden="true" />
-          </div>
-          <TechnicalEvidence scene={scene.id} />
-        </aside>
       </div>
 
-      <Ecosystem progress={clamp(elapsed / 8)} subdued={scene.id === "problem"} />
-
-      <PresentationControls
-        elapsed={elapsed}
-        isPlaying={isPlaying}
-        recording={recording}
-        scene={scene}
-        onTogglePlay={togglePlay}
-        onRestart={restart}
-        onPrevious={() => moveScene(-1)}
-        onNext={() => moveScene(1)}
-        onSeek={setPosition}
-        onToggleRecording={() => setRecording((value) => !value)}
-        onToggleFullscreen={toggleFullscreen}
-      />
+      {!recording && (
+        <PresentationControls
+          elapsed={elapsed}
+          isPlaying={isPlaying}
+          recording={recording}
+          scene={scene}
+          onTogglePlay={togglePlay}
+          onRestart={restart}
+          onPrevious={() => moveScene(-1)}
+          onNext={() => moveScene(1)}
+          onSeek={setPosition}
+          onToggleRecording={() => setRecording((value) => !value)}
+          onToggleFullscreen={toggleFullscreen}
+        />
+      )}
 
       {recording && (
         <div className="recording-indicator" role="status">
