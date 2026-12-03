@@ -5,6 +5,7 @@ import { deployment } from "./deployment";
 export const vaultAbi = [
   { type: "function", name: "credentialState", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [{ name: "state", type: "bytes" }, { name: "version", type: "uint64" }, { name: "revoked", type: "bool" }] },
   { type: "function", name: "credentialDetails", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [{ name: "transcriptHash", type: "bytes32" }, { name: "recipient", type: "address" }, { name: "version", type: "uint64" }, { name: "deliveryNonce", type: "uint64" }, { name: "revoked", type: "bool" }] },
+  { type: "function", name: "deliveryPolicy", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
   { type: "function", name: "recipientKeyId", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "previewDeliveryPolicyInputs", stateMutability: "view", inputs: [{ name: "credentialId", type: "bytes32" }, { name: "caller", type: "address" }, { name: "destination", type: "bytes32" }, { name: "payment", type: "uint256" }, { name: "expectedVersion", type: "uint64" }, { name: "keyId", type: "bytes32" }], outputs: [{ type: "bytes1" }] },
   { type: "function", name: "deliveryFee", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },

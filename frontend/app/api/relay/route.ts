@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
 
@@ -18,6 +18,28 @@ function safeReference(value: string) {
 
 async function replicaRequest(endpoint: string, path: string, init?: RequestInit) {
   return fetch(`${endpoint}${path}`, { ...init, cache: "no-store" });
+}
+
+async function recordAccessEvent(
+  reference: string,
+  event: "verified" | "downloaded",
+) {
+  const directory = join(relayDirectory(), "access-events");
+  await mkdir(directory, { recursive: true });
+  const path = join(directory, `${reference}.json`);
+  let events: Array<{ event: string; occurredAt: string }> = [];
+  try {
+    events = JSON.parse(await readFile(path, "utf8")) as typeof events;
+  } catch {
+    // First access event for this reference.
+  }
+  events.push({ event, occurredAt: new Date().toISOString() });
+  const temporary = `${path}.tmp`;
+  await writeFile(temporary, JSON.stringify(events.slice(-50)), {
+    encoding: "utf8",
+    mode: 0o600,
+  });
+  await rename(temporary, path);
 }
 
 function requestKey(request: Request) {
@@ -46,10 +68,16 @@ function bodyTooLarge(request: Request, body?: unknown) {
 export async function POST(request: Request) {
   if (!allowRequest(request)) return NextResponse.json({ error: "Relay request rate limit exceeded." }, { status: 429 });
   if (bodyTooLarge(request)) return NextResponse.json({ error: "Encrypted relay payload exceeds the 2.5 MB limit." }, { status: 413 });
-  const body = (await request.json()) as { action?: string; reference?: string; payload?: Record<string, unknown> };
+  const body = (await request.json()) as { action?: string; event?: string; reference?: string; payload?: Record<string, unknown> };
   if (bodyTooLarge(request, body)) return NextResponse.json({ error: "Encrypted relay payload exceeds the 2.5 MB limit." }, { status: 413 });
   const reference = safeReference(String(body.reference ?? ""));
   if (!reference) return NextResponse.json({ error: "A delivery reference is required." }, { status: 400 });
+  if (body.action === "access") {
+    const event = body.event;
+    if (event !== "verified" && event !== "downloaded") return NextResponse.json({ error: "A valid recipient access event is required." }, { status: 400 });
+    await recordAccessEvent(reference, event);
+    return NextResponse.json({ recorded: true, reference, event, storage: "local-audit" });
+  }
   const directory = relayDirectory();
   await mkdir(directory, { recursive: true });
   const file = join(directory, `${reference}.json`);

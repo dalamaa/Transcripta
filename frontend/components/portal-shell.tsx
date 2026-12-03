@@ -1217,6 +1217,13 @@ export default function PortalShell({
       transactionHash: hash,
       relayStatus: "accepted",
       transport: "local-test-transport",
+      dispatchStatus: "accepted",
+      notificationStatus: "local-test-preview",
+      operationType: request
+        ? "paid_request_delivery_authorization"
+        : "delivery_authorization",
+      officialTapeOutProcessor: deployment.officialTapeOutProcessor,
+      officialTapeOutCircuitId: deployment.officialTapeOutCircuitId.toString(),
       accessStatus: "available",
       recipientKeyId,
       createdAt: new Date().toISOString(),
@@ -1230,6 +1237,7 @@ export default function PortalShell({
         paymentStatus: "confirmed",
         displayAmountNgn: TRANSCRIPT_FEE_NGN,
         settlement: localMode ? "local-test" : "blockchain-test-ngn-pending",
+        deliveryStage: "notification_dispatched",
         authorizationId,
         deliveryTransactionHash: hash,
         issue: undefined,
@@ -1272,6 +1280,7 @@ export default function PortalShell({
         onChainRequestId: request.requestId,
         status: "processing",
         settlement: "local-test",
+        deliveryStage: "payment_confirmed",
         lastError: undefined,
       }) ?? request
     );
@@ -1649,6 +1658,8 @@ export default function PortalShell({
           recipientKeyId?: Hex;
           blockNumber?: string;
           gasUsed?: string;
+          officialTapeOutProcessor?: string;
+          officialTapeOutCircuitId?: string;
         };
       };
     };
@@ -1707,6 +1718,13 @@ export default function PortalShell({
               transactionHash: delivery.transactionHash as Hex,
               relayStatus: "accepted",
               transport: "local-test-transport",
+              dispatchStatus: "accepted",
+              notificationStatus: "local-test-preview",
+              operationType: "paid_request_delivery_authorization",
+              officialTapeOutProcessor: delivery.officialTapeOutProcessor,
+              officialTapeOutCircuitId: delivery.officialTapeOutCircuitId,
+              gasUsed: delivery.gasUsed,
+              blockNumber: delivery.blockNumber,
               accessStatus: "available",
               createdAt: new Date().toISOString(),
             },
@@ -1715,6 +1733,7 @@ export default function PortalShell({
       }
       updateRequest(request.requestId, {
         status: "delivered",
+        deliveryStage: "notification_dispatched",
         credentialId: request.credentialId,
         authorizationId: delivery.authorizationId as Hex,
         deliveryTransactionHash: delivery.transactionHash,

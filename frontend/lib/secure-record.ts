@@ -43,7 +43,18 @@ export type DeliveryRecord = {
   transactionHash: Hex;
   relayStatus: "accepted" | "failed";
   transport: "local-test-transport" | "external-email-pending";
+  dispatchStatus?: "accepted" | "failed";
+  notificationStatus?: "local-test-preview" | "external-email-pending";
+  operationType?:
+    | "delivery_authorization"
+    | "paid_request_delivery_authorization";
+  officialTapeOutProcessor?: string;
+  officialTapeOutCircuitId?: string;
+  gasUsed?: string;
+  blockNumber?: string;
   accessStatus?: "available" | "revoked";
+  accessedAt?: string;
+  downloadedAt?: string;
   createdAt: string;
   seeded?: boolean;
 };
@@ -553,8 +564,18 @@ export async function createDeliveryEnvelope(
     wrappingKey,
     documentKeyBytes,
   );
+  // Keep routing and audit identifiers available to the relay, but do not
+  // publish recipient contact details, purpose or application references in
+  // the bearer-accessible envelope. Those values remain in the institution's
+  // local delivery record; the transcript itself remains encrypted.
   const envelope = {
-    ...delivery,
+    requestId: delivery.requestId,
+    authorizationId: delivery.authorizationId,
+    destination: delivery.destination,
+    deliveryNonce: delivery.deliveryNonce,
+    transactionHash: delivery.transactionHash,
+    transport: delivery.transport,
+    recipientInstitution: delivery.recipientInstitution,
     recipientKeyId: recipient.keyId,
     ephemeralPublicKey,
     wrappedDocumentKey: bytesToBase64(new Uint8Array(wrappedDocumentKey)),

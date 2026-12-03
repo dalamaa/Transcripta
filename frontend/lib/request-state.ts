@@ -10,6 +10,13 @@ export type RequestSettlement =
   | "seeded-history"
   | "local-test"
   | "blockchain-test-ngn-pending";
+export type DeliveryStage =
+  | "payment_confirmed"
+  | "authorization_confirmed"
+  | "document_available"
+  | "notification_dispatched"
+  | "recipient_accessed"
+  | "recipient_downloaded";
 export type RequestIssue =
   | "academic_record_not_found"
   | "academic_record_incomplete"
@@ -41,6 +48,7 @@ export type TranscriptRequest = {
   /** Customer-facing configured fee. This is deliberately separate from the blockchain amount. */
   displayAmountNgn?: number;
   settlement?: RequestSettlement;
+  deliveryStage?: DeliveryStage;
   seeded?: boolean;
   paymentTransactionHash?: Hex;
   paymentConfirmedAt?: string;

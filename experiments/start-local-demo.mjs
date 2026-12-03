@@ -8,6 +8,8 @@ const appPort = Number(process.env.APP_PORT ?? (new URL(process.env.VERIFIGATE_A
 const appUrl = process.env.VERIFIGATE_APP_URL ?? `http://127.0.0.1:${appPort}`;
 const anvilBin = process.env.ANVIL_BIN ?? "anvil";
 const npmBin = process.env.NPM_BIN ?? "npm";
+const localAnvilBalance = process.env.LOCAL_ANVIL_BALANCE ?? "1000000";
+const localAnvilGasPrice = process.env.LOCAL_ANVIL_GAS_PRICE ?? "1";
 const children = [];
 const relayEndpoints = process.env.VERIFIGATE_RELAY_ENDPOINTS ?? "http://127.0.0.1:18741,http://127.0.0.1:18742";
 const localMnemonic = process.env.LOCAL_DEMO_MNEMONIC;
@@ -32,7 +34,7 @@ async function waitForRpc() {
 
 async function runDemoDeployment() {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ["frontend/scripts/local-anvil-demo.mjs"], { cwd: root, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, ["frontend/scripts/local-anvil-demo.mjs"], { cwd: root, env: { ...process.env, LOCAL_ANVIL_RPC_URL: rpcUrl }, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk; });
@@ -45,7 +47,7 @@ async function runDemoDeployment() {
   });
 }
 
-const anvil = start(anvilBin, ["--fork-url", process.env.XLAYER_RPC_URL ?? "https://xlayerrpc.okx.com", "--chain-id", "31337", "--host", "127.0.0.1", "--port", String(anvilPort), "--accounts", "10", "--balance", "1000000", "--mnemonic", localMnemonic], { cwd: root });
+const anvil = start(anvilBin, ["--fork-url", process.env.XLAYER_RPC_URL ?? "https://xlayerrpc.okx.com", "--chain-id", "31337", "--host", "127.0.0.1", "--port", String(anvilPort), "--accounts", "10", "--balance", localAnvilBalance, "--gas-price", localAnvilGasPrice, "--mnemonic", localMnemonic], { cwd: root, stdio: ["ignore", "ignore", "ignore"] });
 anvil.on("exit", (code) => { if (code && code !== 0) process.exitCode = code; });
 await waitForRpc();
 const deployment = await runDemoDeployment();
