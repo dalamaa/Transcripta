@@ -921,7 +921,9 @@ export default function PortalShell({
         graduationYear,
         transcriptHash: secureDocument.documentHash,
         secureDocument,
-        deliveries: [],
+        // A correction creates a new version; prior deliveries remain part of
+        // the accountable credential history and are not erased locally.
+        deliveries: target.deliveries,
         recordStatus: "awaiting-certification",
         certification: { status: "awaiting-certification" },
       };
@@ -983,6 +985,25 @@ export default function PortalShell({
           "This record is bound to a different recipient browser key.",
         );
       const destinationHash = destinationHashFor(destination);
+      const paidRequest = (await chainClient.readContract({
+        address: configuredVault!,
+        abi: vaultAbi,
+        functionName: "paidRequests",
+        args: [request.requestId],
+      })) as readonly [string, Hex, bigint, boolean, boolean];
+      if (
+        paidRequest[3] &&
+        !paidRequest[4] &&
+        paidRequest[1].toLowerCase() !== destinationHash.toLowerCase()
+      ) {
+        await transact(
+          "updatePaidRequestDestination",
+          [request.requestId, destinationHash],
+          undefined,
+          "Destination correction",
+          "graduate",
+        );
+      }
       const deliveryNonce = details[3] + 1n;
       const expectedVersion =
         details[2] + (versionAfterCertification ? 1n : 0n);

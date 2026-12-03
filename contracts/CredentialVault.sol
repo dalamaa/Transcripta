@@ -75,6 +75,7 @@ contract CredentialVault {
     error PaidRequestAlreadyConsumed(bytes32 requestId);
     error PaidRequestCallerMismatch(address expected, address actual);
     error PaidRequestDestinationMismatch(bytes32 expected, bytes32 actual);
+    error PaidRequestDestinationUnchanged(bytes32 destination);
 
     struct Credential {
         bytes32 transcriptHash;
@@ -139,6 +140,7 @@ contract CredentialVault {
     event CertifierUpdated(address indexed previousCertifier, address indexed newCertifier);
     event CredentialCertified(bytes32 indexed credentialId, bytes32 indexed evidenceHash, address indexed certifier, uint64 version);
     event PaidRequestRegistered(bytes32 indexed requestId, address indexed requester, bytes32 indexed destination, uint256 amount);
+    event PaidRequestDestinationUpdated(bytes32 indexed requestId, bytes32 indexed previousDestination, bytes32 indexed destination);
     event PaidRequestConsumed(bytes32 indexed requestId, bytes32 indexed credentialId, bytes32 authorizationId);
 
     modifier onlyOwner() {
@@ -330,6 +332,23 @@ contract CredentialVault {
         });
         accruedPayments += msg.value;
         emit PaidRequestRegistered(requestId, msg.sender, destination, msg.value);
+    }
+
+    /// @notice Correct the destination of one paid request before delivery is
+    /// authorized. The original payment and requester remain unchanged.
+    /// @dev This is deliberately narrower than a new request: only the
+    /// original requester may update an unconsumed request, and the next
+    /// delivery still passes through the same official TapeOut policy gate.
+    function updatePaidRequestDestination(bytes32 requestId, bytes32 destination) external {
+        if (destination == bytes32(0)) revert InvalidDestination();
+        PaidRequest storage paid = paidRequests[requestId];
+        if (!paid.exists) revert UnknownPaidRequest(requestId);
+        if (paid.consumed) revert PaidRequestAlreadyConsumed(requestId);
+        if (paid.requester != msg.sender) revert PaidRequestCallerMismatch(paid.requester, msg.sender);
+        if (paid.destination == destination) revert PaidRequestDestinationUnchanged(destination);
+        bytes32 previousDestination = paid.destination;
+        paid.destination = destination;
+        emit PaidRequestDestinationUpdated(requestId, previousDestination, destination);
     }
 
     /// @notice Consume one previously paid request after a matching credential

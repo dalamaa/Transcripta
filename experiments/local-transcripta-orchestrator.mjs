@@ -224,6 +224,34 @@ function predictedAuthorizationId(
   );
 }
 
+function sameValue(actual, expected, label) {
+  if (String(actual ?? "").toLowerCase() !== String(expected).toLowerCase()) {
+    throw new Error(`Queued ${label} does not match on-chain delivery evidence.`);
+  }
+}
+
+function validateEnvelopeBinding(envelope, expected) {
+  if (!envelope || typeof envelope !== "object") {
+    throw new Error("Queued delivery envelope is missing.");
+  }
+  sameValue(envelope.requestId, expected.requestId, "request reference");
+  sameValue(envelope.credentialId, expected.credentialId, "credential");
+  sameValue(envelope.authorizationId, expected.authorizationId, "authorization");
+  sameValue(envelope.reference, expected.authorizationId, "delivery reference");
+  sameValue(envelope.destination, expected.destination, "destination");
+  sameValue(envelope.recipientKeyId, expected.recipientKeyId, "recipient identity");
+  sameValue(envelope.transcriptHash, expected.transcriptHash, "transcript hash");
+  sameValue(envelope.documentHash, expected.transcriptHash, "document hash");
+  sameValue(
+    envelope.secureDocument?.documentHash,
+    expected.transcriptHash,
+    "encrypted document hash",
+  );
+  if (Number(envelope.deliveryNonce) !== Number(expected.deliveryNonce)) {
+    throw new Error("Queued delivery nonce does not match on-chain delivery evidence.");
+  }
+}
+
 async function atomicWrite(path, value) {
   const temporaryPath = `${path}.tmp`;
   await writeFile(temporaryPath, JSON.stringify(value), {
@@ -360,12 +388,35 @@ async function processJob(path) {
       const policy = logs.find(
         (log) => log.eventName === "DeliveryPolicyEvaluated",
       );
+      if (!consumed || !delivery || !policy) {
+        throw new Error(
+          "The consumed request is missing its delivery or policy evidence.",
+        );
+      }
       authorizationId = String(
         consumed?.args.authorizationId ?? authorizationId,
       );
       deliveryNonce = Number(delivery?.args.deliveryNonce ?? deliveryNonce);
       policyInputs = String(policy?.args.inputs ?? "0x00");
       policyAllowed = Boolean(policy?.args.allowed ?? true);
+      const registeredKey = await publicClient.readContract({
+        address: vaultAddress,
+        abi: vaultAbi,
+        functionName: "recipientKeyId",
+        args: [delivery.args.credentialId],
+      });
+      sameValue(job.credentialId, delivery.args.credentialId, "credential");
+      sameValue(job.destination, delivery.args.destination, "destination");
+      sameValue(job.recipientKeyId, registeredKey, "recipient identity");
+      validateEnvelopeBinding(job.envelope, {
+        requestId,
+        credentialId: delivery.args.credentialId,
+        authorizationId,
+        destination: delivery.args.destination,
+        recipientKeyId: registeredKey,
+        transcriptHash: delivery.args.transcriptHash,
+        deliveryNonce,
+      });
     } else {
       const certified = await publicClient.readContract({
         address: vaultAddress,
@@ -390,6 +441,15 @@ async function processJob(path) {
         functionName: "credentialDetails",
         args: [job.credentialId],
       });
+      const registeredKey = await publicClient.readContract({
+        address: vaultAddress,
+        abi: vaultAbi,
+        functionName: "recipientKeyId",
+        args: [job.credentialId],
+      });
+      sameValue(paid[0], details[1], "requester");
+      sameValue(paid[1], job.destination, "paid destination");
+      sameValue(job.keyId, registeredKey, "recipient identity");
       const predicted = certified
         ? await publicClient.readContract({
             address: vaultAddress,
@@ -454,6 +514,15 @@ async function processJob(path) {
         throw new Error(
           "The official TapeOut delivery policy did not return an allowed decision.",
         );
+      validateEnvelopeBinding(job.envelope, {
+        requestId,
+        credentialId: job.credentialId,
+        authorizationId,
+        destination: job.destination,
+        recipientKeyId: registeredKey,
+        transcriptHash: details[0],
+        deliveryNonce,
+      });
       job.transactionHash = receipt.transactionHash;
       job.deliveryNonce = deliveryNonce;
       job.policyInputs = policyInputs;

@@ -12,6 +12,13 @@ const orchestrationDirectory = () =>
   process.env.TRANSCRIPTA_ORCHESTRATION_DIR ??
   join(process.cwd(), ".local-orchestration");
 
+function localOrchestrationEnabled() {
+  // The queue is a disposable local demonstration boundary. Public mode uses
+  // direct CredentialVault delivery and must not expose this filesystem-backed
+  // endpoint.
+  return process.env.NEXT_PUBLIC_NETWORK_MODE === "local";
+}
+
 function safeRequestId(value: string) {
   return /^0x[0-9a-fA-F]{64}$/.test(value) ? value.toLowerCase() : "";
 }
@@ -56,6 +63,12 @@ export async function POST(request: Request) {
   };
 
   if (body.action === "enqueue-delivery") {
+    if (!localOrchestrationEnabled()) {
+      return NextResponse.json(
+        { error: "Local delivery orchestration is disabled in public mode." },
+        { status: 403 },
+      );
+    }
     const job = body.job;
     const requestId = safeRequestId(String(job?.requestId ?? ""));
     if (
@@ -126,6 +139,12 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (!localOrchestrationEnabled()) {
+    return NextResponse.json(
+      { error: "Local delivery orchestration is disabled in public mode." },
+      { status: 403 },
+    );
+  }
   const requestId = safeRequestId(
     new URL(request.url).searchParams.get("requestId") ?? "",
   );

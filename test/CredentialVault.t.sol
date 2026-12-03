@@ -368,6 +368,30 @@ contract CredentialVaultTest is Test {
         vault.registerPaidRequest{value: FEE}(PAID_REQUEST, destination);
     }
 
+    function testPaidRequestDestinationCanBeCorrectedBeforeConsumption() public {
+        bytes32 original = keccak256("paid-request-destination-original");
+        bytes32 replacement = keccak256("paid-request-destination-corrected");
+        vm.prank(RECIPIENT);
+        vault.registerPaidRequest{value: FEE}(PAID_REQUEST, original);
+
+        vm.prank(OUTSIDER);
+        vm.expectPartialRevert(CredentialVault.PaidRequestCallerMismatch.selector);
+        vault.updatePaidRequestDestination(PAID_REQUEST, replacement);
+
+        vm.prank(RECIPIENT);
+        vault.updatePaidRequestDestination(PAID_REQUEST, replacement);
+        (, bytes32 storedDestination,,,) = vault.paidRequests(PAID_REQUEST);
+        assertEq(storedDestination, replacement);
+
+        _approveAll();
+        vm.prank(RECIPIENT);
+        vault.requestDeliveryForPaidRequest(PAID_REQUEST, CREDENTIAL, replacement, 4, RECIPIENT_KEY);
+
+        vm.prank(RECIPIENT);
+        vm.expectPartialRevert(CredentialVault.PaidRequestAlreadyConsumed.selector);
+        vault.updatePaidRequestDestination(PAID_REQUEST, original);
+    }
+
     function testSupersededCredentialRequiresFreshApprovals() public {
         _approveAll();
         uint64 approvedVersion = _version();
