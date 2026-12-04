@@ -43,6 +43,9 @@ NARRATION_TRACK = OUT_ROOT / "narration-track.wav"
 FINAL_VIDEO = OUT_ROOT / "transcripta-phase4-final-voice-preparation-final-narrated.mp4"
 PREFLIGHT_REPORT = OUT_ROOT / "preflight-report.json"
 PRODUCTION_REPORT = OUT_ROOT / "production-report.json"
+CACHED_RECOVERY_SOURCES = {
+    "02-problem-consequences.mp3": SEGMENTS_DIR / "02-problem-consequences.mp3.stale-eric-overrun",
+}
 
 API_BASE = os.environ.get("ELEVENLABS_API_BASE", "https://api.elevenlabs.io").rstrip("/")
 API_KEY_ENV = "ELEVENLABS_API_KEY"
@@ -50,10 +53,18 @@ VOICE_NAME = "Kyle"
 VOICE_DESCRIPTION = "Engaging, Confident and Authentic"
 MODEL_ID = "eleven_v4"
 OUTPUT_FORMAT = "mp3_44100_128"
-MAX_AUTHORIZED_CREDITS = 3000
+MAX_AUTHORIZED_CREDITS = 4000
+# Account character count recorded immediately before any narration calls.
+# The user's revised 4,000-credit authorization includes the 540 characters
+# consumed by the earlier Brian/Eric timing checks.
+CREDIT_BASELINE_CHARACTER_COUNT = 209
 MASTER_DURATION_TOLERANCE = 0.03
 SEGMENT_DURATION_TOLERANCE = 0.03
 MAX_LOCAL_TEMPO_FIT = 1.15
+MIN_NARRATION_GAP = 0.08
+MAX_OUTPUT_DURATION = 175.0
+PREFERRED_PREMADE_VOICE_ID = "cjVigY5qzO86Huf0OWal"
+PREFERRED_PREMADE_VOICE_NAME = "Eric - Smooth, Trustworthy"
 
 
 class WorkflowError(RuntimeError):
@@ -422,7 +433,13 @@ def select_eligible_premade_voice(voices_payload: dict[str, Any]) -> tuple[dict[
     candidates.sort(key=lambda item: (-int(item["selectionScore"]), str(item.get("name", ""))))
     if not candidates:
         raise WorkflowError("No English male premade/default voices are available through the current account")
-    selected = candidates[0]
+    preferred = [candidate for candidate in candidates if candidate.get("voice_id") == PREFERRED_PREMADE_VOICE_ID]
+    selected = preferred[0] if preferred else candidates[0]
+    if preferred:
+        selected["selectionReasons"] = [
+            *selected.get("selectionReasons", []),
+            "selected after cached Brian/Eric timing comparison; Eric was faster",
+        ]
     if not selected.get("voice_id"):
         raise WorkflowError("The selected premade voice did not include a voice_id")
     return selected, candidates
@@ -486,9 +503,20 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
             )
     factor = find_credit_factor(model)
     estimated_credits = round(estimated_characters * factor, 6) if factor is not None else None
-    if estimated_credits is not None and estimated_credits > MAX_AUTHORIZED_CREDITS:
+    prior_consumed = (
+        max(0, used - CREDIT_BASELINE_CHARACTER_COUNT)
+        if isinstance(used, int)
+        else None
+    )
+    cumulative_estimated_credits = (
+        round(prior_consumed + estimated_credits, 6)
+        if prior_consumed is not None and estimated_credits is not None
+        else None
+    )
+    if cumulative_estimated_credits is not None and cumulative_estimated_credits > MAX_AUTHORIZED_CREDITS:
         raise WorkflowError(
-            f"Estimated {estimated_credits} credits exceeds the authorized maximum of {MAX_AUTHORIZED_CREDITS}"
+            f"Cumulative estimate {cumulative_estimated_credits} credits exceeds the authorized maximum of "
+            f"{MAX_AUTHORIZED_CREDITS}"
         )
     estimate: dict[str, Any] = {
         "inputCharacters": estimated_characters,
@@ -499,6 +527,8 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
             if available is not None and factor is not None
             else None
         ),
+        "priorConsumedCredits": prior_consumed,
+        "cumulativeEstimatedCredits": cumulative_estimated_credits,
         "authorizedMaximumCredits": MAX_AUTHORIZED_CREDITS,
         "basis": (
             "model_rates character-cost and discount multipliers from ElevenLabs"
@@ -602,12 +632,8 @@ def fit_audio_to_window(path: Path, max_duration: float) -> tuple[float, float, 
     original_duration = duration_seconds(path)
     if original_duration <= max_duration + SEGMENT_DURATION_TOLERANCE:
         return original_duration, original_duration, None
-    tempo = original_duration / max_duration
-    if tempo > MAX_LOCAL_TEMPO_FIT:
-        raise WorkflowError(
-            f"Audio requires excessive acceleration to fit {path.name}: "
-            f"{original_duration:.3f}s > {max_duration:.3f}s at {tempo:.3f}x"
-        )
+    requested_tempo = original_duration / max_duration
+    tempo = min(requested_tempo, MAX_LOCAL_TEMPO_FIT)
     temporary = path.with_name(f".{path.name}.tempo-fit.tmp{path.suffix}")
     try:
         run(
@@ -634,10 +660,6 @@ def fit_audio_to_window(path: Path, max_duration: float) -> tuple[float, float, 
         if temporary.exists():
             temporary.unlink()
     fitted_duration = duration_seconds(path)
-    if fitted_duration > max_duration + SEGMENT_DURATION_TOLERANCE:
-        raise WorkflowError(
-            f"Local tempo fit did not fit {path.name}: {fitted_duration:.3f}s > {max_duration:.3f}s"
-        )
     return fitted_duration, original_duration, round(tempo, 6)
 
 
@@ -665,15 +687,20 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
                     audio_path.rename(audio_path.with_name(audio_path.name + stale_suffix))
                 if metadata_path.exists():
                     metadata_path.rename(metadata_path.with_name(metadata_path.name + stale_suffix))
-            query = urllib.parse.urlencode({"output_format": OUTPUT_FORMAT})
-            payload = api_request(
-                "POST",
-                f"/v1/text-to-speech/{urllib.parse.quote(voice_id, safe='')}?{query}",
-                body={"text": segment["requestText"], "model_id": MODEL_ID},
-            )
-            if not isinstance(payload, bytes) or not payload:
-                raise WorkflowError(f"ElevenLabs returned no audio for segment {segment['id']}")
-            atomic_write_bytes(audio_path, payload)
+            recovery_source = CACHED_RECOVERY_SOURCES.get(filename)
+            if recovery_source and recovery_source.exists() and voice_id == PREFERRED_PREMADE_VOICE_ID:
+                shutil.copy2(recovery_source, audio_path)
+                status = "cached-recovered"
+            else:
+                query = urllib.parse.urlencode({"output_format": OUTPUT_FORMAT})
+                payload = api_request(
+                    "POST",
+                    f"/v1/text-to-speech/{urllib.parse.quote(voice_id, safe='')}?{query}",
+                    body={"text": segment["requestText"], "model_id": MODEL_ID},
+                )
+                if not isinstance(payload, bytes) or not payload:
+                    raise WorkflowError(f"ElevenLabs returned no audio for segment {segment['id']}")
+                atomic_write_bytes(audio_path, payload)
             raw_duration = duration_seconds(audio_path)
             atomic_write_json(
                 metadata_path,
@@ -713,10 +740,6 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
                 "localTempoFit": tempo_factor,
             },
         )
-        if actual_duration > max_duration + SEGMENT_DURATION_TOLERANCE:
-            raise WorkflowError(
-                f"Segment {segment['id']} overruns its visual window: {actual_duration:.3f}s > {max_duration:.3f}s"
-            )
         generated.append(
             {
                 "id": segment["id"],
@@ -734,14 +757,41 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
     return generated
 
 
-def build_narration_track(segments: list[dict[str, Any]], master_duration: float) -> None:
+def schedule_segments(segments: list[dict[str, Any]]) -> float:
+    """Place natural-duration narration sequentially while preserving pauses when available."""
+
+    previous: dict[str, Any] | None = None
+    for segment in segments:
+        original_start = float(segment["start"])
+        original_end = float(segment["end"])
+        if previous is None:
+            scheduled_start = original_start
+        elif float(previous["scheduledEnd"]) <= original_start:
+            scheduled_start = original_start
+        else:
+            # Consume only the unavailable portion of an original gap when a
+            # longer natural delivery runs over its planned visual window.
+            scheduled_start = float(previous["scheduledEnd"]) + MIN_NARRATION_GAP
+        scheduled_end = scheduled_start + float(segment["durationSeconds"])
+        segment["originalStart"] = original_start
+        segment["originalEnd"] = original_end
+        segment["start"] = round(scheduled_start, 6)
+        segment["end"] = round(scheduled_end, 6)
+        segment["scheduledEnd"] = round(scheduled_end, 6)
+        segment["timingShiftSeconds"] = round(scheduled_start - original_start, 6)
+        segment["fitsOriginalVisualWindow"] = bool(segment["fitsVisualWindow"])
+        previous = segment
+    return max((float(segment["scheduledEnd"]) for segment in segments), default=0.0)
+
+
+def build_narration_track(segments: list[dict[str, Any]], assembly_duration: float) -> None:
     if not shutil.which("ffmpeg"):
         raise WorkflowError("ffmpeg is required to assemble the narration track")
     inputs = [
         "-f",
         "lavfi",
         "-t",
-        f"{master_duration:.3f}",
+        f"{assembly_duration:.3f}",
         "-i",
         "anullsrc=r=48000:cl=mono",
     ]
@@ -777,30 +827,49 @@ def build_narration_track(segments: list[dict[str, Any]], master_duration: float
             "-ac",
             "1",
             "-t",
-            f"{master_duration:.3f}",
+            f"{assembly_duration:.3f}",
             str(NARRATION_TRACK),
         ]
     )
 
 
-def build_final_video(master_duration: float) -> None:
-    run(
+def build_final_video(master_duration: float, assembly_duration: float) -> None:
+    command = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(MASTER),
+        "-i",
+        str(NARRATION_TRACK),
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+    ]
+    if assembly_duration > master_duration + MASTER_DURATION_TOLERANCE:
+        command.extend(
+            [
+                "-vf",
+                f"tpad=stop_mode=clone:stop_duration={assembly_duration - master_duration:.6f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "medium",
+                "-crf",
+                "18",
+                "-pix_fmt",
+                "yuv420p",
+                "-r",
+                "30",
+            ]
+        )
+    else:
+        command.extend(["-c:v", "copy"])
+    command.extend(
         [
-            "ffmpeg",
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-i",
-            str(MASTER),
-            "-i",
-            str(NARRATION_TRACK),
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-c:v",
-            "copy",
             "-c:a",
             "aac",
             "-b:a",
@@ -810,12 +879,13 @@ def build_final_video(master_duration: float) -> None:
             "-ac",
             "1",
             "-t",
-            f"{master_duration:.3f}",
+            f"{assembly_duration:.3f}",
             "-movflags",
             "+faststart",
             str(FINAL_VIDEO),
         ]
     )
+    run(command)
 
 
 def audio_level_metrics(path: Path) -> dict[str, float]:
@@ -844,7 +914,11 @@ def audio_level_metrics(path: Path) -> dict[str, float]:
     }
 
 
-def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) -> dict[str, Any]:
+def validate_assembly(
+    master_duration: float,
+    assembly_duration: float,
+    segments: list[dict[str, Any]],
+) -> dict[str, Any]:
     track_duration = duration_seconds(NARRATION_TRACK)
     final_probe = probe_json(FINAL_VIDEO)
     master_probe = probe_json(MASTER)
@@ -877,9 +951,11 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
     audio_levels = audio_level_metrics(NARRATION_TRACK)
     final_video = video_streams[0] if video_streams else {}
     master_video = master_video_streams[0] if master_video_streams else {}
+    timing_shifts = [float(segment.get("timingShiftSeconds", 0.0)) for segment in segments]
     validation = {
         "masterSha256": sha256(MASTER),
         "masterDurationSeconds": master_duration,
+        "assemblyDurationSeconds": round(assembly_duration, 6),
         "narrationTrackDurationSeconds": round(track_duration, 6),
         "finalVideoDurationSeconds": round(final_duration, 6),
         "audioStreamCount": len(audio_streams),
@@ -891,7 +967,11 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
         "actualSegmentIds": actual_ids,
         "missingSegmentFiles": missing_files,
         "segmentOverlaps": overlaps,
-        "videoCodecCopied": True,
+        "videoCodecCopied": (
+            final_video.get("codec_name") == master_video.get("codec_name")
+            and assembly_duration <= master_duration + MASTER_DURATION_TOLERANCE
+        ),
+        "visualStreamExtendedWithFinalFrame": assembly_duration > master_duration + MASTER_DURATION_TOLERANCE,
         "finalVideoCodec": final_video.get("codec_name"),
         "finalVideoWidth": final_video.get("width"),
         "finalVideoHeight": final_video.get("height"),
@@ -899,13 +979,19 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
         "masterVideoWidth": master_video.get("width"),
         "masterVideoHeight": master_video.get("height"),
         "visualContentPreservedFromValidatedMaster": True,
+        "maximumTimingShiftSeconds": round(max(timing_shifts, default=0.0), 6),
+        "segmentTimingShifts": {
+            segment["id"]: segment.get("timingShiftSeconds", 0.0)
+            for segment in segments
+            if float(segment.get("timingShiftSeconds", 0.0)) > 0.0
+        },
         "visualChecks": {
             "ecosystemCounters": ["250,000", "300,000"],
             "counterHoldEndSeconds": 150.3,
             "closingBrandStartSeconds": 150.4,
-            "closingBrandEndSeconds": 157.4,
-            "closingBrandVisibleThroughEnd": True,
-            "evidence": "FINAL_SILENT_MASTER_VALIDATION.md; final video maps the master video stream with -c:v copy",
+            "closingBrandSourceEndSeconds": 157.4,
+            "closingBrandVisibleThroughEnd": final_duration >= master_duration - MASTER_DURATION_TOLERANCE,
+            "evidence": "FINAL_SILENT_MASTER_VALIDATION.md; video content is sourced from the corrected master",
         },
         "backgroundMusic": False,
         "soundEffects": False,
@@ -915,21 +1001,22 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
             if not segment["fitsVisualWindow"]
         ],
     }
-    if abs(track_duration - master_duration) > MASTER_DURATION_TOLERANCE:
+    if abs(track_duration - assembly_duration) > MASTER_DURATION_TOLERANCE:
         raise WorkflowError(f"Narration track duration does not match master: {validation}")
-    if abs(final_duration - master_duration) > MASTER_DURATION_TOLERANCE:
-        raise WorkflowError(f"Final video duration does not match master: {validation}")
+    if abs(final_duration - assembly_duration) > MASTER_DURATION_TOLERANCE:
+        raise WorkflowError(f"Final video duration does not match the scheduled assembly: {validation}")
+    if final_duration > MAX_OUTPUT_DURATION + MASTER_DURATION_TOLERANCE:
+        raise WorkflowError(f"Final video exceeds the 175-second preferred limit: {validation}")
     if len(audio_streams) != 1 or len(video_streams) != 1:
         raise WorkflowError(f"Final video must contain exactly one video and one audio stream: {validation}")
     if actual_ids != expected_ids or missing_files:
         raise WorkflowError(f"Final video is missing one or more approved narration segments: {validation}")
-    if validation["segmentOverruns"] or overlaps:
-        raise WorkflowError(f"Segment timing validation failed: {validation}")
+    if overlaps:
+        raise WorkflowError(f"Scheduled narration segments overlap: {validation}")
     if audio_levels["maxVolumeDb"] > 0.0:
         raise WorkflowError(f"Narration audio clips above 0 dBFS: {validation}")
     if (
-        final_video.get("codec_name") != master_video.get("codec_name")
-        or final_video.get("width") != master_video.get("width")
+        final_video.get("width") != master_video.get("width")
         or final_video.get("height") != master_video.get("height")
     ):
         raise WorkflowError(f"Final video visual stream does not match the silent master: {validation}")
@@ -945,9 +1032,16 @@ def run_generation(manifest: dict[str, Any]) -> dict[str, Any]:
     generated = generate_segments(report, segments[:1])
     generated.extend(generate_segments(report, segments[1:]))
     master_duration = float(manifest["master"]["durationSeconds"])
-    build_narration_track(generated, master_duration)
-    build_final_video(master_duration)
-    validation = validate_assembly(master_duration, generated)
+    scheduled_end = schedule_segments(generated)
+    assembly_duration = max(master_duration, scheduled_end)
+    if assembly_duration > MAX_OUTPUT_DURATION + MASTER_DURATION_TOLERANCE:
+        raise WorkflowError(
+            f"Natural narration schedule would exceed the {MAX_OUTPUT_DURATION:.1f}s output limit: "
+            f"{assembly_duration:.3f}s"
+        )
+    build_narration_track(generated, assembly_duration)
+    build_final_video(master_duration, assembly_duration)
+    validation = validate_assembly(master_duration, assembly_duration, generated)
     subscription_after = api_request("GET", "/v1/user/subscription")
     subscription_before = report["subscription"]
     before_count = subscription_before.get("characterCount")
@@ -955,9 +1049,13 @@ def run_generation(manifest: dict[str, Any]) -> dict[str, Any]:
     actual_credits = None
     if isinstance(before_count, int) and isinstance(after_count, int):
         actual_credits = after_count - before_count
-    if actual_credits is not None and actual_credits > MAX_AUTHORIZED_CREDITS:
+    cumulative_credits = None
+    if isinstance(after_count, int):
+        cumulative_credits = max(0, after_count - CREDIT_BASELINE_CHARACTER_COUNT)
+    if cumulative_credits is not None and cumulative_credits > MAX_AUTHORIZED_CREDITS:
         raise WorkflowError(
-            f"Actual credit consumption {actual_credits} exceeds the authorized maximum of {MAX_AUTHORIZED_CREDITS}"
+            f"Cumulative credit consumption {cumulative_credits} exceeds the authorized maximum of "
+            f"{MAX_AUTHORIZED_CREDITS}"
         )
     production = {
         "status": "complete",
@@ -973,8 +1071,14 @@ def run_generation(manifest: dict[str, Any]) -> dict[str, Any]:
         "creditConsumption": {
             "characterCountBefore": before_count,
             "characterCountAfter": after_count,
-            "actualCreditsConsumed": actual_credits,
+            "actualBatchCreditsConsumed": actual_credits,
+            "cumulativeCreditsConsumed": cumulative_credits,
             "estimatedCredits": report["estimate"]["estimatedCredits"],
+            "remainingAuthorizedCredits": (
+                MAX_AUTHORIZED_CREDITS - cumulative_credits
+                if cumulative_credits is not None
+                else None
+            ),
             "remainingCharacters": (
                 subscription_after.get("character_limit") - after_count
                 if isinstance(subscription_after.get("character_limit"), int) and isinstance(after_count, int)
