@@ -352,7 +352,7 @@ function TechnicalEvidence({ scene, progress }: { scene: SceneId; progress: numb
     "phase3-integrity": {
       label: "X Layer evidence",
       title: "Detect unauthorized record changes.",
-      detail: "Hash, state version and authorization stay tied to the released transcript.",
+      detail: "Hash, state version and authorization stay tied to the released transcript. Corrections are accountable; the chain does not prove that the university's original data was correct.",
     },
     "phase3-continuity": {
       label: "Encrypted delivery",
@@ -404,12 +404,19 @@ function TechnicalEvidence({ scene, progress }: { scene: SceneId; progress: numb
     },
   };
   const phase4Context = phase4Evidence[scene];
-  if (phase4Context) {
+  const synchronizedPhase4Context = phase4Context && scene === "phase4-commercial" && progress < 0.62
+    ? {
+        ...phase4Context,
+        title: "Illustrative adoption model",
+        detail: "The calculator is building demand before showing the full 10-university scenario.",
+      }
+    : phase4Context;
+  if (synchronizedPhase4Context) {
     return (
       <div className="technical-evidence-content phase4-technical-evidence">
-        <span className="technical-label">{phase4Context.label}</span>
-        <h2>{phase4Context.title}</h2>
-        <p className="technical-disclosure">{phase4Context.detail}</p>
+        <span className="technical-label">{synchronizedPhase4Context.label}</span>
+        <h2>{synchronizedPhase4Context.title}</h2>
+        <p className="technical-disclosure">{synchronizedPhase4Context.detail}</p>
       </div>
     );
   }
@@ -678,7 +685,7 @@ function Phase3Scene({
     return (
       <Phase3Frame
         title="Detect unauthorized record changes."
-        summary="X Layer anchors the certified content, version and authorization. Independent verification can detect a change before release."
+        summary="X Layer anchors the certified content, version and authorization. Independent verification can detect a change before release, while the university remains responsible for the original certification."
         className="phase3-integrity-scene"
       >
         <div className="phase3-integrity-grid">
@@ -690,7 +697,7 @@ function Phase3Scene({
             <div className="phase3-integrity-line" aria-hidden="true" />
             <div className="phase3-integrity-node"><ShieldCheck size={15} aria-hidden="true" /><div><strong>Independent verify</strong><small>same content, same authorization</small></div></div>
           </div>
-          <div className="phase3-integrity-note"><span>Responsibility boundary</span><strong>X Layer anchors evidence.</strong><small>TapeOut enforces release conditions; neither replaces the university’s canonical record.</small></div>
+          <div className="phase3-integrity-note"><span>Responsibility boundary</span><strong>Records can be corrected. History cannot simply be erased.</strong><small>Changing the university database does not remove previously confirmed X Layer audit evidence. TapeOut enforces release conditions; the university remains responsible for the original certification.</small></div>
         </div>
       </Phase3Frame>
     );
@@ -810,7 +817,7 @@ function Phase4AdoptionScene() {
   return (
     <Phase4Frame
       title="Minimal disruption. Maximum automation."
-      summary="A university keeps its academic authority and familiar channels while Transcripta manages the routine delivery infrastructure underneath."
+      summary="Powered by TapeOut and X Layer. Without the complexity. Transcripta's managed SaaS model coordinates the underlying infrastructure while the university keeps its academic authority, existing systems and pricing controls."
       className="phase4-adoption-scene"
     >
       <div className="phase4-adoption-layout">
@@ -835,6 +842,11 @@ function Phase4AdoptionScene() {
               <Check size={15} aria-hidden="true" />
             </div>
           ))}
+          <div className="phase4-adoption-note">
+            <strong>Powered by TapeOut and X Layer. Without the complexity.</strong>
+            <span>Managed SaaS for Registrars and university ICT directorates — no crypto knowledge or direct wallet management required.</span>
+            <small>Start with institutional pilots. Expand across faculties and historical records. Intended production model; current integrations remain local demonstrations.</small>
+          </div>
         </div>
       </div>
       <div className="phase4-adoption-boundary">
@@ -918,12 +930,12 @@ function Phase4EcosystemScene({ progress }: { progress: number }) {
   const localProgress = clamp(progress);
   const reveal = (target: number, start: number, end: number) => Math.round(target * easeInOut(clamp((localProgress - start) / (end - start))));
   const modeledMetrics = [
-    { value: reveal(50_000, 0.04, 0.32), label: "record certifications", detail: "approved once" },
-    { value: reveal(100_000, 0.22, 0.5), label: "paid request registrations", detail: "demand repeats" },
-    { value: reveal(100_000, 0.38, 0.66), label: "delivery authorizations", detail: "policy enforced" },
-    { value: reveal(250_000, 0.52, 0.82), label: "potential unbatched transactions", detail: "50k + 100k + 100k" },
-    { value: reveal(300_000, 0.68, 0.9), label: "official TapeOut evaluations", detail: "3 per successful delivery" },
+    { value: reveal(50_000, 0.04, 0.32), label: "Academic record certifications", detail: "Anchor certified records and institutional authority." },
+    { value: reveal(100_000, 0.22, 0.5), label: "Paid request registrations", detail: "Register paid demand and establish traceable authorization." },
+    { value: reveal(100_000, 0.38, 0.66), label: "Delivery authorizations", detail: "Execute mandatory TapeOut policies before transcript release." },
   ];
+  const annualTransactions = reveal(250_000, 0.52, 0.82);
+  const annualEvaluations = reveal(300_000, 0.68, 0.9);
   const activeStep = localProgress < 0.24 ? 0 : localProgress < 0.46 ? 1 : localProgress < 0.68 ? 2 : localProgress < 0.86 ? 3 : 4;
   const utilitySteps = ["University adoption", "Transcript demand", "TapeOut policy execution", "X Layer transactions", "Recurring utilization"];
 
@@ -945,16 +957,21 @@ function Phase4EcosystemScene({ progress }: { progress: number }) {
       <div className="phase4-ecosystem-layout">
         <div className="phase4-modeled-activity">
           <div className="phase4-activity-heading"><span>Modeled annual activity at 10 universities</span><strong>Utility compounds with demand</strong></div>
-          <div className="phase4-activity-metrics">
+          <div className="phase4-activity-rows">
             {modeledMetrics.map((metric, index) => (
-              <div className={`phase4-activity-metric ${index <= activeStep ? "is-active" : ""}`} key={metric.label}>
-                <strong>{index > 2 ? "~" : ""}{formatNumber(metric.value)}</strong>
+              <div className={`phase4-activity-row ${index <= activeStep ? "is-active" : ""}`} key={metric.label}>
+                <strong>{formatNumber(metric.value)}</strong>
                 <span>{metric.label}</span>
                 <small>{metric.detail}</small>
               </div>
             ))}
           </div>
-          <div className="phase4-gas-reference"><Activity size={13} aria-hidden="true" /><span>Historical single-operation reference</span><strong><code>requestDelivery</code> · 167,038 gas · 0.000003340760167038 OKB</strong><small>at 20,000,001 wei; not the aggregate public workflow total</small></div>
+          <div className="phase4-activity-totals">
+            <div><strong>{formatNumber(annualTransactions)}</strong><span>potential X Layer transactions annually</span></div>
+            <div><strong>{formatNumber(annualEvaluations)}</strong><span>potential official TapeOut circuit evaluations annually</span></div>
+          </div>
+          <p className="phase4-activity-note">Illustrative, unbatched architecture projections assuming full fulfillment. Corrections, revocations, destination corrections and authority changes add activity without unsupported counts. TapeOut evaluations occur within delivery authorization transactions — not as extra transactions.</p>
+          <div className="phase4-gas-reference"><Activity size={13} aria-hidden="true" /><span>Historical single-operation network fee reference</span><strong><code>requestDelivery</code> · 167,038 gas · 0.000003340760167038 OKB</strong><small>at 20,000,001 wei; separate from platform revenue and TapeOut circuit utilization</small></div>
         </div>
         <div className="phase4-benefits">
           <span className="phase4-benefits-label">Who benefits</span>
