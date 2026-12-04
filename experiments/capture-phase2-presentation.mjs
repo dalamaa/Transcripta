@@ -3,10 +3,9 @@ import { chromium } from "../frontend/node_modules/playwright/index.mjs";
 
 const APP = process.env.VERIFIGATE_APP_URL ?? "http://127.0.0.1:3100";
 const OUT = process.env.TRANSCRIPTA_PRESENTATION_CAPTURE_DIR ?? "/private/tmp/transcripta-phase2-capture";
-const FRAME_DIR = `${OUT}/frames`;
-const CHECKPOINTS = [0, 12, 25, 56, 70, 83, 96, 107];
-const PRESENTATION_DURATION = 107.4;
-const FRAME_RATE = 5;
+const CHECKPOINTS = [0, 12, 25, 56, 70, 83, 96, 107, 114, 122, 130, 139, 145, 150, 157];
+const PRESENTATION_DURATION = 157.4;
+const FRAME_RATE = 30;
 const CHROME = process.env.TRANSCRIPTA_CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const browser = await chromium.launch({
@@ -57,7 +56,6 @@ const setTime = async (seconds) => {
 };
 
 await mkdir(OUT, { recursive: true });
-await mkdir(FRAME_DIR, { recursive: true });
 await page.goto(`${APP}/demo/presentation`, { waitUntil: "networkidle" });
 
 for (const time of CHECKPOINTS) {
@@ -65,28 +63,30 @@ for (const time of CHECKPOINTS) {
   await page.screenshot({ path: `${OUT}/checkpoint-${String(time).padStart(3, "0")}.png`, type: "png" });
 }
 
-await page.goto(`${APP}/demo/presentation`, { waitUntil: "networkidle" });
-await page.getByRole("button", { name: "Recording mode" }).click();
-await page.keyboard.press("Space");
-await page.waitForFunction(() => document.querySelector(".recording-indicator")?.textContent?.includes("Recording mode"));
+await context.close();
 
-const frameCount = Math.ceil(PRESENTATION_DURATION * FRAME_RATE) + 1;
-const captureStartedAt = performance.now();
-for (let frame = 0; frame < frameCount; frame += 1) {
-  await page.screenshot({
-    path: `${FRAME_DIR}/frame-${String(frame).padStart(5, "0")}.jpg`,
-    type: "jpeg",
-    quality: 88,
-  });
-  const nextFrameAt = captureStartedAt + ((frame + 1) * 1000) / FRAME_RATE;
-  const wait = nextFrameAt - performance.now();
-  if (wait > 0) await page.waitForTimeout(wait);
-}
+const videoDir = `${OUT}/video`;
+await mkdir(videoDir, { recursive: true });
+const recordingContext = await browser.newContext({
+  viewport: { width: 1920, height: 1080 },
+  recordVideo: { dir: videoDir, size: { width: 1920, height: 1080 } },
+});
+const recordingPage = await recordingContext.newPage();
+await recordingPage.goto(`${APP}/demo/presentation`, { waitUntil: "networkidle" });
+await recordingPage.getByRole("button", { name: "Recording mode" }).click();
+await recordingPage.locator("main.presentation-shell").click({ position: { x: 8, y: 8 } });
+await recordingPage.keyboard.press("Space");
+await recordingPage.waitForFunction(() => document.querySelector(".recording-indicator")?.textContent?.includes("Recording mode"));
+await recordingPage.waitForFunction(() => document.querySelector(".sr-only")?.textContent?.includes("00:01"), { timeout: 5000 });
+const recordingVideo = recordingPage.video();
+await recordingPage.waitForTimeout((PRESENTATION_DURATION + 0.8) * 1000);
+await recordingContext.close();
+const rawVideoPath = await recordingVideo?.path();
 
 await browser.close();
 console.log(JSON.stringify({
   checkpoints: CHECKPOINTS.map((time) => `checkpoint-${String(time).padStart(3, "0")}.png`),
-  frameCount,
+  video: rawVideoPath,
   frameRate: FRAME_RATE,
   durationSeconds: PRESENTATION_DURATION,
   output: OUT,

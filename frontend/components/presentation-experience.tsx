@@ -52,9 +52,13 @@ type SceneId =
   | "phase3-integrity"
   | "phase3-continuity"
   | "phase3-adoption"
-  | "phase3-evidence";
+  | "phase3-evidence"
+  | "phase4-adoption"
+  | "phase4-commercial"
+  | "phase4-ecosystem"
+  | "phase4-closing";
 
-type PhaseId = "Phase 1" | "Phase 2" | "Phase 3";
+type PhaseId = "Phase 1" | "Phase 2" | "Phase 3" | "Phase 4";
 
 type Scene = {
   id: SceneId;
@@ -70,7 +74,14 @@ const RECORDING_PLAYBACK_RATE = 1.1;
 const PHASE2_DURATION = RECORDING_DURATION / RECORDING_PLAYBACK_RATE;
 const PHASE3_START = PHASE2_START + PHASE2_DURATION;
 const PHASE3_DURATION = 37.2;
-const TOTAL_DURATION = PHASE3_START + PHASE3_DURATION;
+const PHASE3_END = PHASE3_START + PHASE3_DURATION;
+const PHASE4_START = PHASE3_END;
+const PHASE4_ADOPTION_DURATION = 15;
+const PHASE4_COMMERCIAL_DURATION = 17;
+const PHASE4_ECOSYSTEM_DURATION = 11;
+const PHASE4_CLOSING_DURATION = 7;
+const PHASE4_DURATION = PHASE4_ADOPTION_DURATION + PHASE4_COMMERCIAL_DURATION + PHASE4_ECOSYSTEM_DURATION + PHASE4_CLOSING_DURATION;
+const TOTAL_DURATION = PHASE4_START + PHASE4_DURATION;
 const RECORDING_SRC = "/demo/private-assets/phase2-recording?format=mp4";
 
 const scenes: Scene[] = [
@@ -89,7 +100,11 @@ const scenes: Scene[] = [
   { id: "phase3-integrity", label: "Phase 3 · Integrity and accountability", start: 86.1, end: 91.8, phase: "Phase 3" },
   { id: "phase3-continuity", label: "Phase 3 · Service continuity", start: 91.8, end: 97.2, phase: "Phase 3" },
   { id: "phase3-adoption", label: "Phase 3 · Institutional adoption", start: 97.2, end: 102.5, phase: "Phase 3" },
-  { id: "phase3-evidence", label: "Phase 3 · Historical evidence", start: 102.5, end: TOTAL_DURATION, phase: "Phase 3" },
+  { id: "phase3-evidence", label: "Phase 3 · Historical evidence", start: 102.5, end: PHASE3_END, phase: "Phase 3" },
+  { id: "phase4-adoption", label: "Phase 4 · Institutional adoption", start: PHASE4_START, end: PHASE4_START + PHASE4_ADOPTION_DURATION, phase: "Phase 4" },
+  { id: "phase4-commercial", label: "Phase 4 · Commercial potential", start: PHASE4_START + PHASE4_ADOPTION_DURATION, end: PHASE4_START + PHASE4_ADOPTION_DURATION + PHASE4_COMMERCIAL_DURATION, phase: "Phase 4" },
+  { id: "phase4-ecosystem", label: "Phase 4 · Ecosystem value", start: PHASE4_START + PHASE4_ADOPTION_DURATION + PHASE4_COMMERCIAL_DURATION, end: PHASE4_START + PHASE4_ADOPTION_DURATION + PHASE4_COMMERCIAL_DURATION + PHASE4_ECOSYSTEM_DURATION, phase: "Phase 4" },
+  { id: "phase4-closing", label: "Phase 4 · Closing", start: TOTAL_DURATION - PHASE4_CLOSING_DURATION, end: TOTAL_DURATION, phase: "Phase 4" },
 ];
 
 const problemItems = [
@@ -349,6 +364,39 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
         <span className="technical-label">{phase3Context.label}</span>
         <h2>{phase3Context.title}</h2>
         <p className="technical-disclosure">{phase3Context.detail}</p>
+      </div>
+    );
+  }
+
+  const phase4Evidence: Partial<Record<SceneId, { label: string; title: string; detail: string }>> = {
+    "phase4-adoption": {
+      label: "Managed SaaS model",
+      title: "Adopt around the system",
+      detail: "Tenant configuration, a branded portal and pricing controls are demonstrated locally; SSO, DNS, banking and email remain onboarding work.",
+    },
+    "phase4-commercial": {
+      label: "Illustrative scenario",
+      title: "₦1.5 billion in demand",
+      detail: "10 universities × 5,000 graduates × 2 requests × ₦15,000. The platform fee is modeled separately.",
+    },
+    "phase4-ecosystem": {
+      label: "Modeled utility",
+      title: "Activity follows demand",
+      detail: "50,000 certifications → 100,000 requests → 100,000 authorizations; modeled, not historical network activity.",
+    },
+    "phase4-closing": {
+      label: "Closing promise",
+      title: "Nigeria first. World next.",
+      detail: "Universities keep authority while verified delivery becomes easier to repeat.",
+    },
+  };
+  const phase4Context = phase4Evidence[scene];
+  if (phase4Context) {
+    return (
+      <div className="technical-evidence-content phase4-technical-evidence">
+        <span className="technical-label">{phase4Context.label}</span>
+        <h2>{phase4Context.title}</h2>
+        <p className="technical-disclosure">{phase4Context.detail}</p>
       </div>
     );
   }
@@ -667,6 +715,222 @@ function Phase3Scene({
   );
 }
 
+const phase4AdoptionRows = [
+  { number: "01", title: "Keep the system", detail: "Academic records, approvals and pricing stay institution-owned." },
+  { number: "02", title: "Add the channel", detail: "A university-branded portal gives graduates a familiar request path." },
+  { number: "03", title: "Certify progressively", detail: "Transcripta manages automation around the records ready to move." },
+];
+
+const phase4Benefits = [
+  { title: "Graduates", detail: "Faster access to official records" },
+  { title: "Universities", detail: "Less rework, accountable delivery" },
+  { title: "Receivers", detail: "Independent verification" },
+  { title: "Transcripta", detail: "Recurring SaaS opportunity" },
+  { title: "X Layer", detail: "Meaningful network activity" },
+  { title: "TapeOut", detail: "Circuit utilization, not protocol revenue" },
+];
+
+const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
+const formatNaira = (value: number) => `₦${formatNumber(value)}`;
+
+function Phase4Frame({
+  title,
+  summary,
+  children,
+  className = "",
+}: {
+  title: string;
+  summary: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`presentation-scene phase4-scene ${className}`} aria-label={title}>
+      <div className="phase4-heading">
+        <span className="scene-kicker">Phase 4 · Adoption and ecosystem value</span>
+        <h2>{title}</h2>
+        <p>{summary}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Phase4AdoptionScene() {
+  return (
+    <Phase4Frame
+      title="Minimal disruption. Maximum automation."
+      summary="A university keeps its academic authority and familiar channels while Transcripta manages the routine delivery infrastructure underneath."
+      className="phase4-adoption-scene"
+    >
+      <div className="phase4-adoption-layout">
+        <div className="phase4-portal-preview">
+          <div className="phase4-portal-topline">
+            <span className="phase4-portal-mark">C</span>
+            <strong>Cedarfield University</strong>
+            <span className="phase4-portal-status"><i /> University-branded transcript portal</span>
+          </div>
+          <div className="phase4-portal-body">
+            <span>Transcript service</span>
+            <strong>Request an official record</strong>
+            <small>Familiar institutional channel · ₦15,000 per delivery</small>
+            <div className="phase4-portal-button"><WalletCards size={13} aria-hidden="true" /> Request transcript</div>
+          </div>
+        </div>
+        <div className="phase4-adoption-steps">
+          {phase4AdoptionRows.map((row) => (
+            <div className="phase4-adoption-step" key={row.number}>
+              <span>{row.number}</span>
+              <div><strong>{row.title}</strong><small>{row.detail}</small></div>
+              <Check size={15} aria-hidden="true" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="phase4-adoption-boundary">
+        <span><Landmark size={14} aria-hidden="true" /> University controls academic authority and pricing</span>
+        <i aria-hidden="true" />
+        <span><Zap size={14} aria-hidden="true" /> Transcripta coordinates automation, proof and delivery</span>
+      </div>
+    </Phase4Frame>
+  );
+}
+
+function Phase4CommercialScene({ progress }: { progress: number }) {
+  const [manualScenario, setManualScenario] = useState(false);
+  const [scenarioUniversities, setScenarioUniversities] = useState(10);
+  const animatedUniversities = Math.min(10, Math.max(1, Math.round(1 + 9 * easeInOut(clamp((progress - 0.04) / 0.58)))));
+  const universities = manualScenario ? scenarioUniversities : animatedUniversities;
+  const graduates = universities * 5_000;
+  const requests = graduates * 2;
+  const grossPayments = requests * 15_000;
+  const platformRevenue = requests * 150;
+
+  return (
+    <Phase4Frame
+      title="Every transcript request creates value."
+      summary="An illustrative adoption scenario shows how institutional demand can become repeatable delivery activity and a sustainable platform model."
+      className="phase4-commercial-scene"
+    >
+      <div className="phase4-commercial-layout">
+        <div className="phase4-calculator">
+          <div className="phase4-calculator-header">
+            <span>Illustrative adoption scenario</span>
+            <strong>Model the network</strong>
+          </div>
+          <label className="phase4-university-slider">
+            <span>Universities in the network <strong>{universities}</strong></span>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value={universities}
+              aria-label="Universities in the illustrative adoption scenario"
+              onChange={(event) => {
+                setManualScenario(true);
+                setScenarioUniversities(Number(event.target.value));
+              }}
+            />
+            <small>Drag to explore · recording uses the full 10-university scenario</small>
+          </label>
+          <div className="phase4-formula" aria-label="Adoption scenario assumptions">
+            <span><strong>{universities}</strong><small>universities</small></span><i>×</i>
+            <span><strong>5,000</strong><small>graduates / university</small></span><i>×</i>
+            <span><strong>2</strong><small>requests / graduate</small></span>
+          </div>
+          <div className="phase4-price-line">
+            <span><WalletCards size={14} aria-hidden="true" /> ₦15,000 transcript payment</span>
+            <span><Zap size={14} aria-hidden="true" /> ₦150 illustrative platform fee</span>
+          </div>
+        </div>
+        <div className="phase4-commercial-results">
+          <div className="phase4-result-main">
+            <strong>{formatNaira(grossPayments)}</strong>
+            <span>potential gross transcript payments</span>
+            <small>{formatNumber(requests)} annual requests · university payment pool, not platform revenue</small>
+          </div>
+          <div className="phase4-result-secondary">
+            <strong>{formatNaira(platformRevenue)}</strong>
+            <span>potential Transcripta platform revenue</span>
+            <small>Illustrative fee model, not profit or committed revenue</small>
+          </div>
+          <div className="phase4-result-count"><strong>{formatNumber(graduates)}</strong><span>graduates reached annually</span></div>
+          <div className="phase4-result-count"><strong>{formatNumber(requests)}</strong><span>paid requests annually</span></div>
+        </div>
+      </div>
+      <p className="phase4-commercial-disclaimer">Illustrative adoption scenario only · 10 universities · 50,000 graduates · 100,000 requests · not actual revenue, customers or a financial forecast.</p>
+    </Phase4Frame>
+  );
+}
+
+function Phase4EcosystemScene({ progress }: { progress: number }) {
+  const localProgress = clamp(progress);
+  const reveal = (target: number, start: number, end: number) => Math.round(target * easeInOut(clamp((localProgress - start) / (end - start))));
+  const modeledMetrics = [
+    { value: reveal(50_000, 0.04, 0.32), label: "record certifications", detail: "approved once" },
+    { value: reveal(100_000, 0.22, 0.5), label: "paid request registrations", detail: "demand repeats" },
+    { value: reveal(100_000, 0.38, 0.66), label: "delivery authorizations", detail: "policy enforced" },
+    { value: reveal(250_000, 0.52, 0.82), label: "potential unbatched transactions", detail: "50k + 100k + 100k" },
+    { value: reveal(300_000, 0.68, 0.9), label: "official TapeOut evaluations", detail: "3 per successful delivery" },
+  ];
+  const activeStep = localProgress < 0.24 ? 0 : localProgress < 0.46 ? 1 : localProgress < 0.68 ? 2 : localProgress < 0.86 ? 3 : 4;
+  const utilitySteps = ["University adoption", "Transcript demand", "TapeOut policy execution", "X Layer transactions", "Recurring utilization"];
+
+  return (
+    <Phase4Frame
+      title="Demand becomes ecosystem utility."
+      summary="A real transcript need creates a repeatable path from institutional adoption to policy execution, chain activity and future circuit demand."
+      className="phase4-ecosystem-scene"
+    >
+      <div className="phase4-utility-chain" aria-label="Utility relationship">
+        {utilitySteps.map((step, index) => (
+          <div className={`phase4-utility-step ${index <= activeStep ? "is-active" : ""}`} key={step}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <strong>{step}</strong>
+            {index < utilitySteps.length - 1 && <i aria-hidden="true" />}
+          </div>
+        ))}
+      </div>
+      <div className="phase4-ecosystem-layout">
+        <div className="phase4-modeled-activity">
+          <div className="phase4-activity-heading"><span>Modeled annual activity at 10 universities</span><strong>Utility compounds with demand</strong></div>
+          <div className="phase4-activity-metrics">
+            {modeledMetrics.map((metric, index) => (
+              <div className={`phase4-activity-metric ${index <= activeStep ? "is-active" : ""}`} key={metric.label}>
+                <strong>{index > 2 ? "~" : ""}{formatNumber(metric.value)}</strong>
+                <span>{metric.label}</span>
+                <small>{metric.detail}</small>
+              </div>
+            ))}
+          </div>
+          <div className="phase4-gas-reference"><Activity size={13} aria-hidden="true" /><span>Historical single-operation reference</span><strong><code>requestDelivery</code> · 167,038 gas · 0.000003340760167038 OKB</strong><small>at 20,000,001 wei; not the aggregate public workflow total</small></div>
+        </div>
+        <div className="phase4-benefits">
+          <span className="phase4-benefits-label">Who benefits</span>
+          {phase4Benefits.map((benefit) => (
+            <div key={benefit.title}><strong>{benefit.title}</strong><span>{benefit.detail}</span></div>
+          ))}
+        </div>
+      </div>
+      <p className="phase4-ecosystem-disclaimer">Modeled architecture activity, not historical usage. TapeOut utilization is not direct protocol revenue; X Layer network fees are not OKX corporate revenue.</p>
+    </Phase4Frame>
+  );
+}
+
+function Phase4ClosingScene() {
+  return (
+    <section className="presentation-scene phase4-closing-scene" aria-label="Closing message">
+      <div className="phase4-closing-mark"><ShieldCheck size={22} aria-hidden="true" /></div>
+      <span className="scene-kicker">Transcripta</span>
+      <h2>Your transcript. Without the wait.</h2>
+      <p>Approve once. Deliver on demand. Verify independently.</p>
+      <strong>Starting with Nigeria. Built for the world.</strong>
+      <div className="phase4-closing-tech"><span>Powered by TapeOut.</span><i aria-hidden="true" /><span>Built on X Layer.</span></div>
+    </section>
+  );
+}
+
 function EcosystemNode({
   className,
   icon: Icon,
@@ -736,6 +1000,7 @@ function Ecosystem({
   const confirmationX = movement(82, 14, progress, 0.79, 1);
   const phase2 = scene.startsWith("scenario-");
   const phase3 = scene.startsWith("phase3-");
+  const phase4 = scene.startsWith("phase4-");
   const paymentVisible = !phase2 || !["scenario-a-request", "scenario-a-destination"].includes(scene);
   const transcriptVisible = !phase2 || [
     "scenario-a-tapeout",
@@ -754,18 +1019,30 @@ function Ecosystem({
         : scene === "phase3-continuity" || scene === "phase3-evidence"
           ? 2
           : 0
-    : progress < 0.28
-      ? 0
-      : progress < 0.48
-        ? 1
-        : 2;
-  const processLabels = phase3
-    ? ["Reuse certified record", "Evaluate delivery policy", "Release encrypted copy"]
-    : ["Locate certified record", "Authorize delivery", "Prepare official transcript"];
+    : phase4
+      ? scene === "phase4-adoption"
+        ? 0
+        : scene === "phase4-commercial"
+          ? 1
+          : 2
+      : progress < 0.28
+        ? 0
+        : progress < 0.48
+          ? 1
+          : 2;
+  const processLabels = phase4
+    ? ["Configure institution", "Automate requests", "Scale verified delivery"]
+    : phase3
+      ? ["Reuse certified record", "Evaluate delivery policy", "Release encrypted copy"]
+      : ["Locate certified record", "Authorize delivery", "Prepare official transcript"];
   const phase3RequestLabel = scene === "phase3-policy" ? "0x0f" : "CERTIFIED";
   const phase3PaymentLabel = scene === "phase3-policy" ? "POLICY" : "AUTOMATION";
   const phase3TranscriptLabel = scene === "phase3-integrity" ? "HASH" : "TRANSCRIPT";
   const phase3ConfirmationLabel = scene === "phase3-continuity" ? "RELAY" : "VERIFIED";
+  const phase4RequestLabel = scene === "phase4-adoption" ? "ONBOARD" : scene === "phase4-ecosystem" ? "EVAL" : scene === "phase4-closing" ? "READY" : "REQUEST";
+  const phase4PaymentLabel = scene === "phase4-commercial" ? "VALUE" : scene === "phase4-ecosystem" ? "POLICY" : "CONTROL";
+  const phase4TranscriptLabel = scene === "phase4-adoption" ? "PORTAL" : scene === "phase4-ecosystem" ? "X LAYER" : "TRANSCRIPT";
+  const phase4ConfirmationLabel = scene === "phase4-ecosystem" ? "REPEAT" : scene === "phase4-closing" ? "READY" : "VERIFIED";
 
   return (
     <section
@@ -780,7 +1057,7 @@ function Ecosystem({
         className="graduate-node"
         icon={GraduationCap}
         label="Graduate"
-        detail={phase3 ? "Authorized record" : "Request + payment"}
+        detail={phase4 ? "Institutional channel" : phase3 ? "Authorized record" : "Request + payment"}
       />
 
       <div className="issuer-node">
@@ -790,7 +1067,7 @@ function Ecosystem({
           </div>
           <div>
             <strong>Issuing university</strong>
-            <span>{phase3 ? "Existing system + continuity" : "Transcripta infrastructure"}</span>
+            <span>{phase4 ? "Managed SaaS layer" : phase3 ? "Existing system + continuity" : "Transcripta infrastructure"}</span>
           </div>
         </div>
         <div className="issuer-processes">
@@ -811,7 +1088,14 @@ function Ecosystem({
           )}
         </div>
         <div className="infra-support" aria-label="Transcripta architecture responsibilities">
-          {phase3 ? (
+          {phase4 ? (
+            <>
+              <span><Landmark size={10} aria-hidden="true" /> Tenant config</span>
+              <span><WalletCards size={10} aria-hidden="true" /> Pricing control</span>
+              <span><ShieldCheck size={10} aria-hidden="true" /> Policy + proof</span>
+              <span><Database size={10} aria-hidden="true" /> Encrypted delivery</span>
+            </>
+          ) : phase3 ? (
             <>
               <span><Zap size={10} aria-hidden="true" /> Automation</span>
               <span><ShieldCheck size={10} aria-hidden="true" /> TapeOut gate</span>
@@ -831,18 +1115,18 @@ function Ecosystem({
         className="receiver-node"
         icon={Building2}
         label="Receiving institution"
-        detail={phase3 ? "Verified copy" : "Official transcript"}
+        detail={phase4 ? "Verified record" : phase3 ? "Verified copy" : "Official transcript"}
       />
 
-      <Packet className={`request-packet ${phase3 ? "phase3-packet" : ""}`} label={phase3 ? phase3RequestLabel : "REQUEST"} x={requestX} y="22%" opacity={phase2 || phase3 ? 1 : clamp(progress * 8)} />
-      <Packet className={`payment-packet ${phase3 ? "phase3-packet" : ""}`} label={phase3 ? phase3PaymentLabel : "PAYMENT"} x={requestX - 1.5} y="67%" opacity={paymentVisible ? (phase2 || phase3 ? 1 : clamp((progress - 0.1) * 8)) : 0} />
-      <Packet className={`transcript-packet ${phase3 ? "phase3-packet" : ""}`} label={phase3 ? phase3TranscriptLabel : "TRANSCRIPT"} x={transcriptX} y="22%" opacity={transcriptVisible || phase3 ? (phase2 || phase3 ? 1 : clamp((progress - 0.42) * 8)) : 0} />
-      <Packet className={`confirmation-packet ${phase3 ? "phase3-packet" : ""}`} label={phase3 ? phase3ConfirmationLabel : "CONFIRMED"} x={confirmationX} y="67%" opacity={confirmationVisible ? (phase2 || phase3 ? 1 : clamp((progress - 0.76) * 9)) : 0} />
+      <Packet className={`request-packet ${phase3 ? "phase3-packet" : phase4 ? "phase4-packet" : ""}`} label={phase4 ? phase4RequestLabel : phase3 ? phase3RequestLabel : "REQUEST"} x={requestX} y="22%" opacity={phase2 || phase3 || phase4 ? 1 : clamp(progress * 8)} />
+      <Packet className={`payment-packet ${phase3 ? "phase3-packet" : phase4 ? "phase4-packet" : ""}`} label={phase4 ? phase4PaymentLabel : phase3 ? phase3PaymentLabel : "PAYMENT"} x={requestX - 1.5} y="67%" opacity={paymentVisible ? (phase2 || phase3 || phase4 ? 1 : clamp((progress - 0.1) * 8)) : 0} />
+      <Packet className={`transcript-packet ${phase3 ? "phase3-packet" : phase4 ? "phase4-packet" : ""}`} label={phase4 ? phase4TranscriptLabel : phase3 ? phase3TranscriptLabel : "TRANSCRIPT"} x={transcriptX} y="22%" opacity={transcriptVisible || phase3 || phase4 ? (phase2 || phase3 || phase4 ? 1 : clamp((progress - 0.42) * 8)) : 0} />
+      <Packet className={`confirmation-packet ${phase3 ? "phase3-packet" : phase4 ? "phase4-packet" : ""}`} label={phase4 ? phase4ConfirmationLabel : phase3 ? phase3ConfirmationLabel : "CONFIRMED"} x={confirmationX} y="67%" opacity={confirmationVisible ? (phase2 || phase3 || phase4 ? 1 : clamp((progress - 0.76) * 9)) : 0} />
 
       <div className="ecosystem-caption">
-        <span>{phase3 ? "Reuse certified" : "Approved once"}</span>
-        <span>{phase3 ? "Policy evaluated" : "Delivered on demand"}</span>
-        <span>{phase3 ? "Verify independently" : "Verified independently"}</span>
+        <span>{phase4 ? "Keep authority" : phase3 ? "Reuse certified" : "Approved once"}</span>
+        <span>{phase4 ? "Demand compounds" : phase3 ? "Policy evaluated" : "Delivered on demand"}</span>
+        <span>{phase4 ? "Utilization repeats" : phase3 ? "Verify independently" : "Verified independently"}</span>
       </div>
     </section>
   );
@@ -1099,6 +1383,15 @@ export default function PresentationExperience() {
                 />
               )}
               {scene.phase === "Phase 3" && <Phase3Scene scene={scene.id} progress={progress} />}
+              {scene.phase === "Phase 4" && (
+                scene.id === "phase4-adoption"
+                  ? <Phase4AdoptionScene />
+                  : scene.id === "phase4-commercial"
+                    ? <Phase4CommercialScene progress={progress} />
+                    : scene.id === "phase4-ecosystem"
+                      ? <Phase4EcosystemScene progress={progress} />
+                      : <Phase4ClosingScene />
+              )}
             </div>
             <aside className="technical-panel" aria-label="Contextual technical evidence">
               <div className="technical-panel-heading">
@@ -1113,7 +1406,9 @@ export default function PresentationExperience() {
               ? clamp(elapsed / PHASE2_START)
               : scene.phase === "Phase 2"
                 ? clamp((elapsed - PHASE2_START) / PHASE2_DURATION)
-                : clamp((elapsed - PHASE3_START) / PHASE3_DURATION)}
+                : scene.phase === "Phase 3"
+                  ? clamp((elapsed - PHASE3_START) / PHASE3_DURATION)
+                  : clamp((elapsed - PHASE4_START) / PHASE4_DURATION)}
             scene={scene.id}
             subdued={scene.id === "problem"}
           />
