@@ -2,6 +2,8 @@
 
 Review date: 2026-12-01. The review used the deployed public site health check, the current Next.js source, the public deployment manifest and the recorded browser evidence. No new transaction was sent.
 
+Release-candidate update, 2026-12-04: The submission candidate makes the public product tour wallet-free and read-only, hides local outage/tamper controls, and closes public mutation APIs. Findings below describe the earlier deployed revision. See [SUBMISSION_RELEASE_CANDIDATE.md](SUBMISSION_RELEASE_CANDIDATE.md) for the current candidate boundary.
+
 ## Overall assessment
 
 The customer-facing path is recognizable: a graduate requests a delivery, institutional staff approve a record, and a recipient verifies it. The landing page now states the product promise and Nigeria context above the fold. The technical route is deliberately separate from academic workflows.

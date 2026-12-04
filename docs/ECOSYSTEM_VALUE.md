@@ -19,16 +19,16 @@ The target market includes traditional universities with no Web3 staff. The prod
 
 ### Current onboarding friction
 
-The hosted MVP still exposes several Web3 requirements:
+The submission public tour is read-only and needs no wallet or OKB. The implemented write workflow, reproducible in the local fork, still exposes several Web3 requirements that a managed institutional service would need to abstract:
 
 | Area | What the MVP does now | Commercial abstraction proposed, not implemented |
 | --- | --- | --- |
-| Authentication | Public mode uses an injected wallet and checks the connected address against configured issuer or institutional roles. | Familiar institutional sign-in backed by individual embedded wallets or passkeys, with governed recovery and role changes. |
+| Authentication | The complete local write workflow uses attributable demonstration identities. The public submission tour disables writes and wallet sign-in. | Familiar institutional sign-in backed by individual embedded wallets or passkeys, with governed recovery and role changes. |
 | Signing | Issuance, HOD, Dean, Registrar, recipient-key registration and delivery each require user-signed transactions. | Sponsored transactions and managed gas, while preserving one attributable signing identity per official. |
-| Network and fees | The browser switches to X Layer and public delivery uses OKB gas plus the configured `0.0001 OKB` application fee. | Transcripta-managed gas and TapeOut resource costs, local-currency payment collection, invoicing and institution-controlled settlement. |
+| Network and fees | The recorded mainnet delivery used OKB gas plus the `0.0001 OKB` vault payment; public tour entries make no payments. | Transcripta-managed gas and TapeOut resource costs, local-currency payment collection, invoicing and institution-controlled settlement. |
 | Role configuration | Role wallets and policy addresses are configured through deployment and administrator procedures; the hosted UI is not self-service multi-university onboarding. | Institution-administered role provisioning, security review, recovery and change management. |
 | Encryption | Recipient browser identity and key binding are generated through the browser workflow. | Enterprise key recovery, rotation, device enrollment and institutional privacy policies. |
-| Support | The current public demo is a fictional, five-account workflow with technical evidence links. | Staff training should cover records and approvals, not cryptocurrency operations; Transcripta would operate support and monitoring. |
+| Support | The local fork runs the fictional multi-account workflow; the public tour exposes its screens and separate technical evidence links. | Staff training should cover records and approvals, not cryptocurrency operations; Transcripta would operate support and monitoring. |
 
 The MVP therefore proves the academic workflow and protocol integration, not frictionless enterprise onboarding. A single unrestricted company wallet is not the proposed solution because it would remove individual academic accountability.
 

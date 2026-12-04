@@ -1,17 +1,19 @@
 # Independent judge guide
 
-This is the shortest evidence-backed path through Transcripta. It uses public links and fictional data. No private wallet, administrator credential or OKB is required to inspect the evidence.
+This is the shortest evidence-backed path through Transcripta. No wallet, administrator credential or OKB is required. The approved 02:26 video is intended for separate hackathon submission; its frozen local source and checksum are recorded in [FINAL_STORYTELLING_APPROVAL.md](FINAL_STORYTELLING_APPROVAL.md).
 
 ## 1. Start with the product
 
 - [Open Transcripta](https://transcripta.penipex.com)
 - Read the first screen: “Your transcript. Without the wait.”
-- Open **Verify a record** for the recipient-facing experience.
-- Open **Developer notes** for the public deployment boundary and the separation between official TapeOut and independent TAP-02 infrastructure.
+- Open the **Institution portal** to explore fictional records, delivery history, exceptions and illustrative revenue.
+- Open the **Graduate portal** to inspect the request journey. The public tour does not submit a paid request.
+- Open [Receiving institution](https://transcripta.penipex.com/recipient) and [Verify a record](https://transcripta.penipex.com/verify) for the recipient experience. A fictional notification cannot pass cryptographic verification.
+- Open **Developer notes** for genuine mainnet evidence, mandatory TapeOut execution and the public read-only boundary.
 
 ## 2. Inspect the public workflow
 
-The fictional credential ended in approval state `0x07`, version `8`, not revoked. The delivery fee was `0.0001 OKB` and remains accrued in the public vault. Start with [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md) for the exact evidence record.
+The actual mainnet demonstration credential ended in approval state `0x07`, version `8`, not revoked. The delivery fee was `0.0001 OKB` and remains accrued in the public vault. This historical transaction is separate from the fictional browser records. Start with [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md) for the exact evidence record.
 
 Key public contracts:
 
@@ -37,7 +39,7 @@ The delivery receipt emitted `DeliveryPolicyEvaluated` with fact-derived input `
 
 ## 4. Understand the user journey
 
-Use the [institution onboarding guide](INSTITUTION_ONBOARDING.md) and [three-minute script](DEMO_SCRIPT.md). A fresh browser cannot decrypt the prepared delivery because the private recipient identity is deliberately not published. This is a security boundary, not a missing public secret. The enrolled browser proof and wrong-recipient rejection are documented in the technical evidence.
+Use the [institution onboarding guide](INSTITUTION_ONBOARDING.md) and [three-minute script](DEMO_SCRIPT.md). The complete refined write workflow is implemented and reproduced on a local fork with the newer vault. Public judges can inspect the screens and real mainnet evidence, but cannot run those writes on the older deployed vault. The historical mainnet delivery is evidence-only in this candidate: its enrolled recipient key is private, and the refined verifier expects the newer vault interface. The enrolled browser proof and wrong-recipient rejection are documented in the technical evidence.
 
 ## 5. Read the limitations before judging
 

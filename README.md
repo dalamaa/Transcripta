@@ -33,7 +33,7 @@ The target institution is a traditional university that does not need blockchain
 | X Layer | Gain recurring institutional transactions for record registration, approvals, corrections, revocation and paid delivery outside the existing crypto-native audience. |
 | TapeOut | Provides a demonstrated official circuit policy use case in a real academic workflow, with a potential path to compatible policy circuits and, subject to suitability and economics, TapeRelay. |
 
-The MVP already abstracts contract reads, role checks, policy inputs, transaction confirmation and explorer links behind the university and graduate portals. It still exposes injected-wallet connection, X Layer network switching, user signatures, OKB gas and the demonstrated OKB delivery fee. Embedded wallets or passkeys, sponsored transactions, Transcripta-managed gas and TapeOut resources, local-currency billing, institutional settlement and enterprise recovery are proposed commercial abstractions, not current features. Individual academic identities would remain attributable; a single unrestricted company wallet would not replace institutional role separation.
+The implemented write workflow abstracts contract reads, role checks, policy inputs, transaction confirmation and explorer links behind the university and graduate portals. Local demonstration identities and the historical mainnet run still involve signatures, gas and the demonstrated OKB delivery fee. The submission public tour disables those writes and needs no wallet. Embedded wallets or passkeys, sponsored transactions, Transcripta-managed gas and TapeOut resources, local-currency billing, institutional settlement and enterprise recovery are proposed commercial abstractions, not current features. Individual academic identities would remain attributable; a single unrestricted company wallet would not replace institutional role separation.
 
 The intended adoption path is progressive: verify the institution, agree roles and academic policy, start with one department or graduating cohort, import selected records, train staff on the existing academic workflow, activate graduate delivery, measure turnaround and reconciliation, then expand. This continuity-layer model avoids requiring an immediate system-wide migration from an existing student-information system. See the [institution onboarding guide](docs/INSTITUTION_ONBOARDING.md) and the detailed [ecosystem value record](docs/ECOSYSTEM_VALUE.md).
 
@@ -98,6 +98,12 @@ Illustrative scale only: `10 universities × 5,000 graduates × 2 destinations �
 
 The demonstrated payment is an on-chain OKB payment accrued in CredentialVault. It has not been converted to Naira or settled to a university bank account. The vault payment history and withdrawal permissions are documented in the public evidence record.
 
+## Judge access and submission release candidate
+
+The submission release candidate is a **functional local workflow plus a public read-only product tour**. The institution, graduate and recipient screens use clearly labeled fictional browser data, so judges can explore without a wallet or OKB. Public write operations, local signing, queue, identity, relay mutation and administration are disabled in production. The product tour creates no blockchain transactions or proof. The approved narrated video is frozen at `private/transcripta-final-storytelling-alternative.mp4` (SHA-256 `f16b699fed77b579f93bbd85586c374adf03a5915f04d11de8dea91bca7f3d7f`); it remains private and is intended for separate hackathon submission.
+
+The existing X Layer mainnet vault and [actual transaction evidence](docs/TECHNICAL_EVIDENCE.md) show the earlier approved credential, correction, ordered approvals, paid delivery and official TapeOut circuit 47 evaluation. The **newer local vault architecture** additionally implements imported-record certification, durable paid requests, destination correction and later delivery; those writes are reproducible in a local Anvil fork and are not deployed to the existing mainnet vault. [Release boundaries and deployment procedure](docs/SUBMISSION_RELEASE_CANDIDATE.md) describe the distinction.
+
 ## Judge access
 
 Start with [docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md) for a short read-only evaluation path. It links to the hosted application, source code, public contracts, OKLink receipts, the official TapeOut processor and the independent processor. A judge does not need our private wallets or OKB to inspect the public evidence.
@@ -138,6 +144,7 @@ FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm run build --pr
 - [TapeOut-first architecture](docs/TAPEOUT_FIRST_ARCHITECTURE.md)
 - [Independent processor](docs/TAP02_COMPATIBLE_PROCESSOR.md)
 - [UX review and judge access](docs/UX_REVIEW.md)
+- [Submission release candidate boundaries](docs/SUBMISSION_RELEASE_CANDIDATE.md)
 
 ## Current Capabilities, Trust Boundaries and Production Roadmap
 
@@ -185,7 +192,7 @@ The frozen release is a functional X Layer mainnet hackathon MVP. It demonstrate
 
 ### Technical evidence and reproducibility
 
-**Current capability.** The release is supported by public transaction receipts, deployed bytecode, contract events, immutable adapter configuration, live circuit evaluations and 47 passing Solidity regression tests. Local execution traces additionally document the delivery call path through the official TapeOut processor. The public evidence guide provides the addresses, verification procedures and known boundaries.
+**Current capability.** The release is supported by public transaction receipts, deployed bytecode, contract events, immutable adapter configuration, live circuit evaluations and 52 passing Solidity regression tests. Local execution traces additionally document the delivery call path through the official TapeOut processor. The public evidence guide provides the addresses, verification procedures and known boundaries.
 
 **Trust boundary.** Because the X Layer public RPC did not expose `debug_traceTransaction`, public opcode-level traces are unavailable. The evidence therefore uses receipts, events, deployed bytecode, immutable wiring and live read-only calls rather than claiming an opcode trace. This remains a hackathon MVP and must not be described as production-ready.
 

@@ -4,6 +4,8 @@ This file records the actual X Layer mainnet run completed on 2026-12-01. All
 academic data is fictional. Wallet secrets remain in encrypted local keystores
 and are not part of this repository.
 
+This is historical mainnet evidence from the existing vault, separate from the fictional browser records in the submission public tour. Imported-record certification and durable paid-request methods in the newer source vault are demonstrated on a local fork and are not deployed at the address below. See [SUBMISSION_RELEASE_CANDIDATE.md](SUBMISSION_RELEASE_CANDIDATE.md).
+
 ## Public X Layer mainnet execution
 
 - Network: X Layer mainnet, chain ID `196`
