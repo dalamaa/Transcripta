@@ -85,9 +85,9 @@ const TOTAL_DURATION = PHASE4_START + PHASE4_DURATION;
 const RECORDING_SRC = "/demo/private-assets/phase2-recording?format=mp4";
 
 const scenes: Scene[] = [
-  { id: "promise", label: "Product promise", start: 0, end: 6, phase: "Phase 1" },
-  { id: "problem", label: "The problem", start: 6, end: 20, phase: "Phase 1" },
-  { id: "transformation", label: "Transformation", start: 20, end: PHASE2_START, phase: "Phase 1" },
+  { id: "promise", label: "Product promise", start: 0, end: 5, phase: "Phase 1" },
+  { id: "problem", label: "The problem", start: 5, end: 19, phase: "Phase 1" },
+  { id: "transformation", label: "Transformation", start: 19, end: PHASE2_START, phase: "Phase 1" },
   { id: "scenario-a-request", label: "Scenario A · Request", start: PHASE2_START, end: 30.45, phase: "Phase 2" },
   { id: "scenario-a-destination", label: "Scenario A · Destination", start: 30.45, end: 38.64, phase: "Phase 2" },
   { id: "scenario-a-payment", label: "Scenario A · Review and pay", start: 38.64, end: 50.45, phase: "Phase 2" },
@@ -262,7 +262,7 @@ function TransformationScene() {
   );
 }
 
-function TechnicalEvidence({ scene }: { scene: SceneId }) {
+function TechnicalEvidence({ scene, progress }: { scene: SceneId; progress: number }) {
   if (scene === "problem") {
     return <div className="technical-quiet" aria-label="No technical event" />;
   }
@@ -296,7 +296,7 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
     "scenario-a-lookup": {
       label: "Institution event",
       title: "Request received",
-      detail: "The graduate sees the same request reference and delivery status.",
+      detail: "The same request reference is visible while delivery is still processing.",
     },
     "scenario-a-tapeout": {
       label: "Protocol event",
@@ -310,12 +310,25 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
     },
   };
   const evidence = phase2Evidence[scene];
-  if (evidence) {
+  const synchronizedEvidence = evidence
+    ? scene === "scenario-a-destination" && progress <= 0.45
+      ? { ...evidence, title: "Destination entry", detail: "Selene enters the recipient and destination details." }
+      : scene === "scenario-a-payment" && progress <= 0.68
+        ? { ...evidence, title: "Review and pay", detail: "The graduate reviews the destination before the local test payment." }
+        : scene === "scenario-a-tapeout" && progress <= 0.78
+          ? { ...evidence, title: "Delivery processing", detail: "The request is moving through the institution workflow before delivery is authorized." }
+        : scene === "scenario-a-recipient" && progress > 0.55
+          ? { ...evidence, title: "Graduate status confirmed", detail: "Selene's My requests view reflects the delivered request and its reference." }
+          : scene === "scenario-a-recipient" && progress <= 0.12
+            ? { ...evidence, title: "Delivery received", detail: "The institution delivery is complete; independent recipient verification follows." }
+            : evidence
+    : null;
+  if (synchronizedEvidence) {
     return (
       <div className="technical-evidence-content phase2-technical-evidence">
-        <span className="technical-label">{evidence.label}</span>
-        <h2>{evidence.title}</h2>
-        <p className="technical-disclosure">{evidence.detail}</p>
+        <span className="technical-label">{synchronizedEvidence.label}</span>
+        <h2>{synchronizedEvidence.title}</h2>
+        <p className="technical-disclosure">{synchronizedEvidence.detail}</p>
       </div>
     );
   }
@@ -323,7 +336,7 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
   const phase3Evidence: Partial<Record<SceneId, { label: string; title: string; detail: string }>> = {
     "phase3-value": {
       label: "Architecture value",
-      title: "One continuity layer",
+      title: "Five problems. One integrated solution.",
       detail: "Five manual failure points map to record reuse, policy, integrity and continuity.",
     },
     "phase3-reuse": {
@@ -333,17 +346,17 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
     },
     "phase3-policy": {
       label: "TapeOut dependency",
-      title: "0x0f → 0x01",
-      detail: "Four conditions pass through the adapter; failure or unavailable evaluation blocks delivery.",
+      title: "Every delivery must pass TapeOut.",
+      detail: "Four conditions pass through the official processor; denial or an unavailable evaluation fails closed.",
     },
     "phase3-integrity": {
       label: "X Layer evidence",
-      title: "Version-bound proof",
+      title: "Detect unauthorized record changes.",
       detail: "Hash, state version and authorization stay tied to the released transcript.",
     },
     "phase3-continuity": {
       label: "Encrypted delivery",
-      title: "Separate handoff",
+      title: "Transcript access beyond university outages.",
       detail: "Previously authorized content can remain reachable when the university service is unavailable, subject to required services.",
     },
     "phase3-adoption": {
@@ -353,8 +366,8 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
     },
     "phase3-evidence": {
       label: "Historical mainnet",
-      title: "Measured evidence",
-      detail: "Public receipts show one successful run; they do not promise future cost or throughput.",
+      title: "Real execution on X Layer mainnet.",
+      detail: "Product walkthrough validated locally. Smart contract execution demonstrated on X Layer mainnet.",
     },
   };
   const phase3Context = phase3Evidence[scene];
@@ -426,11 +439,13 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
 
 function Phase2Scene({
   scene,
+  progress,
   recordingRef,
   onRecordingReady,
   onRecordingEnded,
 }: {
   scene: SceneId;
+  progress: number;
   recordingRef: RefObject<HTMLVideoElement | null>;
   onRecordingReady: () => void;
   onRecordingEnded: () => void;
@@ -445,6 +460,22 @@ function Phase2Scene({
     "scenario-a-recipient": "Recipient access · Independent verification",
   };
   const label = labels[scene] ?? "Cedarfield University · Product workflow";
+  const proof = scene === "scenario-a-tapeout" && progress > 0.82
+    ? {
+        label: "Same request · delivery history",
+        value: `${scenario.institutionReference} · Delivered`,
+      }
+    : scene === "scenario-a-recipient" && progress > 0.55
+      ? {
+          label: "Final graduate status",
+          value: `${scenario.institutionReference} · Sent`,
+        }
+      : scene === "scenario-a-recipient" && progress > 0.12
+        ? {
+            label: "Independent verification",
+            value: `${scenario.institutionReference} · Verified`,
+        }
+      : null;
 
   return (
     <section className="presentation-scene phase2-scene" aria-label={label}>
@@ -464,6 +495,12 @@ function Phase2Scene({
           onLoadedMetadata={onRecordingReady}
           onEnded={onRecordingEnded}
         />
+        {proof && (
+          <div className="phase2-proof-callout" aria-hidden="true">
+            <span>{proof.label}</span>
+            <strong>{proof.value}</strong>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -478,10 +515,10 @@ const phase3ProblemCards = [
 ];
 
 const phase3Conditions = [
-  { bit: "0x01", title: "Record eligible", detail: "certified or approvals 0x07", icon: BadgeCheck },
-  { bit: "0x02", title: "Exact payment", detail: "0.0001 OKB in the public run", icon: WalletCards },
-  { bit: "0x04", title: "Recipient bound", detail: "destination + key match", icon: KeyRound },
-  { bit: "0x08", title: "Current version", detail: "live, not revoked", icon: Activity },
+  { bit: "0x01", title: "Certified academic record", detail: "credential state is approved", icon: BadgeCheck },
+  { bit: "0x02", title: "Confirmed payment", detail: "exact request amount received", icon: WalletCards },
+  { bit: "0x04", title: "Authorized recipient + destination", detail: "key and destination match", icon: KeyRound },
+  { bit: "0x08", title: "Current, non-revoked record", detail: "version matches live state", icon: Activity },
 ];
 
 function Phase3Frame({
@@ -587,7 +624,7 @@ function Phase3Scene({
     const allowed = localProgress > 0.78;
     return (
       <Phase3Frame
-        title="TapeOut is the delivery gate."
+        title="Every delivery must pass TapeOut."
         summary="The adapter sends four authenticated conditions to the configured processor. A denial or unavailable evaluation fails closed."
         className="phase3-policy-scene"
       >
@@ -615,10 +652,22 @@ function Phase3Scene({
               <small>Historical public wiring</small>
             </div>
           </div>
+          <div className="phase3-policy-outcomes" aria-label="Validated TapeOut outcomes">
+            <div className={`phase3-policy-outcome is-success ${allowed ? "is-active" : ""}`}>
+              <span>Success path</span>
+              <strong>0x0f <i>→</i> 0x01</strong>
+              <small>All four conditions pass · delivery authorized</small>
+            </div>
+            <div className="phase3-policy-outcome is-fail-closed">
+              <span>Fail-closed path</span>
+              <strong>Any missing input <i>→</i> 0x00</strong>
+              <small>Denied or unavailable evaluation · no delivery</small>
+            </div>
+          </div>
           <div className={`phase3-policy-result ${allowed ? "is-allowed" : ""}`}>
             <span>policy input</span>
             <strong>0x0f <i>→</i> 0x01</strong>
-            <small>{allowed ? "Allowed · delivery may proceed" : "Waiting for all four conditions"}</small>
+            <small>{allowed ? "Validated success · delivery may proceed" : "Evaluation in progress · adapter remains closed"}</small>
           </div>
         </div>
       </Phase3Frame>
@@ -628,7 +677,7 @@ function Phase3Scene({
   if (scene === "phase3-integrity") {
     return (
       <Phase3Frame
-        title="Make the record easy to challenge."
+        title="Detect unauthorized record changes."
         summary="X Layer anchors the certified content, version and authorization. Independent verification can detect a change before release."
         className="phase3-integrity-scene"
       >
@@ -650,7 +699,7 @@ function Phase3Scene({
   if (scene === "phase3-continuity") {
     return (
       <Phase3Frame
-        title="Keep delivery moving through an outage."
+        title="Transcript access beyond university outages."
         summary="A previously authorized transcript can remain reachable through separate encrypted delivery infrastructure when the university service is unavailable."
         className="phase3-continuity-scene"
       >
@@ -693,8 +742,8 @@ function Phase3Scene({
 
   return (
     <Phase3Frame
-      title="Measured evidence, not a promise."
-      summary="The local Selene demonstration is separate from this historical public X Layer run. Both are fictional records; the evidence paths are not interchangeable."
+      title="Real execution on X Layer mainnet."
+      summary="The product walkthrough was validated locally; this successful smart contract execution is historical public evidence, not a production promise."
       className="phase3-evidence-scene"
     >
       <div className="phase3-evidence-layout">
@@ -705,11 +754,12 @@ function Phase3Scene({
           <small>tx 0x64097928…cfd369ef5 · official circuit 47</small>
         </div>
         <div className="phase3-evidence-stats">
-          <div><strong>8,803,145</strong><span>gas used in public run</span></div>
-          <div><strong>0.000176062908803145 OKB</strong><span>historical gas cost</span></div>
-          <div><strong>0.0001 OKB</strong><span>application payment</span></div>
+          <div><strong>8,803,145</strong><span>aggregate gas · public workflow</span></div>
+          <div><strong>0.000176062908803145 OKB</strong><span>aggregate network fee at 20,000,001 wei</span></div>
+          <div><strong>0.0001 OKB</strong><span>separate application payment</span></div>
         </div>
-        <p className="phase3-evidence-boundary">Recorded public workflow outlay: <strong>0.000276062908803145 OKB</strong>. This is historical evidence—not a savings, throughput or availability guarantee, and not TapeOut protocol revenue.</p>
+        <p className="phase3-evidence-boundary">The public total includes four funding transfers and a correction. The separately verified delivery receipt used <strong>167,038 gas</strong>; the application payment is not a network fee.</p>
+        <a className="phase3-evidence-link" href="https://www.oklink.com/xlayer/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5" target="_blank" rel="noreferrer">Verify receipt · oklink.com/xlayer/tx/0x6409…69ef5</a>
       </div>
     </Phase3Frame>
   );
@@ -1377,6 +1427,7 @@ export default function PresentationExperience() {
               {scene.phase === "Phase 2" && (
                 <Phase2Scene
                   scene={scene.id}
+                  progress={progress}
                   recordingRef={recordingRef}
                   onRecordingReady={handleRecordingReady}
                   onRecordingEnded={finishRecording}
@@ -1398,7 +1449,7 @@ export default function PresentationExperience() {
                 <span>Context</span>
                 <span className="technical-live-dot" aria-hidden="true" />
               </div>
-              <TechnicalEvidence scene={scene.id} />
+              <TechnicalEvidence scene={scene.id} progress={progress} />
             </aside>
           </div>
           <Ecosystem
