@@ -31,7 +31,7 @@ import {
   type AcademicRecord,
   type DeliveryRecord,
 } from "../../lib/secure-record";
-import { updateRequest } from "../../lib/request-state";
+import { getRequest, updateRequest } from "../../lib/request-state";
 import { deployment } from "../../lib/deployment";
 
 type VerificationPayload = Record<string, unknown>;
@@ -65,6 +65,8 @@ function isHash(value: unknown): value is Hex {
 }
 
 function humanReference(delivery: DeliveryRecord, record: VerificationRecord) {
+  const request = getRequest(delivery.requestId);
+  if (request?.institutionReference) return request.institutionReference;
   const year =
     record.graduationYear || new Date(delivery.createdAt).getFullYear();
   const suffix =
@@ -346,6 +348,9 @@ export default function VerifyPage() {
       const block = await client.getBlock({ blockNumber: receipt.blockNumber });
       const decrypted = await decryptDeliveryEnvelope(envelope);
       const nextDelivery: DeliveryRecord = {
+        requestId: isHash(String(envelope.requestId))
+          ? (String(envelope.requestId) as Hex)
+          : undefined,
         authorizationId,
         destination,
         recipientKeyId,

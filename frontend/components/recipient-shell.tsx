@@ -14,6 +14,7 @@ import {
   type AcademicRecord,
   type DeliveryRecord,
 } from "../lib/secure-record";
+import { getRequest } from "../lib/request-state";
 
 type RecipientNotification = {
   record: AcademicRecord;
@@ -22,6 +23,8 @@ type RecipientNotification = {
 };
 
 function notificationReference(delivery: DeliveryRecord) {
+  const request = getRequest(delivery.requestId);
+  if (request?.institutionReference) return request.institutionReference;
   const year = new Date(delivery.createdAt).getFullYear();
   const suffix =
     Number.parseInt(delivery.authorizationId.slice(-4), 16) % 10000;

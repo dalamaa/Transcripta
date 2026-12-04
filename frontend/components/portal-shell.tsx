@@ -1947,9 +1947,11 @@ export default function PortalShell({
     () =>
       requests.filter(
         (item) =>
-          (!item.seeded ||
-            item.matriculationNumber ===
-              (graduateMatriculation || DEMO_GRADUATE_MATRICULATION)) &&
+          (graduateMatriculation
+            ? item.matriculationNumber.toLowerCase() ===
+              graduateMatriculation.toLowerCase()
+            : !item.seeded ||
+              item.matriculationNumber === DEMO_GRADUATE_MATRICULATION) &&
           (!requestFocusId ||
             item.requestId.toLowerCase() === requestFocusId.toLowerCase()),
       ),
@@ -4711,7 +4713,8 @@ function RequestList({
             <div className="request-history-copy">
               <strong>{request.recipientInstitution}</strong>
               <small>
-                {request.recipientDepartment} · {dateLabel(request.createdAt)} ·{" "}
+                {request.recipientDepartment} · {institutionalRequestReference(request)} ·{" "}
+                {dateLabel(request.createdAt)} ·{" "}
                 {elapsed(request.createdAt)} ago
               </small>
               <p>{graduateStatusCopy(request)}</p>
