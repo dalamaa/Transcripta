@@ -23,11 +23,10 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from "react";
 import {
   canonicalContinuityManifest,
-  loadPresentationContinuity,
-  type ContinuityManifest,
 } from "../lib/presentation-continuity";
 
 type SceneId =
@@ -39,11 +38,7 @@ type SceneId =
   | "scenario-a-payment"
   | "scenario-a-lookup"
   | "scenario-a-tapeout"
-  | "scenario-a-recipient"
-  | "scenario-b-attention"
-  | "scenario-b-register"
-  | "scenario-b-resumed"
-  | "scenario-b-history";
+  | "scenario-a-recipient";
 
 type PhaseId = "Phase 1" | "Phase 2";
 
@@ -59,39 +54,19 @@ const scenes: Scene[] = [
   { id: "promise", label: "Product promise", start: 0, end: 6, phase: "Phase 1" },
   { id: "problem", label: "The problem", start: 6, end: 20, phase: "Phase 1" },
   { id: "transformation", label: "Transformation", start: 20, end: 25, phase: "Phase 1" },
-  { id: "scenario-a-request", label: "Scenario A · Request", start: 25, end: 31, phase: "Phase 2" },
-  { id: "scenario-a-destination", label: "Scenario A · Destination", start: 31, end: 36, phase: "Phase 2" },
-  { id: "scenario-a-payment", label: "Scenario A · Review and pay", start: 36, end: 42, phase: "Phase 2" },
-  { id: "scenario-a-lookup", label: "Scenario A · Record located", start: 42, end: 47, phase: "Phase 2" },
-  { id: "scenario-a-tapeout", label: "Scenario A · Delivery", start: 47, end: 53, phase: "Phase 2" },
-  { id: "scenario-a-recipient", label: "Scenario A · Recipient verifies", start: 53, end: 59, phase: "Phase 2" },
-  { id: "scenario-b-attention", label: "Scenario B · Requires attention", start: 59, end: 64, phase: "Phase 2" },
-  { id: "scenario-b-register", label: "Scenario B · Register record", start: 64, end: 71, phase: "Phase 2" },
-  { id: "scenario-b-resumed", label: "Scenario B · Original request resumes", start: 71, end: 77, phase: "Phase 2" },
-  { id: "scenario-b-history", label: "Scenario B · Delivery history", start: 77, end: 82, phase: "Phase 2" },
+  { id: "scenario-a-request", label: "Scenario A · Request", start: 25, end: 30.45, phase: "Phase 2" },
+  { id: "scenario-a-destination", label: "Scenario A · Destination", start: 30.45, end: 38.64, phase: "Phase 2" },
+  { id: "scenario-a-payment", label: "Scenario A · Review and pay", start: 38.64, end: 50.45, phase: "Phase 2" },
+  { id: "scenario-a-lookup", label: "Scenario A · Request received", start: 50.45, end: 55.91, phase: "Phase 2" },
+  { id: "scenario-a-tapeout", label: "Scenario A · Delivery", start: 55.91, end: 61.82, phase: "Phase 2" },
+  { id: "scenario-a-recipient", label: "Scenario A · Recipient verifies", start: 61.82, end: 70.2, phase: "Phase 2" },
 ];
 
-const TOTAL_DURATION = 82;
-
-const phase2Route = (scene: SceneId, continuity: ContinuityManifest) => {
-  const a = continuity.scenarioA;
-  const b = continuity.scenarioB;
-  const graduate = (scenario: typeof a, step: number) =>
-    `/demo?workspace=graduate&section=overview-request&matriculation=${encodeURIComponent(scenario.graduate.matriculationNumber)}&focus=${encodeURIComponent(scenario.requestId)}&requestStep=${step}`;
-  switch (scene) {
-    case "scenario-a-request": return graduate(a, 1);
-    case "scenario-a-destination": return graduate(a, 2);
-    case "scenario-a-payment": return graduate(a, 3);
-    case "scenario-a-lookup": return `/demo?workspace=institution&section=records&record=${encodeURIComponent(a.graduate.matriculationNumber)}`;
-    case "scenario-a-tapeout": return `/demo?workspace=institution&section=deliveries&focus=${encodeURIComponent(a.requestId)}`;
-    case "scenario-a-recipient": return `/verify?reference=${encodeURIComponent(a.authorizationId)}`;
-    case "scenario-b-attention": return `/demo?workspace=institution&section=attention&issue=academic_record_not_found&request=${encodeURIComponent(b.requestId)}&replay=missing-record`;
-    case "scenario-b-register": return `/demo?workspace=institution&section=records&record=${encodeURIComponent(b.graduate.matriculationNumber)}`;
-    case "scenario-b-resumed": return `/demo?workspace=institution&section=deliveries&focus=${encodeURIComponent(b.requestId)}`;
-    case "scenario-b-history": return `/demo?workspace=institution&section=deliveries&focus=${encodeURIComponent(b.requestId)}`;
-    default: return "/demo";
-  }
-};
+const PHASE2_START = 25;
+const RECORDING_DURATION = 49.72;
+const RECORDING_PLAYBACK_RATE = 1.1;
+const TOTAL_DURATION = PHASE2_START + RECORDING_DURATION / RECORDING_PLAYBACK_RATE;
+const RECORDING_SRC = "/demo/private-assets/phase2-recording?format=mp4";
 
 const problemItems = [
   {
@@ -264,40 +239,35 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
   }
 
   const phase2Evidence: Partial<Record<SceneId, { label: string; title: string; detail: string }>> = {
+    "scenario-a-request": {
+      label: "Graduate event",
+      title: "Request opened",
+      detail: "Selene Okoro starts with zero requests and enters the certified identity.",
+    },
+    "scenario-a-destination": {
+      label: "Graduate event",
+      title: "Destination captured",
+      detail: "Northbridge Graduate School receives the transcript request details.",
+    },
     "scenario-a-payment": {
       label: "Local test event",
       title: "Payment confirmed",
-      detail: "The paid request is durable even when a record needs attention.",
+      detail: "The local test payment creates request CFU/TR/2026/0392.",
     },
     "scenario-a-lookup": {
       label: "Institution event",
-      title: "Record located",
-      detail: "The Registry resolves the request against Cedarfield's record system.",
+      title: "Request received",
+      detail: "The graduate sees the same request reference and delivery status.",
     },
     "scenario-a-tapeout": {
       label: "Protocol event",
-      title: "TapeOut policy",
-      detail: "The local fork evaluates delivery authorization from request facts.",
+      title: "Delivery authorized",
+      detail: "The institution portal shows Selene's transcript as Delivered.",
     },
     "scenario-a-recipient": {
       label: "Independent event",
       title: "Recipient verifies",
-      detail: "The recipient checks authorization and downloads the PDF.",
-    },
-    "scenario-b-attention": {
-      label: "Exception event",
-      title: "Requires attention",
-      detail: "The original paid request stays open while the Registry finds the record.",
-    },
-    "scenario-b-resumed": {
-      label: "Workflow event",
-      title: "Original request resumes",
-      detail: "Certification releases the existing paid request without a duplicate payment.",
-    },
-    "scenario-b-history": {
-      label: "Delivery evidence",
-      title: "History reconciled",
-      detail: "The same identity, destination and request reference remain traceable end to end.",
+      detail: "The recipient verifies the same authorization and transcript reference. Missing records remain a brief secondary exception path.",
     },
   };
   const evidence = phase2Evidence[scene];
@@ -334,36 +304,27 @@ function TechnicalEvidence({ scene }: { scene: SceneId }) {
   );
 }
 
-function Phase2Scene({ scene, progress }: { scene: SceneId; progress: number }) {
-  const [continuity, setContinuity] = useState(canonicalContinuityManifest);
-  useEffect(() => setContinuity(loadPresentationContinuity()), [scene]);
-  const route = phase2Route(scene, continuity);
+function Phase2Scene({
+  scene,
+  recordingRef,
+  onRecordingReady,
+  onRecordingEnded,
+}: {
+  scene: SceneId;
+  recordingRef: RefObject<HTMLVideoElement | null>;
+  onRecordingReady: () => void;
+  onRecordingEnded: () => void;
+}) {
+  const scenario = canonicalContinuityManifest.scenarioA;
   const labels: Partial<Record<SceneId, string>> = {
-    "scenario-a-request": `Cedarfield University · ${continuity.scenarioA.graduate.name}`,
-    "scenario-a-destination": `Destination · ${continuity.scenarioA.destination.institution}`,
+    "scenario-a-request": `Cedarfield University · ${scenario.graduate.name}`,
+    "scenario-a-destination": `Destination · ${scenario.destination.institution}`,
     "scenario-a-payment": "Review and pay · Local test settlement",
-    "scenario-a-lookup": `Registry · ${continuity.scenarioA.graduate.matriculationNumber}`,
+    "scenario-a-lookup": `Request received · ${scenario.institutionReference}`,
     "scenario-a-tapeout": "TapeOut · Delivery evidence",
     "scenario-a-recipient": "Recipient access · Independent verification",
-    "scenario-b-attention": `Requires attention · ${continuity.scenarioB.graduate.name}`,
-    "scenario-b-register": `Registry · ${continuity.scenarioB.graduate.name} · Certified record`,
-    "scenario-b-resumed": "Original request · Resumed delivery",
-    "scenario-b-history": "Delivery history · End-to-end continuity",
   };
   const label = labels[scene] ?? "Cedarfield University · Product workflow";
-  const cursorPositions: Partial<Record<SceneId, { left: number; top: number; text: string }>> = {
-    "scenario-a-request": { left: movement(23, 39, progress, 0.1, 0.8), top: 52, text: "Type identity" },
-    "scenario-a-destination": { left: movement(58, 73, progress, 0.1, 0.8), top: 58, text: "Enter destination" },
-    "scenario-a-payment": { left: movement(73, 83, progress, 0.15, 0.8), top: 76, text: "Review and pay" },
-    "scenario-a-lookup": { left: 76, top: 38, text: "Automatic lookup" },
-    "scenario-a-tapeout": { left: movement(46, 77, progress, 0.15, 0.8), top: 68, text: "Authorize delivery" },
-    "scenario-a-recipient": { left: movement(42, 78, progress, 0.1, 0.8), top: 64, text: "Verify transcript" },
-    "scenario-b-attention": { left: 71, top: 52, text: "Review exception" },
-    "scenario-b-register": { left: movement(25, 68, progress, 0.1, 0.8), top: 48, text: "Record registered" },
-    "scenario-b-resumed": { left: 75, top: 69, text: "Resume original request" },
-    "scenario-b-history": { left: 81, top: 42, text: "Confirm delivery" },
-  };
-  const cursor = cursorPositions[scene];
 
   return (
     <section className="presentation-scene phase2-scene" aria-label={label}>
@@ -372,17 +333,17 @@ function Phase2Scene({ scene, progress }: { scene: SceneId; progress: number }) 
         <strong>{label}</strong>
       </div>
       <div className="phase2-viewport">
-        <iframe key={route} src={route} title={label} />
-        {cursor && (
-          <div
-            className="phase2-cursor-layer"
-            style={{ left: `${cursor.left}%`, top: `${cursor.top}%` }}
-            aria-hidden="true"
-          >
-            <span className="phase2-cursor" />
-            <span className="phase2-action-chip">{cursor.text}</span>
-          </div>
-        )}
+        <video
+          ref={recordingRef}
+          className="phase2-recording"
+          src={RECORDING_SRC}
+          muted
+          playsInline
+          preload="auto"
+          aria-label="Selene Okoro transcript request and delivery recording"
+          onLoadedMetadata={onRecordingReady}
+          onEnded={onRecordingEnded}
+        />
       </div>
     </section>
   );
@@ -456,24 +417,14 @@ function Ecosystem({
   const transcriptX = movement(52, 82, progress, 0.45, 0.72);
   const confirmationX = movement(82, 14, progress, 0.79, 1);
   const phase2 = scene.startsWith("scenario-");
-  const paymentVisible = !phase2 || ![
-    "scenario-a-request",
-    "scenario-a-destination",
-    "scenario-b-attention",
-    "scenario-b-register",
-  ].includes(scene);
+  const paymentVisible = !phase2 || !["scenario-a-request", "scenario-a-destination"].includes(scene);
   const transcriptVisible = !phase2 || [
     "scenario-a-tapeout",
     "scenario-a-recipient",
-    "scenario-b-resumed",
-    "scenario-b-history",
   ].includes(scene);
-  const confirmationVisible = !phase2 || [
-    "scenario-a-recipient",
-    "scenario-b-history",
-  ].includes(scene);
+  const confirmationVisible = !phase2 || scene === "scenario-a-recipient";
   const activeProcess = phase2
-    ? ["scenario-a-tapeout", "scenario-a-recipient", "scenario-b-resumed", "scenario-b-history"].includes(scene)
+    ? ["scenario-a-tapeout", "scenario-a-recipient"].includes(scene)
       ? 2
       : scene === "scenario-a-lookup"
         ? 0
@@ -546,9 +497,9 @@ function Ecosystem({
       <Packet className="confirmation-packet" label="CONFIRMED" x={confirmationX} y="67%" opacity={confirmationVisible ? (phase2 ? 1 : clamp((progress - 0.76) * 9)) : 0} />
 
       <div className="ecosystem-caption">
-        <span>{scene.startsWith("scenario-b") ? "One paid request" : "Approved once"}</span>
-        <span>{scene === "scenario-b-attention" ? "Record attention" : "Delivered on demand"}</span>
-        <span>{scene === "scenario-b-register" ? "Resume after certification" : "Verified independently"}</span>
+        <span>Approved once</span>
+        <span>Delivered on demand</span>
+        <span>Verified independently</span>
       </div>
     </section>
   );
@@ -566,6 +517,7 @@ function PresentationControls({
   onSeek,
   onToggleRecording,
   onToggleFullscreen,
+  totalDuration,
 }: {
   elapsed: number;
   isPlaying: boolean;
@@ -578,6 +530,7 @@ function PresentationControls({
   onSeek: (value: number) => void;
   onToggleRecording: () => void;
   onToggleFullscreen: () => void;
+  totalDuration: number;
 }) {
   if (recording) return null;
 
@@ -600,7 +553,7 @@ function PresentationControls({
         <button className="control-icon" type="button" onClick={onNext} aria-label="Next scene" title="Next scene">
           <ChevronRight size={18} aria-hidden="true" />
         </button>
-        <span className="control-time" aria-live="polite">{formatTime(elapsed)} / 01:22</span>
+        <span className="control-time" aria-live="polite">{formatTime(elapsed)} / {formatTime(totalDuration)}</span>
       </div>
       <div className="control-actions">
         <button className="control-text-button" type="button" onClick={onToggleRecording}>
@@ -636,12 +589,30 @@ export default function PresentationExperience() {
   const baseTimeRef = useRef(0);
   const elapsedRef = useRef(0);
   const isPlayingRef = useRef(false);
+  const recordingRef = useRef<HTMLVideoElement | null>(null);
 
   elapsedRef.current = elapsed;
   isPlayingRef.current = isPlaying;
 
   const scene = useMemo(() => getScene(elapsed), [elapsed]);
   const progress = useMemo(() => sceneProgress(elapsed, scene), [elapsed, scene]);
+
+  const syncRecording = useCallback((value: number) => {
+    const video = recordingRef.current;
+    if (!video) return;
+    const target = value <= PHASE2_START
+      ? 0
+      : Math.min(RECORDING_DURATION, (value - PHASE2_START) * RECORDING_PLAYBACK_RATE);
+    if (Math.abs(video.currentTime - target) > 0.12) video.currentTime = target;
+  }, []);
+
+  const handleRecordingReady = useCallback(() => {
+    const video = recordingRef.current;
+    if (!video) return;
+    video.playbackRate = RECORDING_PLAYBACK_RATE;
+    syncRecording(elapsedRef.current);
+    if (isPlayingRef.current && elapsedRef.current >= PHASE2_START) void video.play();
+  }, [syncRecording]);
 
   const setPosition = useCallback((value: number) => {
     const next = clamp(value, 0, TOTAL_DURATION);
@@ -650,6 +621,11 @@ export default function PresentationExperience() {
     startedAtRef.current = performance.now();
     setElapsed(next);
   }, []);
+
+  const finishRecording = useCallback(() => {
+    setPosition(TOTAL_DURATION);
+    setIsPlaying(false);
+  }, [setPosition]);
 
   const togglePlay = useCallback(() => {
     if (elapsedRef.current >= TOTAL_DURATION) setPosition(0);
@@ -694,6 +670,18 @@ export default function PresentationExperience() {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
   }, [isPlaying]);
+
+  useEffect(() => {
+    const video = recordingRef.current;
+    if (!video) return;
+    video.playbackRate = RECORDING_PLAYBACK_RATE;
+    syncRecording(elapsed);
+    if (isPlaying && elapsed >= PHASE2_START) {
+      void video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+  }, [elapsed, isPlaying, syncRecording]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -759,7 +747,14 @@ export default function PresentationExperience() {
               {scene.id === "promise" && <PromiseScene />}
               {scene.id === "problem" && <ProblemScene progress={progress} />}
               {scene.id === "transformation" && <TransformationScene />}
-              {scene.phase === "Phase 2" && <Phase2Scene scene={scene.id} progress={progress} />}
+              {scene.phase === "Phase 2" && (
+                <Phase2Scene
+                  scene={scene.id}
+                  recordingRef={recordingRef}
+                  onRecordingReady={handleRecordingReady}
+                  onRecordingEnded={finishRecording}
+                />
+              )}
             </div>
             <aside className="technical-panel" aria-label="Contextual technical evidence">
               <div className="technical-panel-heading">
@@ -770,7 +765,7 @@ export default function PresentationExperience() {
             </aside>
           </div>
           <Ecosystem
-            progress={scene.phase === "Phase 1" ? clamp(elapsed / 25) : clamp((elapsed - 25) / 57)}
+            progress={scene.phase === "Phase 1" ? clamp(elapsed / PHASE2_START) : clamp((elapsed - PHASE2_START) / (TOTAL_DURATION - PHASE2_START))}
             scene={scene.id}
             subdued={scene.id === "problem"}
           />
@@ -790,6 +785,7 @@ export default function PresentationExperience() {
           onSeek={setPosition}
           onToggleRecording={() => setRecording((value) => !value)}
           onToggleFullscreen={toggleFullscreen}
+          totalDuration={TOTAL_DURATION}
         />
       )}
 

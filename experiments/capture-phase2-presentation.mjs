@@ -1,72 +1,82 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import WebSocket from "ws";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "../frontend/node_modules/playwright/index.mjs";
 
 const APP = process.env.VERIFIGATE_APP_URL ?? "http://127.0.0.1:3100";
 const OUT = process.env.TRANSCRIPTA_PRESENTATION_CAPTURE_DIR ?? "/private/tmp/transcripta-phase2-capture";
 const FRAME_DIR = `${OUT}/frames`;
-const CHECKPOINTS = [0, 12, 25, 45, 65, 82];
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const CHECKPOINTS = [0, 12, 25, 39, 56, 70];
+const PRESENTATION_DURATION = 70.2;
+const FRAME_RATE = 5;
+const CHROME = process.env.TRANSCRIPTA_CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const targets = await (await fetch("http://127.0.0.1:9222/json/list")).json();
-const target = targets.find((item) => item.type === "page");
-if (!target) throw new Error("No temporary Chrome page is available.");
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: CHROME,
+});
+const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+const page = await context.newPage();
 
-class Page {
-  constructor() { this.socket = new WebSocket(target.webSocketDebuggerUrl); this.nextId = 1; this.pending = new Map(); }
-  async connect() {
-    await new Promise((resolve, reject) => { this.socket.once("open", resolve); this.socket.once("error", reject); });
-    this.socket.on("message", (message) => { const value = JSON.parse(message.toString()); const pending = this.pending.get(value.id); if (!pending) return; this.pending.delete(value.id); value.error ? pending.reject(new Error(value.error.message)) : pending.resolve(value.result); });
-    await this.command("Page.enable");
-    await this.command("Runtime.enable");
-    await this.command("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-  }
-  command(method, params = {}) { const id = this.nextId++; return new Promise((resolve, reject) => { this.pending.set(id, { resolve, reject }); this.socket.send(JSON.stringify({ id, method, params })); }); }
-  async evaluate(fn, ...args) { const result = await this.command("Runtime.evaluate", { expression: `(${fn.toString()})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text ?? "Browser evaluation failed"); return result.result?.value; }
-  async navigate(url) { await this.command("Page.navigate", { url }); await sleep(2200); }
-  async setTime(value) {
-    await this.evaluate((seconds) => {
-      const input = document.querySelector(".timeline-label input");
-      if (!input) throw new Error("Presentation timeline is unavailable.");
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      setter?.call(input, String(seconds));
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }, value);
-    await this.evaluate(() => Promise.all(
-      [...document.querySelectorAll(".problem-photo")].map((image) =>
-        image.complete
-          ? true
-          : new Promise((resolve) => {
-              image.addEventListener("load", resolve, { once: true });
-              image.addEventListener("error", resolve, { once: true });
-              setTimeout(resolve, 3000);
-            }),
-      ),
-    ));
-    await sleep(800);
-  }
-  async click(selector) { await this.evaluate((query) => { const node = document.querySelector(query); if (!node) throw new Error(`Could not find ${query}`); node.click(); }, selector); }
-  async keySpace() { await this.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true }))); }
-  async screenshot(path, format = "png") { const shot = await this.command("Page.captureScreenshot", format === "jpeg" ? { format, quality: 88 } : { format }); await writeFile(path, Buffer.from(shot.data, "base64")); }
-}
+const waitForPaint = async () => {
+  await page.evaluate(() => new Promise((resolve) => {
+    const video = document.querySelector(".phase2-recording");
+    if (!video || video.readyState < 2) {
+      setTimeout(resolve, 350);
+      return;
+    }
+    if (typeof video.requestVideoFrameCallback === "function") {
+      video.requestVideoFrameCallback(() => resolve());
+    } else {
+      setTimeout(resolve, 350);
+    }
+  }));
+};
+
+const setTime = async (seconds) => {
+  await page.locator(".timeline-label input").evaluate((input, value) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, String(value));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, seconds);
+  await page.waitForFunction((value) => {
+    const video = document.querySelector(".phase2-recording");
+    if (!video) return value < 25;
+    const target = value <= 25 ? 0 : Math.min(49.72, (value - 25) * 1.1);
+    return video.readyState >= 1 && video.videoWidth > 0 && Math.abs(video.currentTime - target) < 0.25;
+  }, seconds, { timeout: 10000 });
+  await waitForPaint();
+  await page.waitForTimeout(250);
+};
 
 await mkdir(OUT, { recursive: true });
 await mkdir(FRAME_DIR, { recursive: true });
-const page = new Page();
-await page.connect();
-await page.navigate(`${APP}/demo/presentation`);
+await page.goto(`${APP}/demo/presentation`, { waitUntil: "networkidle" });
 
 for (const time of CHECKPOINTS) {
-  await page.setTime(time);
-  await page.screenshot(`${OUT}/checkpoint-${String(time).padStart(3, "0")}.png`);
+  await setTime(time);
+  await page.screenshot({ path: `${OUT}/checkpoint-${String(time).padStart(3, "0")}.png`, type: "png" });
 }
 
-await page.navigate(`${APP}/demo/presentation`);
-await page.click(".control-text-button");
-await page.keySpace();
-for (let frame = 0; frame <= 410; frame += 1) {
-  await page.screenshot(`${FRAME_DIR}/frame-${String(frame).padStart(5, "0")}.jpg`, "jpeg");
-  await sleep(200);
+await page.goto(`${APP}/demo/presentation`, { waitUntil: "networkidle" });
+await page.getByRole("button", { name: "Recording mode" }).click();
+await page.keyboard.press("Space");
+await page.waitForFunction(() => document.querySelector(".recording-indicator")?.textContent?.includes("Recording mode"));
+
+const frameCount = Math.ceil(PRESENTATION_DURATION * FRAME_RATE) + 1;
+for (let frame = 0; frame < frameCount; frame += 1) {
+  await page.screenshot({
+    path: `${FRAME_DIR}/frame-${String(frame).padStart(5, "0")}.jpg`,
+    type: "jpeg",
+    quality: 88,
+  });
+  await page.waitForTimeout(1000 / FRAME_RATE);
 }
-console.log(JSON.stringify({ checkpoints: CHECKPOINTS.map((time) => `checkpoint-${String(time).padStart(3, "0")}.png`), frameCount: 411, frameRate: 5, durationSeconds: 82, output: OUT }, null, 2));
-page.socket.close();
+
+await browser.close();
+console.log(JSON.stringify({
+  checkpoints: CHECKPOINTS.map((time) => `checkpoint-${String(time).padStart(3, "0")}.png`),
+  frameCount,
+  frameRate: FRAME_RATE,
+  durationSeconds: PRESENTATION_DURATION,
+  output: OUT,
+}, null, 2));
