@@ -1,0 +1,377 @@
+{
+  "source": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/transcripta-phase4-final-voice-preparation-final-narrated-natural-continuity.mp4",
+  "output": "private/transcripta-final-storytelling-alternative.mp4",
+  "durationSeconds": 146.2,
+  "voice": "Eric, approved cached ElevenLabs MP3 segments",
+  "narrationRegenerated": false,
+  "music": false,
+  "soundEffects": false,
+  "visualShots": [
+    {
+      "name": "opening-brand",
+      "outputStart": 0,
+      "outputEnd": 7,
+      "sourceStart": 0,
+      "sourceEnd": 7
+    },
+    {
+      "name": "human-cost-photographs",
+      "outputStart": 7,
+      "outputEnd": 18,
+      "sourceStart": 7.5,
+      "sourceEnd": 18.5
+    },
+    {
+      "name": "question",
+      "outputStart": 18,
+      "outputEnd": 20.4,
+      "sourceStart": 19,
+      "sourceEnd": 21.4
+    },
+    {
+      "name": "solution-reveal",
+      "outputStart": 20.4,
+      "outputEnd": 24.4,
+      "sourceStart": 21.5,
+      "sourceEnd": 25.5
+    },
+    {
+      "name": "selene-opens-request",
+      "outputStart": 24.4,
+      "outputEnd": 28.4,
+      "sourceStart": 25.6,
+      "sourceEnd": 29.6
+    },
+    {
+      "name": "destination-entry",
+      "outputStart": 28.4,
+      "outputEnd": 31.9,
+      "sourceStart": 29.6,
+      "sourceEnd": 33.1
+    },
+    {
+      "name": "real-form-entry-compressed",
+      "outputStart": 31.9,
+      "outputEnd": 35,
+      "sourceStart": 33.1,
+      "sourceEnd": 39.5
+    },
+    {
+      "name": "review-and-local-payment",
+      "outputStart": 35,
+      "outputEnd": 38.7,
+      "sourceStart": 39.5,
+      "sourceEnd": 43.2
+    },
+    {
+      "name": "payment-resolution",
+      "outputStart": 38.7,
+      "outputEnd": 43.5,
+      "sourceStart": 43.2,
+      "sourceEnd": 48
+    },
+    {
+      "name": "payment-confirmed",
+      "outputStart": 43.5,
+      "outputEnd": 45.35,
+      "sourceStart": 51.65,
+      "sourceEnd": 53.5
+    },
+    {
+      "name": "request-received",
+      "outputStart": 45.35,
+      "outputEnd": 46.4,
+      "sourceStart": 53.5,
+      "sourceEnd": 54.55
+    },
+    {
+      "name": "selene-tracks-reference",
+      "outputStart": 46.4,
+      "outputEnd": 50.7,
+      "sourceStart": 54.55,
+      "sourceEnd": 58.85
+    },
+    {
+      "name": "institution-delivery",
+      "outputStart": 50.7,
+      "outputEnd": 55.4,
+      "sourceStart": 58.85,
+      "sourceEnd": 63.55
+    },
+    {
+      "name": "recipient-verifies",
+      "outputStart": 55.4,
+      "outputEnd": 58.7,
+      "sourceStart": 67,
+      "sourceEnd": 70.6
+    },
+    {
+      "name": "selene-sees-delivery",
+      "outputStart": 58.7,
+      "outputEnd": 60.9,
+      "sourceStart": 72,
+      "sourceEnd": 74.2
+    },
+    {
+      "name": "problem-to-solution-recap",
+      "outputStart": 60.9,
+      "outputEnd": 65.75,
+      "sourceStart": 72.9,
+      "sourceEnd": 78.4
+    },
+    {
+      "name": "certify-once",
+      "outputStart": 65.75,
+      "outputEnd": 69.85,
+      "sourceStart": 79,
+      "sourceEnd": 83.8
+    },
+    {
+      "name": "tapeout-policy",
+      "outputStart": 69.85,
+      "outputEnd": 77.25,
+      "sourceStart": 84,
+      "sourceEnd": 90
+    },
+    {
+      "name": "x-layer-history",
+      "outputStart": 77.25,
+      "outputEnd": 84.25,
+      "sourceStart": 90,
+      "sourceEnd": 97
+    },
+    {
+      "name": "continuity-during-outages",
+      "outputStart": 84.25,
+      "outputEnd": 89.5,
+      "sourceStart": 97,
+      "sourceEnd": 102.25
+    },
+    {
+      "name": "progressive-university-adoption",
+      "outputStart": 89.5,
+      "outputEnd": 95.85,
+      "sourceStart": 104,
+      "sourceEnd": 109
+    },
+    {
+      "name": "actual-mainnet-evidence",
+      "outputStart": 95.85,
+      "outputEnd": 100.7,
+      "sourceStart": 109,
+      "sourceEnd": 114
+    },
+    {
+      "name": "managed-service",
+      "outputStart": 100.7,
+      "outputEnd": 116.65,
+      "sourceStart": 114,
+      "sourceEnd": 129
+    },
+    {
+      "name": "illustrative-model-build",
+      "outputStart": 116.65,
+      "outputEnd": 122.3,
+      "sourceStart": 129,
+      "sourceEnd": 134.65
+    },
+    {
+      "name": "illustrative-result",
+      "outputStart": 122.3,
+      "outputEnd": 129.7,
+      "sourceStart": 134.65,
+      "sourceEnd": 142.05
+    },
+    {
+      "name": "ecosystem-activity",
+      "outputStart": 129.7,
+      "outputEnd": 135.6,
+      "sourceStart": 145,
+      "sourceEnd": 150.8
+    },
+    {
+      "name": "tapeout-utility",
+      "outputStart": 135.6,
+      "outputEnd": 139.2,
+      "sourceStart": 150.8,
+      "sourceEnd": 155
+    },
+    {
+      "name": "closing-brand",
+      "outputStart": 139.2,
+      "outputEnd": 146.1,
+      "sourceStart": 156,
+      "sourceEnd": 162.9
+    }
+  ],
+  "narrationSchedule": [
+    {
+      "segment": "01",
+      "file": "01-opening-scholarship.mp3",
+      "start": 0,
+      "duration": 8.306939,
+      "end": 8.306939
+    },
+    {
+      "segment": "02",
+      "file": "02-problem-consequences.mp3",
+      "start": 8.55,
+      "duration": 11.72898,
+      "end": 20.27898
+    },
+    {
+      "segment": "03",
+      "file": "03-brand-reveal.mp3",
+      "start": 20.5,
+      "duration": 3.709388,
+      "end": 24.209388
+    },
+    {
+      "segment": "04",
+      "file": "04-selene-certified-record.mp3",
+      "start": 24.4,
+      "duration": 3.866122,
+      "end": 28.266122
+    },
+    {
+      "segment": "05",
+      "file": "05-destination-entry.mp3",
+      "start": 28.4,
+      "duration": 3.474286,
+      "end": 31.874286
+    },
+    {
+      "segment": "06",
+      "file": "06-review-payment.mp3",
+      "start": 35,
+      "duration": 3.552653,
+      "end": 38.552653
+    },
+    {
+      "segment": "07",
+      "file": "07-no-repeat-work.mp3",
+      "start": 38.7,
+      "duration": 6.50449,
+      "end": 45.20449
+    },
+    {
+      "segment": "08",
+      "file": "08-request-confirmed.mp3",
+      "start": 45.35,
+      "duration": 0.888163,
+      "end": 46.238163
+    },
+    {
+      "segment": "09",
+      "file": "09-count-and-reference.mp3",
+      "start": 46.4,
+      "duration": 4.127347,
+      "end": 50.527347
+    },
+    {
+      "segment": "10",
+      "file": "10-institution-delivery.mp3",
+      "start": 50.7,
+      "duration": 4.519184,
+      "end": 55.219184
+    },
+    {
+      "segment": "11",
+      "file": "11-recipient-verification.mp3",
+      "start": 55.4,
+      "duration": 5.32898,
+      "end": 60.72898
+    },
+    {
+      "segment": "12",
+      "file": "12-five-failures-one-layer.mp3",
+      "start": 60.9,
+      "duration": 4.493061,
+      "end": 65.393061
+    },
+    {
+      "segment": "13",
+      "file": "13-certified-record-reuse.mp3",
+      "start": 65.75,
+      "duration": 3.866122,
+      "end": 69.616122
+    },
+    {
+      "segment": "14",
+      "file": "14-tapeout-four-conditions.mp3",
+      "start": 69.85,
+      "duration": 7.131429,
+      "end": 76.981429
+    },
+    {
+      "segment": "15",
+      "file": "15-x-layer-accountability.mp3",
+      "start": 77.25,
+      "duration": 6.739592,
+      "end": 83.989592
+    },
+    {
+      "segment": "16",
+      "file": "16-infrastructure-continuity.mp3",
+      "start": 84.25,
+      "duration": 4.989388,
+      "end": 89.239388
+    },
+    {
+      "segment": "17",
+      "file": "17-progressive-adoption.mp3",
+      "start": 89.5,
+      "duration": 6.112653,
+      "end": 95.612653
+    },
+    {
+      "segment": "18",
+      "file": "18-mainnet-evidence.mp3",
+      "start": 95.85,
+      "duration": 4.597551,
+      "end": 100.447551
+    },
+    {
+      "segment": "19",
+      "file": "19-managed-saas-adoption.mp3",
+      "start": 100.7,
+      "duration": 15.699592,
+      "end": 116.399592
+    },
+    {
+      "segment": "20",
+      "file": "20-commercial-model.mp3",
+      "start": 116.65,
+      "duration": 5.407347,
+      "end": 122.057347
+    },
+    {
+      "segment": "21",
+      "file": "21-commercial-result.mp3",
+      "start": 122.3,
+      "duration": 7.131429,
+      "end": 129.431429
+    },
+    {
+      "segment": "22",
+      "file": "22-recurring-utility.mp3",
+      "start": 129.7,
+      "duration": 5.694694,
+      "end": 135.394694
+    },
+    {
+      "segment": "23",
+      "file": "23-additional-activity.mp3",
+      "start": 135.6,
+      "duration": 3.239184,
+      "end": 138.839184
+    },
+    {
+      "segment": "25",
+      "file": "25-closing-brand.mp3",
+      "start": 139.2,
+      "duration": 6.765714,
+      "end": 145.965714
+    }
+  ]
+}
