@@ -249,14 +249,40 @@ function ProblemScene({ progress }: { progress: number }) {
   );
 }
 
-function TransformationScene() {
+function TransformationScene({ progress }: { progress: number }) {
+  const localProgress = clamp(progress);
+  // Bring the dedicated identity on screen early enough to carry a deliberate
+  // spoken reveal while the solution transition is still uncluttered.
+  const brandProgress = clamp((localProgress - 0.15) / 0.28);
+  const questionOpacity = 1 - brandProgress;
+  const brandOpacity = brandProgress;
+
   return (
     <section className="presentation-scene transformation-scene" aria-label="Transformation">
-      <div className="transformation-copy">
+      <div
+        className="transformation-copy transformation-question"
+        style={{ opacity: questionOpacity, transform: `translateY(${(1 - questionOpacity) * -12}px)` }}
+        aria-hidden={brandProgress > 0.6}
+      >
         <span className="scene-kicker">A different starting point</span>
         <h2>Why repeatedly process an academic record that has already been approved?</h2>
         <div className="transformation-rule" aria-hidden="true" />
-        <p>Next: the graduate portal.</p>
+      </div>
+      <div
+        className="transformation-brand-reveal"
+        style={{ opacity: brandOpacity, transform: `translateY(${(1 - brandOpacity) * 18}px)` }}
+        aria-hidden={brandProgress < 0.4}
+      >
+        <div className="transformation-brand-wordmark">
+          <span className="transformation-brand-mark"><ShieldCheck size={20} aria-hidden="true" /></span>
+          <strong>Transcripta</strong>
+        </div>
+        <p className="transformation-brand-promise">Your transcript. Without the wait.</p>
+        <div className="transformation-brand-usp" aria-label="Transcripta value proposition">
+          <span>Approve once.</span>
+          <span>Deliver on demand.</span>
+          <span>Verify independently.</span>
+        </div>
       </div>
     </section>
   );
@@ -934,8 +960,8 @@ function Phase4EcosystemScene({ progress }: { progress: number }) {
     { value: reveal(100_000, 0.22, 0.5), label: "Paid request registrations", detail: "Register paid demand and establish traceable authorization." },
     { value: reveal(100_000, 0.38, 0.66), label: "Delivery authorizations", detail: "Execute mandatory TapeOut policies before transcript release." },
   ];
-  const annualTransactions = reveal(250_000, 0.52, 0.82);
-  const annualEvaluations = reveal(300_000, 0.68, 0.9);
+  const annualTransactions = localProgress >= 0.82 ? 250_000 : reveal(250_000, 0.52, 0.82);
+  const annualEvaluations = localProgress >= 0.82 ? 300_000 : reveal(300_000, 0.68, 0.82);
   const activeStep = localProgress < 0.24 ? 0 : localProgress < 0.46 ? 1 : localProgress < 0.68 ? 2 : localProgress < 0.86 ? 3 : 4;
   const utilitySteps = ["University adoption", "Transcript demand", "TapeOut policy execution", "X Layer transactions", "Recurring utilization"];
 
@@ -1440,7 +1466,7 @@ export default function PresentationExperience() {
               </div>
               {scene.id === "promise" && <PromiseScene />}
               {scene.id === "problem" && <ProblemScene progress={progress} />}
-              {scene.id === "transformation" && <TransformationScene />}
+              {scene.id === "transformation" && <TransformationScene progress={progress} />}
               {scene.phase === "Phase 2" && (
                 <Phase2Scene
                   scene={scene.id}
