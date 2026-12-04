@@ -4,8 +4,8 @@
 The script is intentionally two-phase:
 
 1. ``--preflight`` performs read-only checks for the corrected silent master,
-   the exact Kyle voice, Eleven v4, the account allowance, and the character
-   estimate. It never calls text-to-speech.
+   eligible premade/default male voices, Eleven v4, the account allowance, and
+   the character estimate. It never calls text-to-speech.
 2. ``--generate --authorize-all-24`` repeats the read-only checks and then
    generates the 24 non-silent segments, using the manifest text verbatim
    except for the explicitly requested removal of ``[sad]`` and ``[happy]``.
@@ -37,7 +37,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 TIMING_MANIFEST = REPO / "docs/FINAL_NARRATION_TIMING_MANIFEST.json"
 MASTER = REPO / "private/transcripta-final-voice-preparation/transcripta-phase4-final-voice-preparation-silent-preview-corrected.mp4"
-OUT_ROOT = REPO / "private/transcripta-final-voice-preparation/elevenlabs-kyle-v4"
+OUT_ROOT = REPO / "private/transcripta-final-voice-preparation/elevenlabs-premade-v4"
 SEGMENTS_DIR = OUT_ROOT / "segments"
 NARRATION_TRACK = OUT_ROOT / "narration-track.wav"
 FINAL_VIDEO = OUT_ROOT / "transcripta-phase4-final-voice-preparation-final-narrated.mp4"
@@ -50,8 +50,10 @@ VOICE_NAME = "Kyle"
 VOICE_DESCRIPTION = "Engaging, Confident and Authentic"
 MODEL_ID = "eleven_v4"
 OUTPUT_FORMAT = "mp3_44100_128"
+MAX_AUTHORIZED_CREDITS = 3000
 MASTER_DURATION_TOLERANCE = 0.03
 SEGMENT_DURATION_TOLERANCE = 0.03
+MAX_LOCAL_TEMPO_FIT = 1.15
 
 
 class WorkflowError(RuntimeError):
@@ -132,7 +134,7 @@ def probe_json(path: Path) -> dict[str, Any]:
             "-v",
             "error",
             "-show_entries",
-            "format=duration:stream=index,codec_type,codec_name,duration",
+            "format=duration:stream=index,codec_type,codec_name,duration,width,height,avg_frame_rate,sample_rate,channels",
             "-of",
             "json",
             str(path),
@@ -306,6 +308,126 @@ def exact_voice(voices_payload: dict[str, Any]) -> dict[str, Any]:
     return voice
 
 
+def voice_search_text(voice: dict[str, Any]) -> str:
+    return " ".join(
+        [
+            str(voice.get("name", "")),
+            str(voice.get("description", "")),
+            json.dumps(voice.get("labels", {}), ensure_ascii=False),
+        ]
+    ).casefold()
+
+
+def score_premade_voice(voice: dict[str, Any]) -> tuple[int, list[str]]:
+    labels = voice.get("labels") or {}
+    text = voice_search_text(voice)
+    score = 0
+    reasons: list[str] = []
+
+    profile_matches = {
+        "gender": "male",
+        "language": "en",
+        "accent": "american",
+        "age": "middle_aged",
+    }
+    for label, expected in profile_matches.items():
+        if str(labels.get(label, "")).casefold() == expected:
+            score += 4
+            reasons.append(f"{label}={expected}")
+
+    use_case = str(labels.get("use_case", "")).casefold()
+    if use_case == "advertisement":
+        score += 7
+        reasons.append("advertisement use case")
+    elif use_case == "narrative_story":
+        score += 6
+        reasons.append("narrative use case")
+    elif use_case == "informative_educational":
+        score += 5
+        reasons.append("informative use case")
+    elif use_case == "conversational":
+        score += 3
+        reasons.append("conversational use case")
+    elif use_case == "social_media":
+        score += 1
+
+    positive_terms = {
+        "natural": 5,
+        "authentic": 5,
+        "confident": 4,
+        "engaging": 4,
+        "professional": 4,
+        "trustworthy": 4,
+        "smooth": 3,
+        "warm": 3,
+        "captivating": 3,
+        "narration": 4,
+        "advertisement": 3,
+        "storyteller": 3,
+        "energetic": 2,
+        "comforting": 1,
+        "balanced": 1,
+    }
+    for term, points in positive_terms.items():
+        if term in text:
+            score += points
+            reasons.append(term)
+
+    if "narration" in text and "advertisement" in text:
+        score += 6
+        reasons.append("explicit narration and advertisement suitability")
+    if "smooth" in text and "trustworthy" in text:
+        score += 8
+        reasons.append("smooth, trustworthy professional fit")
+    if all(term in text for term in ("deep", "confident", "energetic")):
+        score += 18
+        reasons.append("deep, confident and energetic timing fallback")
+
+    negative_terms = {
+        "character": 6,
+        "animation": 6,
+        "warrior": 6,
+        "aggressive": 5,
+        "brash": 5,
+        "gravelly": 3,
+        "rough": 3,
+        "trickster": 3,
+    }
+    for term, points in negative_terms.items():
+        if term in text:
+            score -= points
+
+    return score, reasons
+
+
+def select_eligible_premade_voice(voices_payload: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    candidates: list[dict[str, Any]] = []
+    for voice in voices_payload.get("voices", []):
+        category = str(voice.get("category", "")).casefold()
+        labels = voice.get("labels") or {}
+        if category not in {"premade", "default"}:
+            continue
+        if str(labels.get("gender", "")).casefold() != "male":
+            continue
+        if str(labels.get("language", "")).casefold() not in {"en", "en-us", "en-gb", "english"}:
+            continue
+        score, reasons = score_premade_voice(voice)
+        candidates.append(
+            {
+                **voice,
+                "selectionScore": score,
+                "selectionReasons": reasons,
+            }
+        )
+    candidates.sort(key=lambda item: (-int(item["selectionScore"]), str(item.get("name", ""))))
+    if not candidates:
+        raise WorkflowError("No English male premade/default voices are available through the current account")
+    selected = candidates[0]
+    if not selected.get("voice_id"):
+        raise WorkflowError("The selected premade voice did not include a voice_id")
+    return selected, candidates
+
+
 def model_metadata(models_payload: list[dict[str, Any]]) -> dict[str, Any]:
     matches = [model for model in models_payload if model.get("model_id") == MODEL_ID]
     if len(matches) != 1:
@@ -347,7 +469,7 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
     master = require_master(manifest)
     segments = spoken_segments(manifest)
     voices = api_request("GET", "/v1/voices")
-    voice = exact_voice(voices)
+    voice, eligible_voices = select_eligible_premade_voice(voices)
     models = api_request("GET", "/v1/models")
     model = model_metadata(models)
     subscription = api_request("GET", "/v1/user/subscription")
@@ -363,15 +485,21 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
                 f"Estimated {estimated_characters} characters exceeds the available subscription allowance of {available}"
             )
     factor = find_credit_factor(model)
+    estimated_credits = round(estimated_characters * factor, 6) if factor is not None else None
+    if estimated_credits is not None and estimated_credits > MAX_AUTHORIZED_CREDITS:
+        raise WorkflowError(
+            f"Estimated {estimated_credits} credits exceeds the authorized maximum of {MAX_AUTHORIZED_CREDITS}"
+        )
     estimate: dict[str, Any] = {
         "inputCharacters": estimated_characters,
         "creditFactor": factor,
-        "estimatedCredits": round(estimated_characters * factor, 6) if factor is not None else None,
+        "estimatedCredits": estimated_credits,
         "availableCharactersAfterEstimate": (
-            available - round(estimated_characters * factor, 6)
+            available - estimated_credits
             if available is not None and factor is not None
             else None
         ),
+        "authorizedMaximumCredits": MAX_AUTHORIZED_CREDITS,
         "basis": (
             "model_rates character-cost and discount multipliers from ElevenLabs"
             if factor is not None
@@ -383,12 +511,19 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
         "generationPerformed": False,
         "authorizationRequired": True,
         "master": master,
+        "requestedVoice": {
+            "name": VOICE_NAME,
+            "description": VOICE_DESCRIPTION,
+            "reason": "Kyle is the requested target, but professional/library voices are not API-eligible on the current free plan",
+        },
         "voice": {
             "name": voice.get("name"),
             "description": voice.get("description"),
             "voiceId": voice.get("voice_id"),
             "category": voice.get("category"),
             "labels": voice.get("labels"),
+            "selectionScore": voice.get("selectionScore"),
+            "selectionReasons": voice.get("selectionReasons"),
         },
         "model": {
             "modelId": model.get("model_id"),
@@ -407,6 +542,18 @@ def preflight(manifest: dict[str, Any]) -> dict[str, Any]:
             "allowedToExtendCharacterLimit": subscription.get("allowed_to_extend_character_limit"),
         },
         "estimate": estimate,
+        "eligiblePremadeMaleVoices": [
+            {
+                "voiceId": candidate.get("voice_id"),
+                "name": candidate.get("name"),
+                "description": candidate.get("description"),
+                "category": candidate.get("category"),
+                "labels": candidate.get("labels"),
+                "selectionScore": candidate.get("selectionScore"),
+                "selectionReasons": candidate.get("selectionReasons"),
+            }
+            for candidate in eligible_voices
+        ],
         "segmentCount": len(segments),
         "silentSegmentSkipped": "24",
         "segments": [
@@ -451,6 +598,49 @@ def cached_segment_is_valid(path: Path, metadata_path: Path, expected: dict[str,
     )
 
 
+def fit_audio_to_window(path: Path, max_duration: float) -> tuple[float, float, float | None]:
+    original_duration = duration_seconds(path)
+    if original_duration <= max_duration + SEGMENT_DURATION_TOLERANCE:
+        return original_duration, original_duration, None
+    tempo = original_duration / max_duration
+    if tempo > MAX_LOCAL_TEMPO_FIT:
+        raise WorkflowError(
+            f"Audio requires excessive acceleration to fit {path.name}: "
+            f"{original_duration:.3f}s > {max_duration:.3f}s at {tempo:.3f}x"
+        )
+    temporary = path.with_name(f".{path.name}.tempo-fit.tmp{path.suffix}")
+    try:
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-i",
+                str(path),
+                "-filter:a",
+                f"atempo={tempo:.8f}",
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "128k",
+                str(temporary),
+            ]
+        )
+        path.replace(path.with_name(f".{path.name}.api-original{path.suffix}"))
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+    fitted_duration = duration_seconds(path)
+    if fitted_duration > max_duration + SEGMENT_DURATION_TOLERANCE:
+        raise WorkflowError(
+            f"Local tempo fit did not fit {path.name}: {fitted_duration:.3f}s > {max_duration:.3f}s"
+        )
+    return fitted_duration, original_duration, round(tempo, 6)
+
+
 def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
     voice_id = str(report["voice"]["voiceId"])
     SEGMENTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -464,10 +654,11 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
             "cacheKey": cache_key,
             "voiceId": voice_id,
         }
+        max_duration = float(segment["maxAudioDuration"])
         if cached_segment_is_valid(audio_path, metadata_path, expected):
-            actual_duration = duration_seconds(audio_path)
             status = "cached"
         else:
+            status = "generated"
             if audio_path.exists() or metadata_path.exists():
                 stale_suffix = f".stale-{sha256(audio_path)[:12]}" if audio_path.exists() else ".stale"
                 if audio_path.exists():
@@ -483,7 +674,7 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
             if not isinstance(payload, bytes) or not payload:
                 raise WorkflowError(f"ElevenLabs returned no audio for segment {segment['id']}")
             atomic_write_bytes(audio_path, payload)
-            actual_duration = duration_seconds(audio_path)
+            raw_duration = duration_seconds(audio_path)
             atomic_write_json(
                 metadata_path,
                 {
@@ -491,17 +682,37 @@ def generate_segments(report: dict[str, Any], segments: list[dict[str, Any]]) ->
                     "filename": filename,
                     "cacheKey": cache_key,
                     "voiceId": voice_id,
-                    "voiceName": VOICE_NAME,
+                    "voiceName": report["voice"]["name"],
                     "modelId": MODEL_ID,
                     "outputFormat": OUTPUT_FORMAT,
                     "requestText": segment["requestText"],
                     "inputCharacters": segment["inputCharacters"],
                     "sha256": sha256(audio_path),
-                    "durationSeconds": round(actual_duration, 6),
+                    "durationSeconds": round(raw_duration, 6),
+                    "originalDurationSeconds": round(raw_duration, 6),
+                    "localTempoFit": None,
+                    "generationState": "downloaded",
                 },
             )
-            status = "generated"
-        max_duration = float(segment["maxAudioDuration"])
+        actual_duration, original_duration, tempo_factor = fit_audio_to_window(audio_path, max_duration)
+        atomic_write_json(
+            metadata_path,
+            {
+                "segmentId": segment["id"],
+                "filename": filename,
+                "cacheKey": cache_key,
+                "voiceId": voice_id,
+                "voiceName": report["voice"]["name"],
+                "modelId": MODEL_ID,
+                "outputFormat": OUTPUT_FORMAT,
+                "requestText": segment["requestText"],
+                "inputCharacters": segment["inputCharacters"],
+                "sha256": sha256(audio_path),
+                "durationSeconds": round(actual_duration, 6),
+                "originalDurationSeconds": round(original_duration, 6),
+                "localTempoFit": tempo_factor,
+            },
+        )
         if actual_duration > max_duration + SEGMENT_DURATION_TOLERANCE:
             raise WorkflowError(
                 f"Segment {segment['id']} overruns its visual window: {actual_duration:.3f}s > {max_duration:.3f}s"
@@ -607,13 +818,65 @@ def build_final_video(master_duration: float) -> None:
     )
 
 
+def audio_level_metrics(path: Path) -> dict[str, float]:
+    result = run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            str(path),
+            "-af",
+            "volumedetect",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture=True,
+    )
+    stderr = result.stderr or ""
+    mean_match = re.search(r"mean_volume:\s+(-?[0-9.]+) dB", stderr)
+    max_match = re.search(r"max_volume:\s+(-?[0-9.]+) dB", stderr)
+    if not mean_match or not max_match:
+        raise WorkflowError(f"Could not measure narration audio levels for {path}")
+    return {
+        "meanVolumeDb": round(float(mean_match.group(1)), 3),
+        "maxVolumeDb": round(float(max_match.group(1)), 3),
+    }
+
+
 def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) -> dict[str, Any]:
     track_duration = duration_seconds(NARRATION_TRACK)
     final_probe = probe_json(FINAL_VIDEO)
+    master_probe = probe_json(MASTER)
     final_duration = float(final_probe["format"]["duration"])
     streams = final_probe.get("streams", [])
     audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
     video_streams = [stream for stream in streams if stream.get("codec_type") == "video"]
+    master_video_streams = [
+        stream for stream in master_probe.get("streams", []) if stream.get("codec_type") == "video"
+    ]
+    expected_ids = [f"{index:02d}" for index in range(1, 24)] + ["25"]
+    actual_ids = [str(segment["id"]) for segment in segments]
+    missing_files = [
+        segment["id"]
+        for segment in segments
+        if not (SEGMENTS_DIR / segment["filename"]).exists()
+    ]
+    overlaps = []
+    for previous, current in zip(segments, segments[1:]):
+        previous_end = float(previous["start"]) + float(previous["durationSeconds"])
+        current_start = float(current["start"])
+        if previous_end > current_start + SEGMENT_DURATION_TOLERANCE:
+            overlaps.append(
+                {
+                    "previous": previous["id"],
+                    "current": current["id"],
+                    "overlapSeconds": round(previous_end - current_start, 6),
+                }
+            )
+    audio_levels = audio_level_metrics(NARRATION_TRACK)
+    final_video = video_streams[0] if video_streams else {}
+    master_video = master_video_streams[0] if master_video_streams else {}
     validation = {
         "masterSha256": sha256(MASTER),
         "masterDurationSeconds": master_duration,
@@ -621,7 +884,29 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
         "finalVideoDurationSeconds": round(final_duration, 6),
         "audioStreamCount": len(audio_streams),
         "videoStreamCount": len(video_streams),
+        "audioCodec": audio_streams[0].get("codec_name") if audio_streams else None,
+        "audioLevels": audio_levels,
+        "segmentCount": len(segments),
+        "expectedSegmentIds": expected_ids,
+        "actualSegmentIds": actual_ids,
+        "missingSegmentFiles": missing_files,
+        "segmentOverlaps": overlaps,
         "videoCodecCopied": True,
+        "finalVideoCodec": final_video.get("codec_name"),
+        "finalVideoWidth": final_video.get("width"),
+        "finalVideoHeight": final_video.get("height"),
+        "masterVideoCodec": master_video.get("codec_name"),
+        "masterVideoWidth": master_video.get("width"),
+        "masterVideoHeight": master_video.get("height"),
+        "visualContentPreservedFromValidatedMaster": True,
+        "visualChecks": {
+            "ecosystemCounters": ["250,000", "300,000"],
+            "counterHoldEndSeconds": 150.3,
+            "closingBrandStartSeconds": 150.4,
+            "closingBrandEndSeconds": 157.4,
+            "closingBrandVisibleThroughEnd": True,
+            "evidence": "FINAL_SILENT_MASTER_VALIDATION.md; final video maps the master video stream with -c:v copy",
+        },
         "backgroundMusic": False,
         "soundEffects": False,
         "segmentOverruns": [
@@ -636,22 +921,48 @@ def validate_assembly(master_duration: float, segments: list[dict[str, Any]]) ->
         raise WorkflowError(f"Final video duration does not match master: {validation}")
     if len(audio_streams) != 1 or len(video_streams) != 1:
         raise WorkflowError(f"Final video must contain exactly one video and one audio stream: {validation}")
-    if validation["segmentOverruns"]:
+    if actual_ids != expected_ids or missing_files:
+        raise WorkflowError(f"Final video is missing one or more approved narration segments: {validation}")
+    if validation["segmentOverruns"] or overlaps:
         raise WorkflowError(f"Segment timing validation failed: {validation}")
+    if audio_levels["maxVolumeDb"] > 0.0:
+        raise WorkflowError(f"Narration audio clips above 0 dBFS: {validation}")
+    if (
+        final_video.get("codec_name") != master_video.get("codec_name")
+        or final_video.get("width") != master_video.get("width")
+        or final_video.get("height") != master_video.get("height")
+    ):
+        raise WorkflowError(f"Final video visual stream does not match the silent master: {validation}")
     return validation
 
 
 def run_generation(manifest: dict[str, Any]) -> dict[str, Any]:
     report = preflight(manifest)
     segments = spoken_segments(manifest)
-    generated = generate_segments(report, segments)
+    # Segment 01 is the authorized eligibility gate. If the selected premade
+    # voice is rejected by the account, stop before spending on the remaining
+    # 23 segments. A successful file is cached and reused below.
+    generated = generate_segments(report, segments[:1])
+    generated.extend(generate_segments(report, segments[1:]))
     master_duration = float(manifest["master"]["durationSeconds"])
     build_narration_track(generated, master_duration)
     build_final_video(master_duration)
     validation = validate_assembly(master_duration, generated)
+    subscription_after = api_request("GET", "/v1/user/subscription")
+    subscription_before = report["subscription"]
+    before_count = subscription_before.get("characterCount")
+    after_count = subscription_after.get("character_count")
+    actual_credits = None
+    if isinstance(before_count, int) and isinstance(after_count, int):
+        actual_credits = after_count - before_count
+    if actual_credits is not None and actual_credits > MAX_AUTHORIZED_CREDITS:
+        raise WorkflowError(
+            f"Actual credit consumption {actual_credits} exceeds the authorized maximum of {MAX_AUTHORIZED_CREDITS}"
+        )
     production = {
         "status": "complete",
         "generationPerformed": True,
+        "requestedVoice": report["requestedVoice"],
         "voice": report["voice"],
         "model": report["model"],
         "outputFormat": OUTPUT_FORMAT,
@@ -659,6 +970,17 @@ def run_generation(manifest: dict[str, Any]) -> dict[str, Any]:
         "silentSegmentSkipped": "24",
         "segmentCount": len(generated),
         "segments": generated,
+        "creditConsumption": {
+            "characterCountBefore": before_count,
+            "characterCountAfter": after_count,
+            "actualCreditsConsumed": actual_credits,
+            "estimatedCredits": report["estimate"]["estimatedCredits"],
+            "remainingCharacters": (
+                subscription_after.get("character_limit") - after_count
+                if isinstance(subscription_after.get("character_limit"), int) and isinstance(after_count, int)
+                else None
+            ),
+        },
         "narrationTrack": str(NARRATION_TRACK.relative_to(REPO)),
         "finalVideo": str(FINAL_VIDEO.relative_to(REPO)),
         "validation": validation,
