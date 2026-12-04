@@ -50,7 +50,7 @@ function validCredentialId(value: string) {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NEXT_PUBLIC_NETWORK_MODE !== "local") {
+  if (process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_NETWORK_MODE !== "local") {
     return NextResponse.json(
       { error: "Local academic identity reservation is disabled in public mode." },
       { status: 403 },

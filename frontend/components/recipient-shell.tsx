@@ -15,6 +15,8 @@ import {
   type DeliveryRecord,
 } from "../lib/secure-record";
 import { getRequest } from "../lib/request-state";
+import { deployment } from "../lib/deployment";
+import { loadDemoAwareRecords } from "../lib/demo-data";
 
 type RecipientNotification = {
   record: AcademicRecord;
@@ -32,7 +34,7 @@ function notificationReference(delivery: DeliveryRecord) {
 }
 
 function localNotifications() {
-  return loadRecords()
+  return (deployment.submissionPreview ? loadDemoAwareRecords(loadRecords()) : loadRecords())
     .flatMap((record) =>
       record.deliveries
         .filter(
@@ -131,18 +133,18 @@ export default function RecipientShell() {
                 </div>
                 <div>
                   <dt>Delivery status</dt>
-                  <dd>Ready to verify</dd>
+                  <dd>{latest.delivery.seeded ? "Fictional example" : "Ready to verify"}</dd>
                 </div>
               </dl>
               <Link
                 className="button button-primary recipient-open-button"
-                href={`/verify?reference=${encodeURIComponent(latest.delivery.authorizationId)}`}
+                href={latest.delivery.seeded ? "/verify" : `/verify?reference=${encodeURIComponent(latest.delivery.authorizationId)}`}
               >
-                View transcript <ArrowRight size={16} aria-hidden="true" />
+                {latest.delivery.seeded ? "Explore verification" : "View transcript"} <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <p className="recipient-privacy-note">
                 <LockKeyhole size={14} aria-hidden="true" />
-                Transcript details will appear after verification.
+                {latest.delivery.seeded ? "This fictional notification has no live document or chain receipt." : "Transcript details will appear after verification."}
               </p>
             </article>
           ) : (
@@ -202,7 +204,7 @@ export default function RecipientShell() {
           Powered by TapeOut <span aria-hidden="true">·</span> Built on X Layer
         </p>
         <p className="recipient-disclosure">
-          Demonstration mode · notification delivery is simulated locally.
+          {deployment.submissionPreview ? "Fictional product tour · real verification requires an authorized recipient." : "Demonstration mode · notification delivery is simulated locally."}
         </p>
       </section>
     </main>

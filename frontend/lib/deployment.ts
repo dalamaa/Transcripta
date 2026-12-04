@@ -32,6 +32,7 @@ const explorerBase = mode === "public"
 
 export const deployment = {
   mode,
+  submissionPreview: mode === "public" && process.env.NEXT_PUBLIC_SUBMISSION_PREVIEW === "1",
   chainId,
   networkName: mode === "public" ? "X Layer" : "Local demonstration",
   rpcUrl,

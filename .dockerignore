@@ -16,5 +16,9 @@ artifacts
 *.seed
 *.mnemonic
 storage
+private
+secrets
+keystore
+wallets
 relay-data
 .local-relay

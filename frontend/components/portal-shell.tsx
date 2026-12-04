@@ -277,6 +277,12 @@ export default function PortalShell({
   const [sectionLoading, setSectionLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const publicMode = deployment.mode === "public";
+  const submissionPreview = deployment.submissionPreview;
+  const previewOnly = () => {
+    if (!submissionPreview) return false;
+    setNotice("This public tour uses fictional records. Actions run in the local demonstration.");
+    return true;
+  };
   const localMode =
     !publicMode &&
     Boolean(configuredVault && process.env.NEXT_PUBLIC_LOCAL_RPC_URL);
@@ -300,9 +306,9 @@ export default function PortalShell({
   const { data: walletClient } = useWalletClient();
   const publicClient = usePublicClient({ chainId: deployment.chainId });
   const recordReadsEnabled =
-    section === "records" ||
+    !submissionPreview && (section === "records" ||
     (workspace === "graduate" &&
-      (section === "overview" || section === "overview-request"));
+      (section === "overview" || section === "overview-request")));
   const stateRead = useReadContract({
     address: configuredVault,
     abi: vaultAbi,
@@ -342,7 +348,7 @@ export default function PortalShell({
     chainId: deployment.chainId,
     query: {
       enabled: Boolean(
-        configuredVault && (section === "revenue" || workspace === "graduate"),
+        !submissionPreview && configuredVault && (section === "revenue" || workspace === "graduate"),
       ),
     },
   });
@@ -446,6 +452,11 @@ export default function PortalShell({
     };
   }, [publicMode]);
   useEffect(() => {
+    if (submissionPreview) {
+      setHistory([]);
+      setHistoryError("");
+      return;
+    }
     if (section !== "records" || workspace !== "institution") {
       setHistory([]);
       setHistoryError("");
@@ -604,6 +615,7 @@ export default function PortalShell({
     label = name,
     signerRole: LocalDemoRole = role,
   ) => {
+    if (submissionPreview) throw new Error("This public tour is read-only. Run the local demonstration for transactions.");
     if (publicMode && !publicDeploymentReady)
       throw new Error(
         "Public service configuration is pending; no action was sent.",
@@ -680,6 +692,7 @@ export default function PortalShell({
     return matches.find((item) => !item.seeded) ?? matches[0];
   };
   const issue = async (draft: RecordDraft) => {
+    if (previewOnly()) return;
     const institutionId = draft.institutionId ?? DEMO_INSTITUTION_ID;
     const matriculationNumber = draft.matriculationNumber.trim();
     const identityMatches = recordsWithIdentity(
@@ -816,6 +829,7 @@ export default function PortalShell({
     }
   };
   const certifyRecord = async (target: AcademicRecord) => {
+    if (previewOnly()) return;
     try {
       if (target.recordStatus === "incomplete")
         throw new Error(
@@ -895,6 +909,7 @@ export default function PortalShell({
     }
   };
   const approve = async (roleName: string) => {
+    if (previewOnly()) return;
     if (!credentialId) return;
     try {
       if (publicMode) {
@@ -929,6 +944,7 @@ export default function PortalShell({
     }
   };
   const revoke = async () => {
+    if (previewOnly()) return;
     if (!credentialId) return;
     try {
       await transact(
@@ -952,6 +968,7 @@ export default function PortalShell({
     }
   };
   const correct = async (target: AcademicRecord, graduationYear: string) => {
+    if (previewOnly()) return;
     try {
       if (!/^\d{4}$/.test(graduationYear))
         throw new Error("Graduation year must contain four digits.");
@@ -1419,6 +1436,7 @@ export default function PortalShell({
     },
     destination: DeliveryDetails,
   ) => {
+    if (submissionPreview) throw new Error("This public tour is read-only. Run the local demonstration to request delivery.");
     const input: TranscriptRequestInput = {
       studentName: student.studentName,
       matriculationNumber: student.matriculationNumber,
@@ -1620,6 +1638,7 @@ export default function PortalShell({
     navigate("records", undefined, request.matriculationNumber);
   };
   const retryDelivery = async (request: TranscriptRequest) => {
+    if (previewOnly()) return;
     if (request.seeded) {
       setNotice(
         "This exception is demonstration history only. No local delivery can be recreated from it.",
@@ -1648,6 +1667,7 @@ export default function PortalShell({
     request: TranscriptRequest,
     destination: DeliveryDetails,
   ) => {
+    if (previewOnly()) return;
     const input: TranscriptRequestInput = {
       studentName: request.studentName,
       matriculationNumber: request.matriculationNumber,
@@ -1711,6 +1731,7 @@ export default function PortalShell({
     await resumeRequestsForRecord(candidate);
   };
   const reportDestinationIssue = (request: TranscriptRequest) => {
+    if (previewOnly()) return;
     updateRequest(request.requestId, {
       status: "action_required",
       issue: "destination_correction_requested",
@@ -2010,9 +2031,9 @@ export default function PortalShell({
       records={graduateRecords}
       requests={graduateRequests}
       eligible={
-        eligible &&
-        graduateRecord?.credentialId.toLowerCase() ===
-          credentialId?.toLowerCase()
+        submissionPreview
+          ? graduateRecord?.recordStatus === "certified"
+          : eligible && graduateRecord?.credentialId.toLowerCase() === credentialId?.toLowerCase()
       }
       revoked={revoked}
       fee={fee}
@@ -2032,7 +2053,7 @@ export default function PortalShell({
       initialStep={Number(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("requestStep") ?? "1")}
     />
   );
-  const publicWalletPanel = publicMode ? (
+  const publicWalletPanel = publicMode && !submissionPreview ? (
     <div className="demo-role-box">
       <span className="sidebar-label">Account access</span>
       {isConnected && address ? (
@@ -2155,7 +2176,7 @@ export default function PortalShell({
           )}
           <div className="demo-sidebar-note">
             <span className="status-dot green" />{" "}
-              {publicMode ? "Live service" : "Demonstration environment"}
+              {submissionPreview ? "Public product tour" : publicMode ? "Live service" : "Demonstration environment"}
             <br />
             <small>Fictional records only</small>
           </div>
@@ -2170,7 +2191,7 @@ export default function PortalShell({
                 {publicMode
                   ? address
                     ? shortAddress(address)
-                    : "Sign-in required"
+                    : submissionPreview ? "Guest explorer" : "Sign-in required"
                   : demoEnvironment
                     ? localDemoRoles.find((item) => item.id === role)?.label
                     : workspace === "graduate"
@@ -2179,7 +2200,7 @@ export default function PortalShell({
               </strong>
               <small>
                 {publicMode
-                  ? "Signed-in account"
+                  ? submissionPreview ? "Fictional records" : "Signed-in account"
                   : demoEnvironment
                     ? "Demonstration role"
                     : "Restricted portal access"}
@@ -2212,7 +2233,7 @@ export default function PortalShell({
           </div>
           <span className="demo-chip">
             <span className="status-dot green" />
-            {publicMode ? "Production service" : "Local demonstration"}
+            {submissionPreview ? "Fictional product tour" : publicMode ? "Production service" : "Local demonstration"}
           </span>
         </header>
         <div className="product-content">
@@ -2260,7 +2281,7 @@ export default function PortalShell({
               </button>
             </div>
           )}
-          {publicMode && !publicDeploymentReady && (
+          {publicMode && !submissionPreview && !publicDeploymentReady && (
             <div className="product-alert warning" role="status">
               <CircleAlert size={17} aria-hidden="true" />
               <span>
@@ -5587,19 +5608,19 @@ function RevenuePage({
         copy="Transcript fees configured by Cedarfield University, with demonstration history clearly separated from real Naira settlement."
       />
       <section className="demo-note">
-        Seeded local history · fictional receipts only · no Naira settlement is connected
+        Fictional demonstration entries · no payment or Naira settlement occurred
       </section>
       <section className="metric-grid three">
         <Metric
           value={formatNgn(total)}
-          label="Payments received"
-          note="Recorded requests · NGN"
+          label="Illustrative fees"
+          note="Fictional requests · NGN"
           icon={<ReceiptText size={16} aria-hidden="true" />}
         />
         <Metric
           value={String(paid.length)}
-          label="Paid requests"
-          note="All local history"
+          label="Example requests"
+          note="Fictional history"
           icon={<CreditCard size={16} aria-hidden="true" />}
         />
         <Metric

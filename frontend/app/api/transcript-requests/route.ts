@@ -16,7 +16,7 @@ function localOrchestrationEnabled() {
   // The queue is a disposable local demonstration boundary. Public mode uses
   // direct CredentialVault delivery and must not expose this filesystem-backed
   // endpoint.
-  return process.env.NEXT_PUBLIC_NETWORK_MODE === "local";
+  return process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_NETWORK_MODE === "local";
 }
 
 function safeRequestId(value: string) {
@@ -55,6 +55,7 @@ async function writeJob(requestId: string, job: Record<string, unknown>) {
  * payment and delivery state is recorded by CredentialVault after this check.
  */
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Public request mutations are disabled." }, { status: 403 });
   const body = (await request
     .json()
     .catch(() => ({}))) as Partial<TranscriptRequestInput> & {

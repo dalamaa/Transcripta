@@ -66,6 +66,9 @@ function bodyTooLarge(request: Request, body?: unknown) {
 }
 
 export async function POST(request: Request) {
+  // Public encrypted objects are inspection-only in the submission release.
+  // This also closes the former unauthenticated tamper and restore actions.
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Public relay mutations are disabled." }, { status: 403 });
   if (!allowRequest(request)) return NextResponse.json({ error: "Relay request rate limit exceeded." }, { status: 429 });
   if (bodyTooLarge(request)) return NextResponse.json({ error: "Encrypted relay payload exceeds the 2.5 MB limit." }, { status: 413 });
   const body = (await request.json()) as { action?: string; event?: string; reference?: string; payload?: Record<string, unknown> };
@@ -99,7 +102,6 @@ export async function POST(request: Request) {
   }
 
   if (body.action === "restore") {
-    if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Local relay restore is disabled in production." }, { status: 403 });
     if (!body.payload) return NextResponse.json({ error: "Encrypted relay payload is required." }, { status: 400 });
     const endpoints = relayEndpoints();
     if (endpoints.length) {
@@ -141,7 +143,7 @@ export async function GET(request: Request) {
         return { endpoint, available: false };
       }
     }));
-    return NextResponse.json({ service: "encrypted-local-relay", available: replicas.some((item) => item.available) || endpoints.length === 0, replicas, encryptedOnly: true });
+    return NextResponse.json({ service: "encrypted-local-relay", available: replicas.some((item) => item.available) || (process.env.NODE_ENV !== "production" && endpoints.length === 0), replicas: process.env.NODE_ENV === "production" ? replicas.map((item, index) => ({ replica: index + 1, available: item.available })) : replicas, encryptedOnly: true });
   }
   const reference = safeReference(params.get("reference") ?? "");
   if (!reference) return NextResponse.json({ error: "A delivery reference is required." }, { status: 400 });
@@ -151,7 +153,7 @@ export async function GET(request: Request) {
       const response = await replicaRequest(endpoint, `/objects/${encodeURIComponent(reference)}`);
       if (response.ok) {
         const body = await response.json() as { payload?: Record<string, unknown> };
-        if (body.payload) return NextResponse.json({ payload: body.payload, reference, storage: "replicated-local", source: endpoint, encryptedOnly: true });
+        if (body.payload) return NextResponse.json({ payload: body.payload, reference, storage: "replicated-local", ...(process.env.NODE_ENV === "production" ? {} : { source: endpoint }), encryptedOnly: true });
       }
     } catch {
       // A stopped replica is expected; continue to the next independent node.
