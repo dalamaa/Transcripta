@@ -1,4 +1,5 @@
 export const MAINNET_VAULT = "0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9";
+export const EXPLORER_TX_BASE = "https://www.oklink.com/x-layer/evm/tx/";
 export const MAINNET_CREDENTIAL = "0x4ee739878e0fe1a4cc0313450e0b125d557325223e115daf3f770f6989e0dbcc";
 export const ORIGINAL_COMMITMENT = "0x5bd146d983be28ff33b0542d37062c0dce96466cbe0104e770b1a90bf03e2a3d";
 export const CORRECTED_COMMITMENT = "0xa2719483b1228fbc14f8d4379c731465a81480b3a68ce4042ee94bd14df04a3c";

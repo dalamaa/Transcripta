@@ -792,7 +792,7 @@ function Phase3Scene({
           <div><strong>0.0001 OKB</strong><span>separate application payment</span></div>
         </div>
         <p className="phase3-evidence-boundary">The public total includes four funding transfers and a correction. The separately verified delivery receipt used <strong>167,038 gas</strong>; the application payment is not a network fee.</p>
-        <a className="phase3-evidence-link" href="https://www.oklink.com/xlayer/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5" target="_blank" rel="noreferrer">Verify receipt · oklink.com/xlayer/tx/0x6409…69ef5</a>
+        <a className="phase3-evidence-link" href="https://www.oklink.com/x-layer/evm/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5" target="_blank" rel="noreferrer">Open OKLink lookup · receipt confirmed by X Layer RPC</a>
       </div>
     </Phase3Frame>
   );

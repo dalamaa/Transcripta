@@ -2,6 +2,7 @@
 
 import { ArrowRight, CircleAlert, ExternalLink, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { EXPLORER_TX_BASE } from "../lib/mainnet-audit";
 
 const facts = [
   { label: "Approved academic record", explanation: "The university has already approved or certified the record." },
@@ -46,6 +47,6 @@ export default function TapeOutEvaluator({ onEvaluated }: { onEvaluated?: () => 
     <div className="tapeout-action"><button className="button button-primary" disabled={busy} onClick={() => void evaluate()}>{busy ? "Evaluating on X Layer…" : "Evaluate on X Layer"} <ArrowRight size={16} /></button><span>Read-only · no payment, receipt or network fee</span></div>
     {error && <div className="guided-result failure" role="alert"><CircleAlert size={19} /><div><strong>Live result unavailable</strong><span>{error}</span></div></div>}
     {result && <div className={`guided-result ${result.allowed ? "success" : "failure"}`} role="status"><ShieldCheck size={19} /><div><strong>{result.allowed ? "Delivery eligible" : "Delivery not eligible"}</strong><span>Official processor returned {result.outputs.firstPair}, {result.outputs.secondPair}, then {result.outputs.combined} for input {result.input}. This was a live read-only evaluation, not a delivery request.</span></div></div>}
-    <div className="tapeout-historical"><strong>Historical vault-enforced delivery</strong><p>On December 1, the deployed vault submitted all four true conditions (`0x0f`), emitted a successful policy event, and authorized one paid delivery. That transaction is separate from your interactive checks.</p><a href="https://www.oklink.com/xlayer/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5" target="_blank" rel="noreferrer">View the actual delivery receipt <ExternalLink size={14} /></a></div>
+    <div className="tapeout-historical"><strong>Historical vault-enforced delivery</strong><p>On December 1, the deployed vault submitted all four true conditions (`0x0f`), emitted a successful policy event, and authorized one paid delivery. The X Layer RPC receipt confirms this transaction; OKLink may not display it. This transaction is separate from your interactive checks.</p><a href={`${EXPLORER_TX_BASE}0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5`} target="_blank" rel="noreferrer">Open OKLink lookup <ExternalLink size={14} /></a></div>
   </div>;
 }

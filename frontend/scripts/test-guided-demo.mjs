@@ -64,7 +64,8 @@ try {
   await page.locator(".audit-timeline details").filter({ hasText: "Academic record corrected" }).locator("summary").click();
   await page.getByText("No reason or supporting evidence commitment is present").waitFor();
   assert.equal(await page.getByRole("button", { name: /Evaluate TapeOut conditions/ }).isEnabled(), true);
-  assert.equal(await page.locator('a[href="https://www.oklink.com/xlayer/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e"]').count(), 1);
+  assert.equal(await page.locator('a[href="https://www.oklink.com/x-layer/evm/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e"]').count(), 1);
+  await page.getByText("Configured issuer · Record version 4 → 5").waitFor();
   await page.screenshot({ path: "../docs/screenshots/guided-mainnet-history-desktop.png", fullPage: true });
   await page.getByRole("button", { name: /Evaluate TapeOut conditions/ }).click();
   assert.equal(await page.getByText("You've completed Selene's journey.").count(), 0);
