@@ -416,7 +416,9 @@ export function createTranscriptPdf(
 ) {
   const totals = calculateAcademicTotals(record.courses);
   const lines = [
-    "NORTHBRIDGE UNIVERSITY",
+    record.institutionId === DEMO_INSTITUTION_ID
+      ? "CEDARFIELD UNIVERSITY"
+      : record.institutionId.replaceAll("-", " ").toUpperCase(),
     "OFFICE OF THE UNIVERSITY REGISTRAR",
     "OFFICIAL ACADEMIC TRANSCRIPT",
     "",

@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = process.env.GUIDED_TEST_URL ?? "http://127.0.0.1:3200";
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+});
+
+try {
+  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(base);
+  assert.equal(await page.locator('a[href="/try"]').count() >= 1, true);
+  await page.goto(`${base}/try`);
+  await page.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: /Continue to review/ }).count(), 0);
+  await page.getByRole("button", { name: "Use this record" }).click();
+  assert.equal(await page.getByRole("button", { name: /Continue to review/ }).isDisabled(), true);
+  await page.getByLabel("Receiving institution").selectOption("Northbridge Graduate School");
+  await page.getByRole("button", { name: /Continue to review/ }).click();
+  await page.getByText("Demonstration payment — no real funds charged.").waitFor();
+  await page.getByRole("button", { name: /Confirm demonstration payment/ }).click();
+  await page.getByText("CFU/TR/2026/0392").first().waitFor();
+  assert.equal(await page.getByRole("button", { name: /View receiving institution/ }).isDisabled(), true);
+  await page.getByRole("button", { name: "Open request" }).click();
+  await page.getByText("Eligibility checked automatically").waitFor();
+  await page.screenshot({ path: "../docs/screenshots/guided-institution-desktop.png", fullPage: true });
+  await page.getByRole("button", { name: /View receiving institution/ }).click();
+  await page.getByRole("button", { name: /Open transcript/ }).click();
+  await page.getByRole("button", { name: /Verify transcript/ }).click();
+  await page.getByText("Document integrity verified").waitFor();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Download verified PDF/ }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "selene-okoro-demonstration-transcript.pdf");
+  await page.screenshot({ path: "../docs/screenshots/guided-verification-desktop.png", fullPage: true });
+  await page.getByRole("button", { name: /Try an integrity check/ }).click();
+  await page.getByRole("button", { name: "Change grade from A to B" }).click();
+  await page.getByRole("button", { name: /Verify modified PDF/ }).click();
+  await page.getByText("Verification failed as expected").waitFor();
+  await page.reload();
+  await page.getByText("Verification failed as expected").waitFor();
+  const copiedTab = await context.newPage();
+  await copiedTab.goto(`${base}/try`);
+  await copiedTab.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
+  assert.equal(await copiedTab.getByText("Verification failed as expected").count(), 0);
+  const sharedKeys = await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("transcripta.guided-demo")));
+  assert.deepEqual(sharedKeys, []);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
+  await copiedTab.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
+  await context.close();
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const mobilePage = await mobile.newPage();
+  await mobilePage.goto(`${base}/try`);
+  await mobilePage.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
+  assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await mobilePage.screenshot({ path: "../docs/screenshots/guided-graduate-mobile.png", fullPage: true });
+  await mobile.close();
+  console.log("Guided browser journey passed: controls, payment disclosure, institutional continuity, verification, download, tamper rejection, reload, isolation, reset, mobile width.");
+} finally {
+  await browser.close();
+}
