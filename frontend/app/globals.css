@@ -698,6 +698,26 @@ h1, h2, h3, p { margin: 0; }
 .audit-detail p strong { color: var(--navy-900); }
 .audit-detail a { align-items: center; color: var(--blue); display: inline-flex; font-size: 11px; font-weight: 800; gap: 6px; margin-top: 15px; }
 .audit-footer { color: var(--slate); font-size: 10px; line-height: 1.6; margin: 21px 0 0; }
+.tapeout-intro { color: var(--slate); font-size: 13px; line-height: 1.65; margin: 12px 0 24px; max-width: 570px; }
+.tapeout-facts { border: 1px solid var(--line); border-radius: 8px; max-width: 600px; overflow: hidden; }
+.tapeout-facts label { align-items: center; border-bottom: 1px solid var(--line-soft); cursor: pointer; display: flex; gap: 15px; padding: 15px 18px; }
+.tapeout-facts label:last-child { border-bottom: 0; }
+.tapeout-facts label.enabled { background: #f8fcfa; }
+.tapeout-facts input { accent-color: var(--emerald); height: 17px; width: 17px; }
+.tapeout-facts label > span { display: block; }
+.tapeout-facts strong, .tapeout-facts small { display: block; }
+.tapeout-facts strong { color: var(--navy-950); font-size: 12px; }
+.tapeout-facts small { color: var(--slate); font-size: 11px; margin-top: 3px; }
+.tapeout-action { align-items: center; display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 22px; }
+.tapeout-action .button { align-items: center; display: inline-flex; gap: 8px; }
+.tapeout-action > span { color: var(--slate); font-size: 11px; }
+.tapeout-historical { border-top: 1px solid var(--line); margin-top: 37px; max-width: 600px; padding-top: 20px; }
+.tapeout-historical strong { color: var(--navy-950); font-size: 13px; }
+.tapeout-historical p { color: var(--slate); font-size: 11px; line-height: 1.6; margin: 5px 0 10px; }
+.tapeout-historical a { align-items: center; color: var(--blue); display: inline-flex; font-size: 11px; font-weight: 800; gap: 6px; }
+.guided-complete { background: var(--blue-soft); border-radius: 7px; display: grid; gap: 4px; margin-top: 28px; max-width: 600px; padding: 16px; }
+.guided-complete strong { color: var(--navy-950); font-size: 12px; }
+.guided-complete span { color: var(--slate); font-size: 11px; }
 
 @media (max-width: 760px) {
   .guided-header { gap: 10px; height: 64px; padding: 0 16px; }

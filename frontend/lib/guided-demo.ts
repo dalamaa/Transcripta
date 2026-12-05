@@ -7,6 +7,7 @@ export const DEMO_STORAGE_KEY = "transcripta.guided-demo.v1";
 export type GuidedState = {
   step: number;
   highestStep: number;
+  recordSelected: boolean;
   destination: string;
   paymentConfirmed: boolean;
   requestOpened: boolean;
@@ -15,6 +16,10 @@ export type GuidedState = {
   downloaded: boolean;
   altered: boolean;
   alteredRejected: boolean;
+  integrityCompleted: boolean;
+  correctionExplored: boolean;
+  historyViewed: boolean;
+  tapeoutEvaluated: boolean;
   originalDigest: string;
 };
 
@@ -22,6 +27,7 @@ export function initialGuidedState(): GuidedState {
   return {
     step: 0,
     highestStep: 0,
+    recordSelected: false,
     destination: "",
     paymentConfirmed: false,
     requestOpened: false,
@@ -30,6 +36,10 @@ export function initialGuidedState(): GuidedState {
     downloaded: false,
     altered: false,
     alteredRejected: false,
+    integrityCompleted: false,
+    correctionExplored: false,
+    historyViewed: false,
+    tapeoutEvaluated: false,
     originalDigest: "",
   };
 }
@@ -40,9 +50,17 @@ export function loadGuidedState(): GuidedState {
     if (!stored) return initialGuidedState();
     const value = JSON.parse(stored) as Partial<GuidedState>;
     const state = { ...initialGuidedState(), ...value };
-    if (!Number.isInteger(state.step) || state.step < 0 || state.step > 7) return initialGuidedState();
-    if (!Number.isInteger(state.highestStep) || state.highestStep < state.step || state.highestStep > 7) return initialGuidedState();
-    return state;
+    if (!Number.isInteger(state.step) || state.step < 0 || state.step > 8) return initialGuidedState();
+    if (!Number.isInteger(state.highestStep) || state.highestStep < state.step || state.highestStep > 8) return initialGuidedState();
+    const allowed = !state.recordSelected ? 0
+      : !state.destination ? 1
+      : !state.paymentConfirmed ? 2
+      : !state.requestOpened ? 3
+      : !state.notificationOpened ? 4
+      : !state.verified || !state.downloaded ? 5
+      : !state.integrityCompleted ? 6
+      : !state.correctionExplored || !state.historyViewed ? 7 : 8;
+    return { ...state, step: Math.min(state.step, allowed), highestStep: Math.min(state.highestStep, allowed) };
   } catch {
     return initialGuidedState();
   }

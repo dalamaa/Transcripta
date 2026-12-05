@@ -4323,7 +4323,7 @@ function GraduateRequestFlow({
             </div>
           </div>
           <p className="payment-disclosure">
-            Demonstration payment only · no Naira settlement is connected.
+            Demonstration payment — no real funds charged.
           </p>
           {error && (
             <div className="inline-error" role="alert">
@@ -4607,7 +4607,7 @@ function RequestFlow({
             </div>
           </div>
           <p className="payment-disclosure">
-            Demonstration payment only · no Naira settlement is connected.
+            Demonstration payment — no real funds charged.
           </p>
           {error && (
             <div className="inline-error" role="alert">

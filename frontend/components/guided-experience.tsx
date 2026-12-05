@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { DEMO_STORAGE_KEY, digest, guide, initialGuidedState, loadGuidedState, samplePdf, saveGuidedState, type GuidedState } from "../lib/guided-demo";
 import { downloadBytes } from "../lib/secure-record";
 import MainnetHistory from "./mainnet-history";
+import TapeOutEvaluator from "./tapeout-evaluator";
 
-const labels = ["Graduate", "Destination", "Review and pay", "Issuing university", "Receiving institution", "Verify and download", "Integrity check", "Mainnet history"];
+const labels = ["Graduate", "Destination", "Review and pay", "Issuing university", "Receiving institution", "Verify and download", "Integrity check", "Mainnet history", "TapeOut evaluation"];
 
 export default function GuidedExperience() {
   const [state, setState] = useState<GuidedState>(initialGuidedState);
@@ -56,7 +57,7 @@ export default function GuidedExperience() {
     setBusy(true);
     try {
       const actual = await digest(samplePdf(true));
-      patch({ alteredRejected: actual !== state.originalDigest });
+      patch({ alteredRejected: actual !== state.originalDigest, integrityCompleted: actual !== state.originalDigest });
       setError(actual === state.originalDigest ? "The modified document unexpectedly matched. Please reset the demo." : "");
     } catch { setError("The altered document could not be checked."); }
     finally { setBusy(false); }
@@ -81,14 +82,14 @@ export default function GuidedExperience() {
         <div className="guided-rail-foot"><LockKeyhole size={15} /> Your actions stay in this browser tab.</div>
       </aside>
       <div className="guided-main">
-        <div className="guided-topline"><span>{state.step + 1} of {labels.length}</span><span>{state.step <= 2 ? "Graduate portal" : state.step === 3 ? "University portal" : state.step <= 5 ? "Receiving institution" : state.step === 6 ? "Integrity exercise" : "Historical evidence"}</span></div>
+        <div className="guided-topline"><span>{state.step + 1} of {labels.length}</span><span>{state.step <= 2 ? "Graduate portal" : state.step === 3 ? "University portal" : state.step <= 5 ? "Receiving institution" : state.step === 6 ? "Integrity exercise" : state.step === 7 ? "Historical evidence" : "Live policy check"}</span></div>
         {!ready ? <p role="status">Preparing the demonstration…</p> : <>
           {state.step === 0 && <section className="guided-panel">
             <div className="guided-role"><GraduationCap size={18} /> Graduate portal</div>
             <h1>Request Selene&apos;s transcript</h1>
             <p className="guided-instruction">Review the preloaded academic record, then choose it for this request.</p>
             <div className="guided-record"><div className="guided-record-head"><span className="guided-crest">C</span><span>Cedarfield University</span><BadgeCheck size={18} /></div><div className="guided-record-body"><span className="guided-kicker">Academic record</span><h2>{guide.graduate.name}</h2><p>{guide.graduate.programme}</p><dl><div><dt>Matriculation</dt><dd>{guide.graduate.matriculationNumber}</dd></div><div><dt>Graduated</dt><dd>{guide.graduate.graduationYear}</dd></div><div><dt>Record status</dt><dd>Ready for eligible requests</dd></div></dl></div></div>
-            <button className="button button-primary guided-primary" onClick={() => next()}>Use this record <ArrowRight size={16} /></button>
+            <button className="button button-primary guided-primary" onClick={() => next({ recordSelected: true })}>Use this record <ArrowRight size={16} /></button>
           </section>}
           {state.step === 1 && <section className="guided-panel">
             <div className="guided-role"><GraduationCap size={18} /> Graduate portal</div><h1>Where should it go?</h1><p className="guided-instruction">Select the receiving institution for Selene&apos;s request.</p>
@@ -131,7 +132,13 @@ export default function GuidedExperience() {
           </section>}
           {state.step === 7 && <section className="guided-panel guided-audit-panel">
             <div className="guided-role"><ShieldCheck size={18} /> Historical blockchain evidence</div><h1>What the chain actually recorded</h1><p className="guided-instruction">Open any event to see the actor, record version and exact values in its receipt.</p>
-            <MainnetHistory />
+            <MainnetHistory onCorrectionExplored={() => patch({ correctionExplored: true })} />
+            <button className="button button-primary guided-primary" disabled={!state.correctionExplored} onClick={() => next({ historyViewed: true })}>Evaluate TapeOut conditions <ArrowRight size={16} /></button>
+          </section>}
+          {state.step === 8 && <section className="guided-panel guided-audit-panel">
+            <div className="guided-role"><ShieldCheck size={18} /> Live X Layer evaluation</div><h1>What makes a delivery eligible?</h1>
+            <TapeOutEvaluator onEvaluated={() => patch({ tapeoutEvaluated: true })} />
+            {state.tapeoutEvaluated && <div className="guided-complete"><strong>You&apos;ve completed Selene&apos;s journey.</strong><span>Use Back to revisit a step, Reset to begin again, or Exit to return to Transcripta.</span></div>}
           </section>}
           {error && <p className="guided-error" role="alert">{error}</p>}
           <div className="guided-bottom"><button className="button button-quiet" disabled={state.step === 0} onClick={back}><ArrowLeft size={15} /> Back</button><span>Fictional academic record · no real payment or delivery</span></div>
