@@ -40,8 +40,8 @@ export function loadGuidedState(): GuidedState {
     if (!stored) return initialGuidedState();
     const value = JSON.parse(stored) as Partial<GuidedState>;
     const state = { ...initialGuidedState(), ...value };
-    if (!Number.isInteger(state.step) || state.step < 0 || state.step > 6) return initialGuidedState();
-    if (!Number.isInteger(state.highestStep) || state.highestStep < state.step || state.highestStep > 6) return initialGuidedState();
+    if (!Number.isInteger(state.step) || state.step < 0 || state.step > 7) return initialGuidedState();
+    if (!Number.isInteger(state.highestStep) || state.highestStep < state.step || state.highestStep > 7) return initialGuidedState();
     return state;
   } catch {
     return initialGuidedState();

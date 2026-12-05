@@ -5,8 +5,9 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, CircleAlert, Downl
 import { useEffect, useState } from "react";
 import { DEMO_STORAGE_KEY, digest, guide, initialGuidedState, loadGuidedState, samplePdf, saveGuidedState, type GuidedState } from "../lib/guided-demo";
 import { downloadBytes } from "../lib/secure-record";
+import MainnetHistory from "./mainnet-history";
 
-const labels = ["Graduate", "Destination", "Review and pay", "Issuing university", "Receiving institution", "Verify and download", "Integrity check"];
+const labels = ["Graduate", "Destination", "Review and pay", "Issuing university", "Receiving institution", "Verify and download", "Integrity check", "Mainnet history"];
 
 export default function GuidedExperience() {
   const [state, setState] = useState<GuidedState>(initialGuidedState);
@@ -35,7 +36,7 @@ export default function GuidedExperience() {
   const patch = (update: Partial<GuidedState>) => setState((current) => ({ ...current, ...update }));
   const next = (update: Partial<GuidedState> = {}) => {
     setError("");
-    setState((current) => ({ ...current, ...update, step: Math.min(current.step + 1, 6), highestStep: Math.max(current.highestStep, Math.min(current.step + 1, 6)) }));
+    setState((current) => ({ ...current, ...update, step: Math.min(current.step + 1, labels.length - 1), highestStep: Math.max(current.highestStep, Math.min(current.step + 1, labels.length - 1)) }));
   };
   const back = () => { setError(""); patch({ step: Math.max(0, state.step - 1) }); };
   const reset = () => { window.sessionStorage.removeItem(DEMO_STORAGE_KEY); setError(""); setState({ ...initialGuidedState(), originalDigest: state.originalDigest }); };
@@ -80,7 +81,7 @@ export default function GuidedExperience() {
         <div className="guided-rail-foot"><LockKeyhole size={15} /> Your actions stay in this browser tab.</div>
       </aside>
       <div className="guided-main">
-        <div className="guided-topline"><span>{state.step + 1} of {labels.length}</span><span>{state.step <= 2 ? "Graduate portal" : state.step === 3 ? "University portal" : state.step <= 5 ? "Receiving institution" : "Integrity exercise"}</span></div>
+        <div className="guided-topline"><span>{state.step + 1} of {labels.length}</span><span>{state.step <= 2 ? "Graduate portal" : state.step === 3 ? "University portal" : state.step <= 5 ? "Receiving institution" : state.step === 6 ? "Integrity exercise" : "Historical evidence"}</span></div>
         {!ready ? <p role="status">Preparing the demonstration…</p> : <>
           {state.step === 0 && <section className="guided-panel">
             <div className="guided-role"><GraduationCap size={18} /> Graduate portal</div>
@@ -125,7 +126,12 @@ export default function GuidedExperience() {
             {state.altered && !state.alteredRejected && <button className="button button-primary guided-primary" disabled={busy} onClick={() => void verifyAltered()}>{busy ? "Checking modified PDF…" : "Verify modified PDF"} <ArrowRight size={16} /></button>}
             {state.alteredRejected && <div className="guided-result failure" role="status"><CircleAlert size={19} /><div><strong>Verification failed as expected</strong><span>The modified PDF has a different fingerprint. The original verified PDF remains available.</span></div></div>}
             {state.alteredRejected && <button className="button button-secondary guided-primary" onClick={() => { patch({ altered: false, alteredRejected: false }); }}>Restore original copy</button>}
+            {state.alteredRejected && <button className="button button-primary guided-primary guided-next-evidence" onClick={() => next()}>Explore mainnet history <ArrowRight size={16} /></button>}
             <p className="guided-fineprint">Both checks compute SHA-256 from the actual PDF bytes in this tab.</p>
+          </section>}
+          {state.step === 7 && <section className="guided-panel guided-audit-panel">
+            <div className="guided-role"><ShieldCheck size={18} /> Historical blockchain evidence</div><h1>What the chain actually recorded</h1><p className="guided-instruction">Open any event to see the actor, record version and exact values in its receipt.</p>
+            <MainnetHistory />
           </section>}
           {error && <p className="guided-error" role="alert">{error}</p>}
           <div className="guided-bottom"><button className="button button-quiet" disabled={state.step === 0} onClick={back}><ArrowLeft size={15} /> Back</button><span>Fictional academic record · no real payment or delivery</span></div>

@@ -41,6 +41,13 @@ try {
   await page.getByText("Verification failed as expected").waitFor();
   await page.reload();
   await page.getByText("Verification failed as expected").waitFor();
+  await page.getByRole("button", { name: /Explore mainnet history/ }).click();
+  await page.getByRole("heading", { name: "What the chain actually recorded" }).waitFor();
+  assert.equal(await page.locator(".audit-timeline details").count(), 13);
+  await page.locator(".audit-timeline details").filter({ hasText: "Academic record corrected" }).locator("summary").click();
+  await page.getByText("No reason or supporting evidence commitment is present").waitFor();
+  assert.equal(await page.locator('a[href="https://www.oklink.com/xlayer/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e"]').count(), 1);
+  await page.screenshot({ path: "../docs/screenshots/guided-mainnet-history-desktop.png", fullPage: true });
   const copiedTab = await context.newPage();
   await copiedTab.goto(`${base}/try`);
   await copiedTab.getByRole("heading", { name: "Request Selene's transcript" }).waitFor();
