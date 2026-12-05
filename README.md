@@ -7,12 +7,14 @@ Transcripta is managed transcript infrastructure for universities. It starts **w
 
 | Explore | Link |
 | --- | --- |
-| Public application | [transcripta.penipex.com](https://transcripta.penipex.com/) — existing read-only tour |
-| Guided interactive demo | `/try` in the approved **local release candidate**; public deployment pending |
-| Final approved video | [Watch the 2:59 demonstration](https://youtu.be/jkam7JhtDHY) |
+| Public application | [https://transcripta.penipex.com/](https://transcripta.penipex.com/) |
+| Guided interactive demo | [https://transcripta.penipex.com/try](https://transcripta.penipex.com/try) |
+| Final demo video | [https://youtu.be/jkam7JhtDHY](https://youtu.be/jkam7JhtDHY) |
 | Judge path | [Independent judge guide](docs/JUDGE_GUIDE.md) |
 | Blockchain proof | [Technical evidence](docs/TECHNICAL_EVIDENCE.md) · [13 decoded historical events](frontend/lib/mainnet-audit.ts) |
 | Source and updates | [GitHub](https://github.com/dalamaa/Transcripta) · [X](https://x.com/TranscriptaHQ) |
+
+The public application runs the approved release commit `9913aa04a63787df138bdc1f0cafde54ac0d52f1` as a read-only product experience.
 
 ## The problem: a Nigerian starting point
 
@@ -47,13 +49,13 @@ The December 1 mainnet vault had ordered HOD, Dean and Registrar approvals. Thos
 | Receiving institution | Recipient-bound retrieval, verification and download |
 | Transcripta administration | Institution and service oversight; production controls remain planned |
 
-The approved local `/try` candidate carries fictional graduate **Selene**, one request reference and one destination across those perspectives. Visitors select her record and destination; confirm **“Demonstration payment — no real funds charged”**; open the same request from the university view; verify and download a generated PDF; alter a grade and see a real SHA-256 mismatch; explore the historical mainnet timeline; and vary four conditions in a live read-only TapeOut evaluation. Each step advances after its required action. State is isolated in the visitor's browser tab through `sessionStorage`. The existing public site remains a separate read-only tour until deployment is approved.
+The [guided interactive demo](https://transcripta.penipex.com/try) follows fictional graduate **Selene**, one request reference and one destination across those perspectives. Visitors select her record and destination; confirm **“Demonstration payment — no real funds charged”**; open the same request from the university view; verify and download a generated PDF; alter a grade and see a real SHA-256 mismatch; explore the historical mainnet timeline; and vary four conditions in a live read-only TapeOut evaluation. Each step advances after its required action. State is isolated in the visitor's browser tab.
 
-![Local guided graduate step](docs/screenshots/guided-graduate-mobile.png)
+![Guided graduate step](docs/screenshots/guided-graduate-mobile.png)
 
-![Local guided institution step](docs/screenshots/guided-institution-desktop.png)
+![Guided institution step](docs/screenshots/guided-institution-desktop.png)
 
-![Local guided integrity step](docs/screenshots/guided-verification-desktop.png)
+![Guided integrity step](docs/screenshots/guided-verification-desktop.png)
 
 The guided payment, automatic issuer processing, notification and delivery are **modeled**. PDF byte generation and digest comparison are **genuine browser-local** checks but do not certify Selene against the mainnet vault. The official processor exercise uses real `eth_call` reads and creates no transaction or fee. The historical audit concerns a **different fictional record**. [Screenshots](docs/SCREENSHOTS.md) are product evidence, not receipt proof.
 
@@ -81,9 +83,9 @@ The [paid delivery receipt](https://www.oklink.com/x-layer/evm/tx/0x64097928b10e
 
 The [Registrar reapproval receipt](https://www.oklink.com/x-layer/evm/tx/0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064) was confirmed through two X Layer RPC endpoints (block `77346604`, December 1 at 09:00:40 UTC). OKLink lookup availability is inconsistent for several historical hashes; the cause is unknown. The [13 decoded event entries](frontend/lib/mainnet-audit.ts) expose exact log fields, actors, authority, timestamps, versions and separately labeled inferred commitments. Public RPC does not expose `debug_traceTransaction`; the receipt proves the policy and delivery events, while wiring and a local fork trace support the three nested calls. [Complete receipts and accounting](docs/TECHNICAL_EVIDENCE.md).
 
-![Historical mainnet event history in the local guided candidate](docs/screenshots/guided-mainnet-history-desktop.png)
+![Historical mainnet event history in the guided demo](docs/screenshots/guided-mainnet-history-desktop.png)
 
-![Live read-only TapeOut condition controls in the local guided candidate](docs/screenshots/guided-tapeout-desktop.png)
+![Live read-only TapeOut condition controls in the guided demo](docs/screenshots/guided-tapeout-desktop.png)
 
 ## Privacy, resilience and trust boundaries
 

@@ -1,10 +1,10 @@
 # Independent judge guide
 
-[README](../README.md) · [Final approved video (2:59)](https://youtu.be/jkam7JhtDHY) · [Source](https://github.com/dalamaa/Transcripta). No wallet, OKB or registration is required to inspect the public site or receipts.
+[Public application](https://transcripta.penipex.com/) · [Guided interactive demo](https://transcripta.penipex.com/try) · [Final demo video](https://youtu.be/jkam7JhtDHY) · [Source](https://github.com/dalamaa/Transcripta). No wallet, OKB or registration is required to inspect the public site or receipts.
 
 ## Product path
 
-Open the [current public application](https://transcripta.penipex.com/), which remains a read-only tour. The connected **Try the demo** route `/try` is in the approved **local release candidate**, pending public deployment. It guides visitors through fictional graduate Selene's record, destination, **“Demonstration payment — no real funds charged”**, issuing institution, receiving institution, real browser PDF integrity check, historical mainnet correction and live read-only TapeOut evaluation. The visitor performs each action; state is isolated in the browser tab. Payment, delivery and notification are modeled. PDF byte hashing and official circuit `eth_call` reads are genuine.
+Open the [public application](https://transcripta.penipex.com/) and select **Try the demo**, or go directly to [https://transcripta.penipex.com/try](https://transcripta.penipex.com/try). The connected journey guides visitors through fictional graduate Selene's record, destination, **“Demonstration payment — no real funds charged”**, issuing institution, receiving institution, browser PDF integrity check, historical mainnet correction and live read-only TapeOut evaluation. The visitor performs each action; state is isolated in the browser tab. Payment, delivery and notification are modeled. PDF byte hashing and official circuit `eth_call` reads are genuine. The deployed application commit is `9913aa04a63787df138bdc1f0cafde54ac0d52f1`.
 
 ## Mainnet proof path
 

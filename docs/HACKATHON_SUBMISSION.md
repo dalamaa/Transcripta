@@ -30,10 +30,11 @@ An illustrative unbatched scenario of 50,000 record state transactions, 100,000 
 
 ## Demo, source and video fields
 
-- Current public read-only application: https://transcripta.penipex.com/
-- Guided /try route: approved **local release candidate**, pending public deployment.
-- Repository: https://github.com/dalamaa/Transcripta
-- Final approved video: https://youtu.be/jkam7JhtDHY
+- Public application: [https://transcripta.penipex.com/](https://transcripta.penipex.com/)
+- Guided interactive demo: [https://transcripta.penipex.com/try](https://transcripta.penipex.com/try)
+- Repository: [https://github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)
+- Final demo video: [https://youtu.be/jkam7JhtDHY](https://youtu.be/jkam7JhtDHY)
+- Deployed application commit: `9913aa04a63787df138bdc1f0cafde54ac0d52f1`
 - Project X: https://x.com/TranscriptaHQ
 - Detailed judge path: [JUDGE_GUIDE.md](JUDGE_GUIDE.md)
 - Evidence: [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md)

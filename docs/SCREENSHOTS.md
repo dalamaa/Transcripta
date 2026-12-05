@@ -1,6 +1,6 @@
 # Product screenshots
 
-The files in this directory show fictional product records. They are visual evidence, not additional blockchain receipts. The guided /try images were captured from the **approved local release candidate** and are not proof of public deployment.
+The files in this directory show fictional product records. They are visual evidence, not additional blockchain receipts. The guided images show the experience available at [https://transcripta.penipex.com/try](https://transcripta.penipex.com/try); screenshots themselves do not establish blockchain execution.
 
 | Image | Meaning |
 | --- | --- |

@@ -1,8 +1,8 @@
-# Submission release candidate boundaries
+# Public release boundaries
 
-This document describes the candidate prepared from the frozen video commit. It is not a deployment record. The public site and repository change only after explicit approval and release.
+The public application at [https://transcripta.penipex.com/](https://transcripta.penipex.com/) runs the approved application commit `9913aa04a63787df138bdc1f0cafde54ac0d52f1`. These boundaries describe the deployed read-only experience and the separately validated local workflow.
 
-The subsequently approved local candidate also contains the guided `/try` route. The visitor acts on one fictional Selene request in tab-isolated `sessionStorage`; payment, issuer processing and delivery are modeled, browser PDF hashing is real, and the official TapeOut condition exercise uses live read-only `eth_call`. Its 13-event audit is historical mainnet evidence for a different fictional record. The current public host still serves the older read-only tour. The [final approved video](https://youtu.be/jkam7JhtDHY) is uploaded; its local source and checksum remain frozen.
+The [guided interactive demo](https://transcripta.penipex.com/try) lets visitors act on one fictional Selene request in tab-isolated browser state; payment, issuer processing and delivery are modeled, browser PDF hashing is real, and the official TapeOut condition exercise uses live read-only `eth_call`. Its 13-event audit is historical mainnet evidence for a different fictional record. The [final demo video](https://youtu.be/jkam7JhtDHY) is uploaded; its local source and checksum remain frozen.
 
 | Surface | What it demonstrates | Boundary |
 |---|---|---|
@@ -30,6 +30,6 @@ node experiments/start-local-demo.mjs
 
 The launcher starts a mainnet fork, deploys the local vault and compatible processor, starts two local encrypted replicas and launches the Next.js UI. Explore `/demo`, `/institution`, `/graduate`, `/recipient` and `/verify`. Run `forge test` for contract regression coverage. The local fork does not submit mainnet transactions.
 
-## Release and rollback gate
+## Release and rollback record
 
-Before deployment, make a dated backup of `/opt/transcripta-data/relay-a` and `relay-b`, record the current checkout revision and Docker image ID, and check free disk space. Build the approved commit from a public branch on the existing VPS with the production environment file. Check health, routes and API denials before and after switching the service. Retain the previous image and checkout for rollback. No backup, push or deployment has been performed by preparing this candidate.
+The approved commit was published and deployed to the public application. The previous Transcripta release is retained at `/opt/transcripta-release-backups/20261205-9913aa0`, with rollback image `transcripta:rollback-20261205-9913aa0`. Public acceptance checks covered the guided journey, PDF verification and tamper rejection, live read-only TapeOut evaluation, and production API mutation denials. Unrelated application containers retained their original IDs and running states.
