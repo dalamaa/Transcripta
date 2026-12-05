@@ -2,6 +2,8 @@
 
 This document describes the candidate prepared from the frozen video commit. It is not a deployment record. The public site and repository change only after explicit approval and release.
 
+The subsequently approved local candidate also contains the guided `/try` route. The visitor acts on one fictional Selene request in tab-isolated `sessionStorage`; payment, issuer processing and delivery are modeled, browser PDF hashing is real, and the official TapeOut condition exercise uses live read-only `eth_call`. Its 13-event audit is historical mainnet evidence for a different fictional record. The current public host still serves the older read-only tour. The [final approved video](https://youtu.be/jkam7JhtDHY) is uploaded; its local source and checksum remain frozen.
+
 | Surface | What it demonstrates | Boundary |
 |---|---|---|
 | Public institution and graduate portals | Refined dashboards, academic records, requests, exceptions, delivery history and illustrative revenue | Fictional browser data, read-only; no payment, delivery or on-chain receipt is created |
@@ -14,7 +16,7 @@ The official TapeOut delivery policy is mandatory in both vault architectures. T
 
 The public release uses `NEXT_PUBLIC_NETWORK_MODE=mainnet` and `NEXT_PUBLIC_SUBMISSION_PREVIEW=1`. The preview flag is a browser presentation choice; the server independently refuses production relay POSTs, local queue and identity requests, local signing, and administrator sessions. The `/admin` page returns 404. The Docker build context excludes `private/`, environment files, keys, wallets, local data, build output and secrets. Public relay GET returns only ciphertext and still requires recipient-bound decryption plus chain validation before a transcript is shown.
 
-Existing mainnet contracts, evidence and release tags are preserved. No new contract deployment or blockchain transaction is needed for this read-only release. The approved video remains private in the repository workspace and is supplied through the hackathon submission channel. Its checksum is in `FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md`.
+Existing mainnet contracts, evidence and release tags are preserved. No new contract deployment or blockchain transaction is needed for this read-only release. The approved video's **source file** remains private in the repository workspace; the [public uploaded video](https://youtu.be/jkam7JhtDHY) is frozen. Its checksum is in `FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md`.
 
 ## Reproduce the complete local workflow
 

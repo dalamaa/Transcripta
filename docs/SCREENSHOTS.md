@@ -1,12 +1,15 @@
 # Product screenshots
 
-The screenshots in `docs/screenshots/` are captured from the hosted Transcripta interface with fictional data. They are presentation evidence, not additional blockchain evidence.
+The files in this directory show fictional product records. They are visual evidence, not additional blockchain receipts. The guided /try images were captured from the **approved local release candidate** and are not proof of public deployment.
 
-| Screen | Purpose |
-|---|---|
-| [Landing page](screenshots/landing-desktop.png) | Customer promise and audience entry points |
-| [Landing page, mobile](screenshots/landing-mobile.png) | Responsive customer entry point |
-| [Recipient verification](screenshots/verify-desktop.png) | Independent verification entry point |
-| [Recipient verification, mobile](screenshots/verify-mobile.png) | Responsive recipient lookup |
+| Image | Meaning |
+| --- | --- |
+| [Landing desktop](screenshots/landing-desktop.png) and [mobile](screenshots/landing-mobile.png) | Current product entry point |
+| [Guided graduate](screenshots/guided-graduate-mobile.png) | Selene's fictional request path |
+| [Guided institution](screenshots/guided-institution-desktop.png) | Same modeled request in the issuer view |
+| [Guided verification](screenshots/guided-verification-desktop.png) | Genuine browser-local PDF digest exercise |
+| [Guided mainnet history](screenshots/guided-mainnet-history-desktop.png) | Historical 13-event timeline for a different fictional record |
+| [Guided TapeOut](screenshots/guided-tapeout-desktop.png) | Live read-only eligibility controls |
+| [Verification desktop](screenshots/verify-desktop.png) and [mobile](screenshots/verify-mobile.png) | Recipient verification entry point |
 
-The public browser proof in [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md) is the source of truth for the verification result. A screenshot does not replace a receipt, event log or read-only chain check.
+For actual transaction proof, use [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md) and the [decoded audit](../frontend/lib/mainnet-audit.ts).

@@ -20,15 +20,16 @@ The strongest human signal is simple: the value of an academic record is time-se
 
 Ahmadu Bello University's [official eTranscript service](https://transcript.abu.edu.ng/) already demonstrates online transcript requests, payment, tracking and e-copy delivery. The Federal Ministry of Education's [Evaluation and Accreditation System](https://essverify.education.gov.ng/) also provides an online route for credential evaluation and authentication.
 
-Transcripta is not claiming to invent online transcript requests. It goes beyond ordinary digitization in the demonstrated workflow by combining:
+Transcripta is not claiming to invent online transcript requests. Its refined transcript-first model combines:
 
-- one institutional approval sequence with later destination-specific delivery;
-- on-chain versioned commitments, approval history, payment records and revocation state;
+- a university's existing academic approval followed by authorized certification of an imported or registered record;
+- locally validated durable paid requests, exception handling and automatic resumption;
+- on-chain versioned commitments, authorized history, payment facts and revocation state;
 - a mandatory official TapeOut circuit-47 policy decision inside delivery authorization;
-- independently inspectable academic policy netlists in the separate compatible processor;
+- historical independently inspectable academic approval netlists in the separate compatible processor;
 - recipient-bound encrypted retrieval and verification against public CredentialVault state.
 
-These capabilities do not make the original academic data truthful by themselves. They make later changes, approval order, delivery conditions and recipient binding easier to check.
+These capabilities do not make the original academic data truthful by themselves. They make later changes, authorized actions, delivery conditions and recipient binding easier to check. The December 1 sequential HOD, Dean and Registrar events belong only to the earlier mainnet vault.
 
 ## Commercial significance for universities
 
@@ -44,9 +45,9 @@ This is a scenario for discussion. It is not an actual customer, partnership, fo
 
 | Problem documented by the sources | MVP response | What remains outside the proof |
 |---|---|---|
-| Paid requests can wait past a deadline | Approve once, then create a paid delivery for an already approved record | A real university's turnaround and staff workload have not been measured |
+| Paid requests can wait past a deadline | Locally preserve a paid request, fulfill eligible records automatically and resume after an exception is resolved | A real university's turnaround and staff workload have not been measured |
 | Grades or records can be missing or inconsistent | Validate course rows and preserve correction/version history | Validation cannot prove the source result is true |
-| Repeated approvals create delay | HOD, Dean and Registrar are recorded once in order; later delivery does not require a new Registrar signature | Initial approvals remain human decisions |
+| Repeated processing creates delay | University retains its own academic approval; authorized staff certify the approved package once and routine requests need no repeated academic sign-off | Certification and request resumption are locally validated, not deployed to the earlier mainnet vault |
 | Unofficial payment risk | Payment amount and recipient are checked by CredentialVault and recorded on chain | No Naira payment rail, bank settlement or independent anti-corruption investigation exists |
 | University service interruption | Previously authorized browser verification can use encrypted storage and public chain state while the optional university service is unavailable | The two replicas share one VPS, so this is not geographic disaster recovery |
 

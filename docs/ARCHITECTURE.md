@@ -1,27 +1,21 @@
-# Transcripta MVP architecture
+# Transcripta architecture
+
+Transcripta starts after the university's own academic approval. The refined vault can register a record, certify an imported previously approved package, preserve a paid request, and authorize delivery once eligibility is met. There is no mandatory HOD/Dean/Registrar sequence in the refined product. The old mainnet vault had that sequence; its December 1 events are historical evidence only.
 
 ```mermaid
 flowchart LR
-  UI[Next.js customer UI\nfictional records only]
-  Vault[CredentialVault\nlocal Anvil deployment]
-  Latch[TapeOutCompatibleProcessor\nregistered TAP-02 academic circuit]
-  Policy[VerifiGateTapeOutAdapter\nmandatory delivery policy gate]
-  Native[Live X Layer processor\n0x69F6…62cA / circuit 47]
-  Relay[Encrypted relay adapter\nNext API / two local nodes]
-  Uni[Optional university record service\nseparate process :3010]
-  Recipient[Recipient browser\nP-256 private key in IndexedDB]
-  Chain[X Layer mainnet fork\nAnvil :8545]
-
-  UI -->|createCredential / approve / requestDelivery| Vault
-  Vault -->|step() on each approval| Latch
-  Vault -->|fact-derived policy byte\ninside each delivery tx| Policy
-  Policy -->|three native eval calls| Native
-  Vault --> Chain
-  UI -->|ciphertext only| Relay
-  UI -. optional issuer dependency .-> Uni
-  Recipient -->|reference only| Relay
-  Recipient -->|read state, hash, authorization| Chain
-  Recipient -->|ECDH unwrap + AES-GCM decrypt| Recipient
+  UI[Graduate / institution / recipient UI] --> VAULT[CredentialVault]
+  WORKER[Local request worker and exception queue] --> VAULT
+  VAULT --> ADAPTER[Mandatory delivery policy adapter]
+  ADAPTER --> OFFICIAL[Official X Layer TapeOut processor circuit 47]
+  UI --> RELAY[Ciphertext relay: two processes on one VPS]
+  UI --> BROWSER[Recipient browser hash and authorization checks]
+  BROWSER --> VAULT
+  BROWSER --> RELAY
 ```
 
-The optional university-record service is not on the recipient verification path. Stopping it does not stop the encrypted relay or the chain. In local development, the sequential approval path uses a genuine TAP-02-compatible processor contract and a registered public netlist; it is not `LocalTapeOutSimulator`. That processor is an independent implementation and is not represented as an official X Layer deployment. The native combinational delivery processor remains a separate mandatory gate: `requestDelivery()` derives one input bit each from approval state, exact payment, recipient/destination/key binding, and the current non-revoked credential version. It then calls the adapter, which invokes the forked official X Layer processor three times and fails closed on any non-`0x01` result. Removing the configured policy gate makes delivery fail rather than silently falling back to Solidity-only authorization.
+The vault derives four eligibility facts from authenticated state: approved/certified record, exact payment, recipient/destination/key binding, and current non-revoked version. The adapter evaluates official circuit 47 three times to compose the four-input AND. Rejection or processor failure blocks authorization. The older academic approval path uses a separate independent TAP-02-compatible processor, circuits 1 and 2; that processor is not official TapeOut.
+
+The complete refined write path is validated on a disposable X Layer Anvil fork. The deployed mainnet vault is older and does not expose imported certification, durable paid requests or destination correction. The current public application denies writes. The local /try candidate is tab-isolated: payment, issuer processing and delivery are modeled; PDF hashing is browser-local; policy checks are live read-only X Layer calls; its audit is historical mainnet evidence from a different fictional record.
+
+The encrypted relay stores ciphertext in two processes on one VPS, not geographically distributed storage or official TapeRelay. Previously preserved authorized records can be verified during an optional university record-service outage if Transcripta storage, app, chain and recipient identity remain available. [README](../README.md) · [technical evidence](TECHNICAL_EVIDENCE.md) · [release boundaries](SUBMISSION_RELEASE_CANDIDATE.md).

@@ -1,5 +1,7 @@
 # TapeOut-first architecture decision
 
+> **Historical architecture record.** Its ordered HOD/Dean/Registrar circuit and role workspaces describe the earlier mainnet vault, not the refined transcript-first workflow. Transcripta now starts after a university's own academic approval; imported-record certification and durable paid requests are locally validated. The official circuit-47 delivery gate remains relevant. See [current architecture](ARCHITECTURE.md) and [README](../README.md). This record is preserved to explain the earlier blockchain evidence.
+
 Evidence snapshot: read-only X Layer observations at blocks `77320444`–`77320445`, plus a fresh local Anvil fork run. No public transaction, purchase, marketplace contact, or TapeRelay object was created.
 
 ## Decision

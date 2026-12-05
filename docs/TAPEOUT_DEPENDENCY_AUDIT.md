@@ -1,5 +1,7 @@
 # TapeOut dependency, X Layer integration and ecosystem economic audit
 
+**Current-product interpretation (2026-12-05):** This is a preserved technical audit of the December 1 earlier vault and refined local extension. Its HOD/Dean/Registrar approval path and repeated-approval gas calculation are historical or counterfactual, not the current required workflow. Transcripta starts after a university's own academic approval. The approved local /try candidate adds a tab-isolated modeled journey, browser-local PDF integrity check, 13-event historical audit and live read-only official circuit evaluation. See [README](../README.md), [ECOSYSTEM_VALUE.md](ECOSYSTEM_VALUE.md) and [JUDGE_GUIDE.md](JUDGE_GUIDE.md).
+
 Audit date: 2026-12-03. This document audits the repository at commit
 `bcad336` plus the narrowly scoped local hardening changes described below.
 Read-only X Layer verification was performed during this audit. No transaction,
@@ -32,7 +34,7 @@ mainnet functionality until a separately approved migration or redeployment.
 
 TapeRelay is not integrated. Encrypted storage in the hosted/local application
 is Transcripta's local replica abstraction. Current TapeOut utilization is
-proven; direct TapeOut protocol revenue is zero and unproven.
+proven; direct TapeOut protocol revenue from demonstrated evaluations has not been established.
 
 ## Evidence classification
 
@@ -292,13 +294,15 @@ The current verified contribution is utilization, not direct protocol revenue:
 - X Layer gas was paid for Transcripta's application transactions, but gas
   expenditure must not be described as direct OKX corporate profit.
 
-Therefore current direct TapeOut revenue attributable to Transcripta is **zero
-and unproven**. A future custom official circuit could create protocol/resource
+Therefore direct TapeOut revenue from the demonstrated evaluations **has not
+been established**. A future custom official circuit could create protocol/resource
 activity through tapeout fees and transistor burns, but that requires a
 verified resource path, holder authorization or purchase, and a separately
 approved transaction. It is not a current product claim.
 
-## 7. Configurable institutional scenario
+## 7. Configurable institutional scenario (historical model)
+
+The calculations below were made for the earlier transaction model and are retained as a historical sensitivity analysis. They do not price refined certification, durable paid requests or resumption. The current illustrative commercial scenario is 100,000 deliveries, ₦1.5 billion gross institutional transcript payment volume and ₦15 million platform revenue at an assumed ₦150 service fee. The current unbatched ecosystem illustration is 50,000 certifications on previously registered records plus 100,000 paid requests and 100,000 authorizations, or 250,000 potential transactions and 300,000 official circuit evaluations. These are assumptions, not measured adoption; separate registration and recipient-key transactions may add activity. See [ECOSYSTEM_VALUE.md](ECOSYSTEM_VALUE.md).
 
 The following is an illustrative scenario, not actual customers, demand, or a
 forecast:
@@ -332,7 +336,7 @@ These calculations separate:
 | ₦1.5bn | Hypothetical institutional gross transcript fees |
 | Transcripta subscription/per-delivery price | Not set or earned in this MVP |
 | X Layer gas | Network transaction cost, not protocol revenue |
-| TapeOut direct revenue | Zero in the current workflow; future custom tapeout only is conditional |
+| TapeOut direct revenue | Not established from demonstrated evaluations; future custom circuit creation is conditional |
 | OKB delivery payment | Demonstration application payment, not Naira settlement |
 
 ## 8. Trust boundaries and migration
@@ -424,4 +428,3 @@ The public receipt list and browser/storage evidence remain in
 [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md). The local call-trace evidence
 remains explicitly labeled as fork evidence. No public transaction was sent by
 this audit.
-

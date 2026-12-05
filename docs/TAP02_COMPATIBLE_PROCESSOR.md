@@ -1,5 +1,7 @@
 # Independent TAP-02-compatible processor
 
+> **Historical academic policy component.** Its role-ordered circuit was used by the earlier mainnet vault and is not a mandatory approval step in the refined transcript-first product. The official circuit-47 delivery policy remains the relevant current authorization gate. See [README](../README.md).
+
 `contracts/TapeOutCompatibleProcessor.sol` implements the published TAP-02 netlist model as an independently deployed Solidity processor. It is not the official TapeOut factory or an official X Layer processor.
 
 The implementation supports:

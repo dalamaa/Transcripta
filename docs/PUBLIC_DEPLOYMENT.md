@@ -1,5 +1,7 @@
 # Public X Layer deployment record
 
+> **Historical deployment evidence (2026-12-01).** This is the earlier ordered-approval vault, not the refined transcript-first contract. HOD/Dean/Registrar actions below explain actual blockchain history; current Transcripta starts after a university's own academic approval. The newer certification, durable paid-request and destination-update methods are local only. See [README](../README.md) and [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md). No new deployment is authorized by this record.
+
 The reviewed deployment and fictional demonstration workflow were broadcast on
 X Layer mainnet on 2026-12-01 within the approved `0.001 OKB` allocation. This
 document keeps the reproducible commands and records the actual public result.

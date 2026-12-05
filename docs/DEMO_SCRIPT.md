@@ -1,5 +1,7 @@
 # Three-minute demonstration script
 
+> **Superseded planning artifact.** This script describes the earlier ordered-approval vault and must not be used as the current product or as a request to alter the frozen video. The [final approved video](https://youtu.be/jkam7JhtDHY) and [freeze record](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md) are authoritative. Current Transcripta begins after a university's own academic approval; the December 1 HOD/Dean/Registrar events are historical evidence only. The guided /try candidate is documented in [README](../README.md) and [JUDGE_GUIDE](JUDGE_GUIDE.md).
+
 Target duration: 2 minutes 50 seconds. Use fictional Nigerian graduate data and the public evidence record. Do not show private wallets, private keys or a fresh browser bypassing recipient encryption.
 
 ## 0:00–0:20 — The human problem

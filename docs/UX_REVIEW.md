@@ -1,5 +1,7 @@
 # Product and judge-access review
 
+> **Dated review archive.** Its earlier public-wallet findings describe the revision reviewed on December 1. The approved local /try candidate now provides a tab-isolated guided journey, browser PDF integrity exercise, read-only TapeOut evaluation and historical 13-event audit; public deployment is still pending. See [JUDGE_GUIDE.md](JUDGE_GUIDE.md).
+
 Review date: 2026-12-01. The review used the deployed public site health check, the current Next.js source, the public deployment manifest and the recorded browser evidence. No new transaction was sent.
 
 Release-candidate update, 2026-12-04: The submission candidate makes the public product tour wallet-free and read-only, hides local outage/tamper controls, and closes public mutation APIs. Findings below describe the earlier deployed revision. See [SUBMISSION_RELEASE_CANDIDATE.md](SUBMISSION_RELEASE_CANDIDATE.md) for the current candidate boundary.
