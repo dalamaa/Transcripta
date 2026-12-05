@@ -1,46 +1,26 @@
 # Independent judge guide
 
-This is the shortest evidence-backed path through Transcripta. No wallet, administrator credential or OKB is required. The approved 02:59.200 video is intended for separate hackathon submission; its frozen local source and checksum are recorded in [FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md).
+[README](../README.md) · [Final approved video (2:59)](https://youtu.be/jkam7JhtDHY) · [Source](https://github.com/dalamaa/Transcripta). No wallet, OKB or registration is required to inspect the public site or receipts.
 
-## 1. Start with the product
+## Product path
 
-- [Open Transcripta](https://transcripta.penipex.com)
-- Read the first screen: “Your transcript. Without the wait.”
-- Open the **Institution portal** to explore fictional records, delivery history, exceptions and illustrative revenue.
-- Open the **Graduate portal** to inspect the request journey. The public tour does not submit a paid request.
-- Open [Receiving institution](https://transcripta.penipex.com/recipient) and [Verify a record](https://transcripta.penipex.com/verify) for the recipient experience. A fictional notification cannot pass cryptographic verification.
-- Open **Developer notes** for genuine mainnet evidence, mandatory TapeOut execution and the public read-only boundary.
+Open the [current public application](https://transcripta.penipex.com/), which remains a read-only tour. The connected **Try the demo** route `/try` is in the approved **local release candidate**, pending public deployment. It guides visitors through fictional graduate Selene's record, destination, **“Demonstration payment — no real funds charged”**, issuing institution, receiving institution, real browser PDF integrity check, historical mainnet correction and live read-only TapeOut evaluation. The visitor performs each action; state is isolated in the browser tab. Payment, delivery and notification are modeled. PDF byte hashing and official circuit `eth_call` reads are genuine.
 
-## 2. Inspect the public workflow
+## Mainnet proof path
 
-The actual mainnet demonstration credential ended in approval state `0x07`, version `8`, not revoked. The delivery fee was `0.0001 OKB` and remains accrued in the public vault. This historical transaction is separate from the fictional browser records. Start with [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md) for the exact evidence record.
+The December 1, 2026 X Layer mainnet history (chain ID `196`) is from an **earlier vault** and a **different fictional record**. It is evidence, not the current product workflow.
 
-Key public contracts:
+| Component | Exact value |
+| --- | --- |
+| Earlier CredentialVault | `0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9` |
+| Official TapeOut processor / circuit | `0x69F663931209096037474d7C20402232E5C762cA` / `47` |
+| Delivery adapter | `0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129` |
+| Independent TAP-02-compatible processor / circuits | `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47` / `1`, `2` — not official |
 
-| Component | Address / ID | Explorer |
-|---|---|---|
-| CredentialVault | `0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9` | [address](https://www.oklink.com/xlayer/address/0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9) |
-| Official TapeOut processor | `0x69F663931209096037474d7C20402232E5C762cA` | [address](https://www.oklink.com/xlayer/address/0x69F663931209096037474d7C20402232E5C762cA) |
-| Official delivery adapter | `0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129` | [address](https://www.oklink.com/xlayer/address/0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129) |
-| Independent processor | `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47` | [address](https://www.oklink.com/xlayer/address/0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47) |
+Review [registration](https://www.oklink.com/x-layer/evm/tx/0x8794f058f32d2c7d4b08d9b4fd9b708901c67ad145af8e0f28d8685470b2fe10), [issuer correction](https://www.oklink.com/x-layer/evm/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e), [Registrar reapproval](https://www.oklink.com/x-layer/evm/tx/0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064) and [paid delivery](https://www.oklink.com/x-layer/evm/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5). The delivery receipt emitted `DeliveryPolicyEvaluated(inputs=0x0f, allowed=true, expectedVersion=8, currentVersion=8)` and `DeliveryAuthorized`; its transaction carried `0.0001 OKB` and used `167,038` gas. Payment is transaction value, not a separate event.
 
-Official circuit: `47`. Independent academic base circuit: `1`. Independent REF wrapper: `2`.
+[Technical evidence](TECHNICAL_EVIDENCE.md) lists receipts, costs and addresses. The [13-event decoded audit](../frontend/lib/mainnet-audit.ts) identifies emitted fields, actors, authority, timestamps and versions; old/new commitment comparison is reconstructed. The mainnet correction event contains **no reason or supporting evidence commitment**. The Registrar receipt was confirmed by two RPC endpoints at block `77346604`; OKLink availability is inconsistent for several hashes and its cause is unknown. Public RPC lacks an opcode trace; local fork traces show the three official processor calls.
 
-## 3. Verify transaction evidence
+## Current workflow and limits
 
-- [Credential creation](https://www.oklink.com/xlayer/tx/0x8794f058f32d2c7d4b08d9b4fd9b708901c67ad145af8e0f28d8685470b2fe10)
-- [Issuer correction](https://www.oklink.com/xlayer/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e)
-- [HOD approval](https://www.oklink.com/xlayer/tx/0xbcbea2fdd9e99fe1ead745e7ec67af88bd6498799a3931e45229aa13ff5f1a71)
-- [Dean approval](https://www.oklink.com/xlayer/tx/0xa1a27f2e917da620d235756cc98d28ad61b8b1e5bbbe285fbc0241d38e3ece64)
-- [Registrar approval](https://www.oklink.com/xlayer/tx/0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064)
-- [Paid delivery](https://www.oklink.com/xlayer/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5)
-
-The delivery receipt emitted `DeliveryPolicyEvaluated` with fact-derived input `0x0f`, `allowed=true`, expected/current version `8`. The official processor and circuit were checked for bytecode and metadata before deployment. The public RPC does not expose `debug_traceTransaction`, so the evidence does not claim an opcode trace.
-
-## 4. Understand the user journey
-
-Use the [institution onboarding guide](INSTITUTION_ONBOARDING.md) and [three-minute script](DEMO_SCRIPT.md). The complete refined write workflow is implemented and reproduced on a local fork with the newer vault. Public judges can inspect the screens and real mainnet evidence, but cannot run those writes on the older deployed vault. The historical mainnet delivery is evidence-only in this candidate: its enrolled recipient key is private, and the refined verifier expects the newer vault interface. The enrolled browser proof and wrong-recipient rejection are documented in the technical evidence.
-
-## 5. Read the limitations before judging
-
-Transcripta does not claim official TapeRelay, geographically distributed storage, production key recovery, a university SIS integration, Naira settlement, guaranteed data truth, or production readiness.
+Transcripta starts **after** a university's existing academic approval. The refined local vault supports certification of imported records, durable paid requests, destination correction and exception resumption. Those selectors are **not deployed** at the older mainnet address. Historical HOD/Dean/Registrar events are not current required steps. Public write APIs remain denied. No real customer, SIS integration, Naira settlement, production tenant isolation, official TapeRelay or geographic storage redundancy is claimed. [Capability matrix](../README.md#capability-and-production-roadmap) · [Release boundaries](SUBMISSION_RELEASE_CANDIDATE.md).

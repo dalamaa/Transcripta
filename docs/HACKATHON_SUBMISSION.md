@@ -1,72 +1,45 @@
-# Hackathon submission draft
+# Hackathon submission draft — not submitted
 
-This draft is for the X Layer TapeOut Accelerate submission form. It does not invent team details, social accounts or a video link.
+This is proposed text for the [official X Layer Build X Series form](https://web3.okx.com/xlayer/build-x-series). Do not treat it as an updated entry. Check the form's current field limits and deadline before manually submitting.
 
-The approved final local submission video is recorded in [FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md). Its SHA-256 is the freeze check; a public video URL still needs to be supplied in the submission form.
+## Project name and tagline
 
-## Project name
-
-Transcripta
+**Transcripta — Your transcript. Without the wait.**
 
 ## Short description
 
-Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption, academic record manipulation, and missed scholarship and international education opportunities.
+Transcripta is managed transcript infrastructure for universities. It starts after a university's academic approval: authorized staff certify approved records, graduates request destination-specific delivery, and receiving institutions verify the document. Eligible paid requests can be fulfilled automatically; exceptions return to the institution and resume after resolution. The delivery authorization path requires official TapeOut circuit 47 on X Layer.
 
-Our TapeOut-powered platform enables universities to validate and approve academic records once, automate subsequent paid transcript deliveries, and allow authorized recipients to verify records even when the university's record service is offline.
+## Main pitch
 
-By reducing administrative overhead, strengthening academic integrity and making transcript payments traceable, Transcripta helps universities protect their revenue and reputation while giving graduates faster access to life-changing opportunities.
+A graduate can earn a degree and still miss an admission, scholarship or job opportunity because a paid transcript arrives too late. Transcripta lets universities turn previously approved records into on-demand, verifiable deliveries without repeating academic approval for each destination. An authorized officer certifies the record; the graduate chooses where it goes; an eligible paid request is fulfilled automatically. Missing or incomplete records are flagged, and the original request resumes after correction. The recipient checks the document's integrity and authorization independently.
 
-Universities can adopt Transcripta alongside their existing academic systems as a continuity layer or transition to it as their primary transcript infrastructure.
+This is intended as managed B2B infrastructure for universities. We would operate transaction submission, gas and TapeOut while institutions retain academic authority and transcript pricing. A pilot could start with one Nigerian cohort or backlog alongside the university's existing systems, measure service outcomes, then expand. The December 1 X Layer mainnet proof includes a real 0.0001 OKB paid delivery gated by official TapeOut circuit 47. Our guided product demo lets judges perform the fictional connected journey and inspect the actual blockchain audit separately. No wallet or real payment is required for the demo.
 
-The public workflow uses official TapeOut circuit 47 for the delivery policy and a separately documented TAP-02-compatible processor for reusable academic approval policies. The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available.
+## Target users, acquisition, retention and revenue
 
-## Target users
+The university is the buyer; graduates are beneficiaries; receiving institutions and credential evaluators verify. We would approach Registrars, university management and ICT directors for a limited department, cohort or backlog pilot. Measure turnaround, workload, correction rates, reconciliation, availability and satisfaction. Continued transcript demand, accumulated certified records and established workflows could support retention. Potential revenue: institutional licensing, onboarding/integration, per-delivery service fees and support. No customer, pilot, contract, revenue or measured savings is claimed.
 
-- Primary customers: Registrars, Vice-Chancellors and university management, Bursars, ICT Directors and academic affairs teams.
-- Beneficiaries: graduates who need records for further study, scholarships or employment.
-- Verification stakeholders: receiving universities, employers and credential evaluators.
+Illustrative only: 10 universities × 5,000 graduates × two requests = 100,000 deliveries annually. At assumed ₦15,000 transcript fee, gross institutional payment volume would be ₦1.5 billion; an assumed ₦150 platform fee per fulfilled delivery would be ₦15 million platform revenue. These are scenario assumptions, not current prices or forecast evidence.
 
-Transcripta is positioned as a B2B managed academic infrastructure service for traditional universities that may have no Web3 expertise. The commercial product would abstract wallet operations, gas, TapeOut resource management, monitoring and support while preserving attributable identities for individual academic officers. The current MVP still requires injected wallets, user signatures, X Layer and OKB; embedded wallets, sponsored transactions, local-currency billing and institution-controlled settlement are proposed, not implemented.
+## Ecosystem integration
 
-## Customer acquisition and retention
+X Layer mainnet chain ID **196**. Earlier deployed CredentialVault: **0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9**. Official TapeOut processor: **0x69F663931209096037474d7C20402232E5C762cA**, circuit **47**. Adapter: **0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129**. Historical paid delivery: [0x64097928...369ef5](https://www.oklink.com/x-layer/evm/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5), status success, 167,038 gas, 0.0001 OKB value, policy input 0x0f, allowed true, version 8. Official circuit 47 is evaluated three times as a four-input AND; refusal or failure blocks authorization. A separate independent TAP-02-compatible processor at **0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47** has circuits **1** and **2** for the older academic approval path. It is not official TapeOut. Official TapeRelay is not integrated.
 
-Start with one Nigerian university and one graduating cohort. Approach the Registrar, academic affairs leadership, Bursar and ICT Director with a continuity-layer pilot alongside the existing student-information system. Measure turnaround time, workload, correction rates, payment reconciliation, availability, satisfaction and operating cost. Universities pay because they retain transcript revenue, reduce repetitive processing and improve accountability. New cohorts, alumni and multiple destinations create recurring demand.
+An illustrative unbatched scenario of 50,000 record state transactions, 100,000 paid requests and 100,000 delivery authorizations yields 250,000 potential annual X Layer transactions. Three circuit reads per delivery yield 300,000 potential official evaluations. These are not actual activity or direct TapeOut revenue. Live read-only calls in the demo produce no fees.
 
-Onboarding is intended to be progressive: verify the institution, configure roles and policy, start with one department or cohort, train staff on ordinary academic workflows, activate delivery, measure results and expand. This avoids requiring an immediate system-wide migration.
+## Demo, source and video fields
 
-No partnership, paying customer or institutional endorsement is claimed today.
+- Current public read-only application: https://transcripta.penipex.com/
+- Guided /try route: approved **local release candidate**, pending public deployment.
+- Repository: https://github.com/dalamaa/Transcripta
+- Final approved video: https://youtu.be/jkam7JhtDHY
+- Project X: https://x.com/TranscriptaHQ
+- Detailed judge path: [JUDGE_GUIDE.md](JUDGE_GUIDE.md)
+- Evidence: [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md)
+- Team: solo-developed. Founder has a First Class degree in Information and Communication Science, background in freelance writing, and now develops automation tools and custom applications.
+- Contact name, email, Telegram, logo and other personal form fields: complete from the founder's verified details; none are invented here.
 
-## Revenue model
+## Development during the event and limits
 
-Transcripta is intended to be managed infrastructure rather than a one-time software sale. Proposed institutional subscriptions, onboarding/integration fees, transaction-based service revenue, optional transaction revenue sharing and support/maintenance would let Transcripta manage underlying infrastructure costs while universities retain legitimate transcript revenue. The demonstrated OKB fee is a technical payment mechanism only; there is no Naira, invoicing or bank settlement integration.
-
-## TapeOut and X Layer integration
-
-- Official X Layer processor: `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`.
-- Official integration: `VerifiGateTapeOutAdapter` is the mandatory delivery policy gate. The public delivery transaction called the adapter and emitted a policy decision event with fact-derived input `0x0f` and `allowed=true`.
-- Independent processor: `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47`, academic circuits `1` and `2`. This is an independent TAP-02-compatible implementation, not an official TapeOut processor.
-- TapeRelay: not integrated and not claimed.
-
-The official circuit-47 evaluation is mandatory in the delivery authorization path. It creates genuine X Layer protocol usage inside an academic transaction, but ordinary evaluation is not claimed to pay TapeOut directly. Tapeout fees and transistor-resource requirements apply to circuit creation under the deployed implementation. See [ECOSYSTEM_VALUE.md](ECOSYSTEM_VALUE.md) for the current read-only economic evidence and official protocol sources.
-
-Illustrative only: 10 universities with 5,000 graduates, two paid deliveries per graduate and three approvals per graduate could represent 250,000 annual approval-plus-delivery transactions under the current individual-transaction model. This is not current customer or revenue evidence and does not imply one new circuit per graduate.
-
-## Public evidence
-
-Hosted application: [transcripta.penipex.com](https://transcripta.penipex.com)<br>
-Source: [github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)<br>
-Evidence: [judge guide](JUDGE_GUIDE.md), [technical evidence](TECHNICAL_EVIDENCE.md), [public deployment](PUBLIC_DEPLOYMENT.md)
-
-## Development completed during the event
-
-The public Git history records the Transcripta rebrand, encrypted-keystore deployment procedure, public X Layer configuration, mainnet deployment, fictional workflow, official TapeOut delivery evidence, explorer-linked documentation and submission materials. The organizer determines whether this satisfies the event's substantial-new-development requirement.
-
-## Form fields that still require user input
-
-- Submitter full name and nationality.
-- Team background and actual team size, maximum four.
-- 256 × 256 project logo, maximum 10 MB.
-- Telegram handle.
-- Project X account.
-- Team contact email.
-- Demo video URL, no more than three minutes.
+Repository history documents the Transcripta product, X Layer contracts and receipts, official policy integration, refined local certification/request/exception flow, guided interactive demo, browser integrity exercise and 13-event human-readable audit. The organizer determines whether this meets its substantial-new-development requirement. The December 1 HOD, Dean and Registrar events belong to the **earlier** vault and are historical evidence only. The refined workflow is local, not yet deployed at the old vault address. Guided payment and delivery are modeled; PDF integrity and live read-only TapeOut evaluation are genuine. No production institutional authentication, Naira settlement or tenant isolation is claimed.

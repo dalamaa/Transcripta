@@ -1,199 +1,143 @@
 # Transcripta
 
-## Your transcript. Without the wait.
-
+**Your transcript. Without the wait.**
 **Approve once. Deliver on demand. Verify independently.**
 
-Starting with Nigeria, Transcripta tackles delayed academic transcripts, repetitive administrative processing, costly human errors, corruption, academic record manipulation, and missed scholarship and international education opportunities.
+Transcripta is managed transcript infrastructure for universities. It starts **where academic approval ends**. A university keeps its own academic decision process, registers or imports approved records, and authorizes institutional certification. Eligible paid requests can then be fulfilled for a chosen destination without repeating academic approval. Universities are the prospective customers, graduates the beneficiaries, and receiving institutions the verifiers.
 
-Our TapeOut-powered platform enables universities to validate and approve academic records once, automate subsequent paid transcript deliveries, and allow authorized recipients to verify records even when the university's record service is offline.
-
-By reducing administrative overhead, strengthening academic integrity and making transcript payments traceable, Transcripta helps universities protect their revenue and reputation while giving graduates faster access to life-changing opportunities.
-
-Universities can adopt Transcripta alongside their existing academic systems as a continuity layer or transition to it as their primary transcript infrastructure.
-
-**Built on X Layer mainnet. Powered by TapeOut. Designed for universities. Built for the future of academic mobility.**
-
-The outage claim applies to previously issued or authorized records and still requires Transcripta's encrypted storage and blockchain infrastructure to remain available. Universities are the primary customers; graduates are the beneficiaries; receiving universities, employers and credential evaluators are verification stakeholders.
-
-Live application: [transcripta.penipex.com](https://transcripta.penipex.com)<br>
-Source: [github.com/dalamaa/Transcripta](https://github.com/dalamaa/Transcripta)
-
-## Built for universities. Powered by Web3.
-
-Transcripta is a B2B managed academic infrastructure service. Universities are the paying customers; students and graduates are the beneficiaries and end users; receiving institutions, employers and credential evaluators are verification stakeholders.
-
-The target institution is a traditional university that does not need blockchain expertise. Transcripta's job is not to teach academic staff about cryptocurrency. It is to make useful blockchain-backed accountability feel like an ordinary academic workflow. Staff work with records, approvals and corrections. Graduates request deliveries. Recipients verify results. Transcripta would manage the underlying chain operations, TapeOut resources, monitoring and support under an institutional service agreement.
-
-| Stakeholder | Value from adoption |
+| Explore | Link |
 | --- | --- |
-| Universities | Approve once, reduce repeated processing, preserve legitimate transcript revenue and keep an attributable correction and delivery history. |
-| Graduates | Request already-approved transcripts for new destinations without repeating the Registrar approval sequence. |
-| Transcripta | Operate recurring institutional infrastructure and delivery services under proposed subscription, onboarding and transaction-based models. |
-| X Layer | Gain recurring institutional transactions for record registration, approvals, corrections, revocation and paid delivery outside the existing crypto-native audience. |
-| TapeOut | Provides a demonstrated official circuit policy use case in a real academic workflow, with a potential path to compatible policy circuits and, subject to suitability and economics, TapeRelay. |
+| Public application | [transcripta.penipex.com](https://transcripta.penipex.com/) — existing read-only tour |
+| Guided interactive demo | `/try` in the approved **local release candidate**; public deployment pending |
+| Final approved video | [Watch the 2:59 demonstration](https://youtu.be/jkam7JhtDHY) |
+| Judge path | [Independent judge guide](docs/JUDGE_GUIDE.md) |
+| Blockchain proof | [Technical evidence](docs/TECHNICAL_EVIDENCE.md) · [13 decoded historical events](frontend/lib/mainnet-audit.ts) |
+| Source and updates | [GitHub](https://github.com/dalamaa/Transcripta) · [X](https://x.com/TranscriptaHQ) |
 
-The implemented write workflow abstracts contract reads, role checks, policy inputs, transaction confirmation and explorer links behind the university and graduate portals. Local demonstration identities and the historical mainnet run still involve signatures, gas and the demonstrated OKB delivery fee. The submission public tour disables those writes and needs no wallet. Embedded wallets or passkeys, sponsored transactions, Transcripta-managed gas and TapeOut resources, local-currency billing, institutional settlement and enterprise recovery are proposed commercial abstractions, not current features. Individual academic identities would remain attributable; a single unrestricted company wallet would not replace institutional role separation.
+## The problem: a Nigerian starting point
 
-The intended adoption path is progressive: verify the institution, agree roles and academic policy, start with one department or graduating cohort, import selected records, train staff on the existing academic workflow, activate graduate delivery, measure turnaround and reconciliation, then expand. This continuity-layer model avoids requiring an immediate system-wide migration from an existing student-information system. See the [institution onboarding guide](docs/INSTITUTION_ONBOARDING.md) and the detailed [ecosystem value record](docs/ECOSYSTEM_VALUE.md).
+Some paid transcripts arrive after the deadline that made them useful. Nigerian graduates have reported delays lasting weeks or months and missed admissions, scholarships or jobs; these are documented cases, **not a claim about every university**. [Punch](https://punchng.com/how-delays-in-transcript-processing-cost-us-major-academic-admissions-truncated-our-plans-graduates/) and [The Guardian](https://guardian.ng/news/transcript-processing-saga-how-not-to-treat-alumni-of-modern-varsities-polytechnics/) reported individual cases. The [Federal Ministry of Education digest](https://education.gov.ng/wp-content/uploads/2021/09/2019-NIGERIAN-UNIVERSITY-SYSTEM-STATISTICAL-DIGEST.pdf#page=383) treats transcript issuance time as a system measure. Service levels vary: [UNILAG's charter](https://unilag.edu.ng/wp-content/uploads/2024/02/UNILAG_ServiceCharter.pdf#page=14) states two weeks, while [ABU's handbook](https://abu.edu.ng/wp-content/uploads/2025/08/Handbook-of-Administrative-Procedures-UPDATED-21-03-2025.pdf#page=152) describes electronic procedures for newer records and a shorter target after a complete application.
 
-## Why it matters
+Repeated manual work, record errors and alleged unofficial payments create further risks. [Trust Radio](https://trustradio.com.ng/en/concerns-over-clumsy-record-keeping-in-nigerian-universities/) reported record-keeping concerns; allegations are not findings. [The Guardian](https://guardian.ng/features/amid-hurdles-public-varsities-make-n12b-from-transcript-requests-in-5yrs/) reported existing transcript fee volume, which belongs to universities, not Transcripta. [University e-service outages have occurred](https://unilag.edu.ng/update-on-restoration-of-internet-connectivity-and-e-services/). Strikes and foreign-currency infrastructure costs are operational risks to evaluate in a pilot, not quantified Transcripta savings. Transcripta has not proved that its infrastructure solves those external conditions. [Nigeria evidence and boundaries](docs/NIGERIA_CASE_STUDY.md).
 
-Universities keep legitimate transcript revenue while reducing repeated processing, manual record handling and opportunities for unofficial collection. Graduates receive faster access to records already approved by the institution, with fewer visits and fewer repeated approval steps. Recipients can check the approved record, recipient binding and document integrity against public chain state.
+## Transcript-first solution
 
-Transcripta does not claim to eliminate human error, corruption or collusion. It makes actions attributable, approval order explicit, payments visible and corrections versioned.
-
-## What is live
-
-The fictional public demonstration completed on X Layer mainnet, chain ID `196`, on 2026-12-01:
-
-- Credential creation, correction, HOD approval, Dean approval and Registrar approval.
-- Paid recipient-specific delivery with a real `0.0001 OKB` application payment.
-- Official TapeOut processor `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, called by the delivery adapter. The delivery transaction emitted `DeliveryPolicyEvaluated` with fact-derived input `0x0f` and `allowed=true`.
-- An independently implemented TAP-02-compatible processor with academic base circuit `1` and REF wrapper `2` for the approval path. It is not an official TapeOut processor.
-- Browser retrieval and decryption of encrypted fictional transcript data, including a university-service outage flag. The storage is Transcripta's encrypted local replica service, not official TapeRelay.
-
-The public proof, exact addresses, receipts, costs, balances and limitations are in [docs/TECHNICAL_EVIDENCE.md](docs/TECHNICAL_EVIDENCE.md) and [docs/PUBLIC_DEPLOYMENT.md](docs/PUBLIC_DEPLOYMENT.md).
-
-## How the product works
-
-1. Registry staff validate academic data and create a transcript commitment.
-2. HOD, Dean and Registrar wallets approve the same record in order.
-3. The graduate chooses a destination and pays for a recipient-specific delivery.
-4. CredentialVault derives authenticated policy facts and requires the official TapeOut circuit-47 adapter to allow delivery.
-5. The recipient retrieves ciphertext, decrypts it with the enrolled browser identity, and checks the document hash and authorization against public chain state.
-
-The university is not asked to sign every future delivery. Initial approvals still require authorized institutional participation. A downloaded document can be copied and cannot be recalled.
-
-## Why TapeOut
-
-TapeOut is an operational policy boundary in this implementation, not a decorative demo:
-
-- The official circuit-47 adapter is mandatory for `requestDelivery`; a missing, reverting or denying policy call fails closed.
-- The independent processor executes registered NAND, LATCH and REF netlists for a reusable academic approval artifact. CredentialVault authenticates wallets and persists canonical state, while the circuit evaluates the policy transition.
-- These capabilities could be implemented conventionally, but TapeOut makes the selected policy logic separately addressable, inspectable and executable on X Layer. The advantage demonstrated here is protocol-level policy composition and evidence, not a claim that Solidity or Web2 cannot implement transcripts.
-
-See [docs/TAPEOUT_FIRST_ARCHITECTURE.md](docs/TAPEOUT_FIRST_ARCHITECTURE.md), [docs/TAP02_COMPATIBLE_PROCESSOR.md](docs/TAP02_COMPATIBLE_PROCESSOR.md) and [docs/TECHNICAL_EVIDENCE.md](docs/TECHNICAL_EVIDENCE.md).
-
-The consolidated dependency, public/local alignment, security and economic
-audit is in [docs/TAPEOUT_DEPENDENCY_AUDIT.md](docs/TAPEOUT_DEPENDENCY_AUDIT.md).
-
-## Institutional adoption
-
-Universities can adopt Transcripta in three ways:
-
-- **Continuity layer:** keep the existing student-information system and retain approved credentials for independent delivery and verification.
-- **Dedicated transcript infrastructure:** keep the student-information system but move transcript approval, payment, delivery and verification to Transcripta.
-- **Primary transcript platform:** use Transcripta for institutions moving away from manual or fragmented transcript processes.
-
-The MVP has not integrated a real university system or provided self-service multi-university onboarding. The recommended first pilot is one Nigerian university and one graduating cohort, measured by turnaround time, processing workload, correction rates, payment reconciliation, availability, graduate satisfaction and operating cost. The commercial onboarding model is progressive: institutional verification, role and policy configuration, a limited cohort, staff training, graduate activation and measured expansion.
-
-Administrator instructions are in [docs/INSTITUTION_ONBOARDING.md](docs/INSTITUTION_ONBOARDING.md). The Nigeria problem evidence is in [docs/NIGERIA_CASE_STUDY.md](docs/NIGERIA_CASE_STUDY.md).
-
-## Commercial model
-
-Transcripta is positioned as managed academic infrastructure rather than a one-time software sale. Proposed models are institutional subscriptions, onboarding and integration fees, transaction-based service revenue, optional revenue sharing, and support or maintenance. A low-upfront-cost pilot could let a university retain legitimate transcript revenue while Transcripta manages the underlying infrastructure expense. These are proposed models, not current commercial arrangements.
-
-Illustrative scale only: `10 universities × 5,000 graduates × 2 destinations × ₦15,000 = ₦1.5 billion` gross annual institutional transcript revenue. This is not actual revenue, customer demand or a forecast. The assumptions and ecosystem transaction scenario are documented in [docs/ECOSYSTEM_VALUE.md](docs/ECOSYSTEM_VALUE.md).
-
-The demonstrated payment is an on-chain OKB payment accrued in CredentialVault. It has not been converted to Naira or settled to a university bank account. The vault payment history and withdrawal permissions are documented in the public evidence record.
-
-## Judge access and submission release candidate
-
-The submission release candidate is a **functional local workflow plus a public read-only product tour**. The institution, graduate and recipient screens use clearly labeled fictional browser data, so judges can explore without a wallet or OKB. Public write operations, local signing, queue, identity, relay mutation and administration are disabled in production. The product tour creates no blockchain transactions or proof. The approved narrated video is frozen at `private/transcripta-final-storytelling-alternative.mp4` (SHA-256 `f16b699fed77b579f93bbd85586c374adf03a5915f04d11de8dea91bca7f3d7f`); it remains private and is intended for separate hackathon submission.
-
-The existing X Layer mainnet vault and [actual transaction evidence](docs/TECHNICAL_EVIDENCE.md) show the earlier approved credential, correction, ordered approvals, paid delivery and official TapeOut circuit 47 evaluation. The **newer local vault architecture** additionally implements imported-record certification, durable paid requests, destination correction and later delivery; those writes are reproducible in a local Anvil fork and are not deployed to the existing mainnet vault. [Release boundaries and deployment procedure](docs/SUBMISSION_RELEASE_CANDIDATE.md) describe the distinction.
-
-## Judge access
-
-Start with [docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md) for a short read-only evaluation path. It links to the hosted application, source code, public contracts, OKLink receipts, the official TapeOut processor and the independent processor. A judge does not need our private wallets or OKB to inspect the public evidence.
-
-Submission materials:
-
-- [docs/JUDGING_CRITERIA.md](docs/JUDGING_CRITERIA.md)
-- [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md)
-- [docs/PITCH.md](docs/PITCH.md)
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
-
-## Reproduce locally
-
-Prerequisites: Node.js 22.12+, Foundry/Anvil and repository dependencies.
-
-```bash
-FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm install --prefix frontend
-forge build --use /opt/homebrew/bin/solc
-FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 node experiments/start-local-demo.mjs
+```mermaid
+flowchart LR
+  A[University's own academic approval] --> B[Register or import approved record]
+  B --> C[Authorized certification]
+  C --> D[Paid destination request]
+  D --> E{Complete and eligible?}
+  E -->|Yes| F[TapeOut-gated authorization and encrypted delivery]
+  E -->|No| G[Institutional exception queue]
+  G -->|Resolved| E
+  F --> H[Recipient verifies and downloads]
 ```
 
-The local launcher forks X Layer mainnet, deploys the independent processor and CredentialVault, and starts the Next.js demo. It uses only throwaway local accounts. It is not public-chain evidence.
+**Automate the routine. Flag the exceptions. Resume automatically.** The refined local implementation preserves a paid request when its record is missing, incomplete or uncertified, flags it for the issuing institution, and resumes after resolution. Progressive onboarding can start with one cohort or historical backlog; a university need not digitize its whole archive first. The university retains academic authority, identity and pricing control. There is no mandatory sequential HOD, Dean or Registrar approval in the refined workflow, and no examination management.
 
-Run the regression suite:
+The December 1 mainnet vault had ordered HOD, Dean and Registrar approvals. Those events are **historical evidence of an earlier implementation**, not the current product workflow. Refined certification and durable paid-request methods are locally validated and **not deployed** to that mainnet vault.
+
+## Four product perspectives and guided journey
+
+| Perspective | Experience |
+| --- | --- |
+| Graduate | Approved record, destination, request and payment status |
+| Issuing institution | Records, routine fulfillment, exceptions, authorized corrections and history |
+| Receiving institution | Recipient-bound retrieval, verification and download |
+| Transcripta administration | Institution and service oversight; production controls remain planned |
+
+The approved local `/try` candidate carries fictional graduate **Selene**, one request reference and one destination across those perspectives. Visitors select her record and destination; confirm **“Demonstration payment — no real funds charged”**; open the same request from the university view; verify and download a generated PDF; alter a grade and see a real SHA-256 mismatch; explore the historical mainnet timeline; and vary four conditions in a live read-only TapeOut evaluation. Each step advances after its required action. State is isolated in the visitor's browser tab through `sessionStorage`. The existing public site remains a separate read-only tour until deployment is approved.
+
+![Local guided graduate step](docs/screenshots/guided-graduate-mobile.png)
+
+![Local guided institution step](docs/screenshots/guided-institution-desktop.png)
+
+![Local guided integrity step](docs/screenshots/guided-verification-desktop.png)
+
+The guided payment, automatic issuer processing, notification and delivery are **modeled**. PDF byte generation and digest comparison are **genuine browser-local** checks but do not certify Selene against the mainnet vault. The official processor exercise uses real `eth_call` reads and creates no transaction or fee. The historical audit concerns a **different fictional record**. [Screenshots](docs/SCREENSHOTS.md) are product evidence, not receipt proof.
+
+## Why blockchain and TapeOut
+
+On-chain commitments, versions, authorized actors, destination commitments and delivery events let independent parties check what the vault recorded and whether a retrieved document matches the authorized version. They do not prove that the university's source academic decision was truthful.
+
+The vault derives four eligibility facts: **approved or certified record**, **exact payment**, **recipient/destination/registered-key binding**, and **current non-revoked version**. Its mandatory adapter calls the official TapeOut processor `0x69F663931209096037474d7C20402232E5C762cA`, circuit **47**, three times: first pair, second pair, then their combined AND. A denied result, unavailable processor or unset adapter causes authorization to fail closed. An outage pauses new eligible deliveries. Equivalent rules could be built in Solidity or conventional software; TapeOut adds a separately addressable, inspectable policy execution boundary within the X Layer transaction.
+
+The older approval path also used independent TAP-02-compatible processor `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47`, circuits **1** and **2**. It is **not** an official TapeOut processor. Official TapeRelay is **not integrated**. [Dependency audit](docs/TAPEOUT_DEPENDENCY_AUDIT.md).
+
+## X Layer proof and academic audit history
+
+| Historical deployment | Exact identifier |
+| --- | --- |
+| X Layer mainnet | Chain ID `196` |
+| Earlier CredentialVault | [`0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9`](https://www.oklink.com/xlayer/address/0xA0AF92b3dbd6C237ca71cD802Fb82Bb8DccBcAe9) |
+| Official policy adapter | `0x9ca1F3Cf0B89bb9354Be03D58Ba53Ef137451129` |
+| Official processor / circuit | [`0x69F663931209096037474d7C20402232E5C762cA`](https://www.oklink.com/xlayer/address/0x69F663931209096037474d7C20402232E5C762cA) / `47` |
+| Independent processor / circuits | `0x3E13fCae01FF723856Fb25Dbea5c90400BF91d47` / `1`, `2` |
+
+On December 1, 2026, the earlier vault registered fictional credential `0x4ee739878e0fe1a4cc0313450e0b125d557325223e115daf3f770f6989e0dbcc` at version 1 with commitment `0x5bd146d983be28ff33b0542d37062c0dce96466cbe0104e770b1a90bf03e2a3d`. Three historical role events reached version 4. An [issuer correction](https://www.oklink.com/x-layer/evm/tx/0x503f0ddd1cc63e2307dcbf53d72c87e624872e9122755cea100129963ab5580e) changed the commitment to `0xa2719483b1228fbc14f8d4379c731465a81480b3a68ce4042ee94bd14df04a3c` at version 5; three reapprovals reached version 8. The old and new commitments are reconstructed from two events. The correction log did **not** emit a reason or supporting evidence commitment.
+
+The [paid delivery receipt](https://www.oklink.com/x-layer/evm/tx/0x64097928b10e6de59df0387bf9da33eb88aca178d44910043834685cfd369ef5) has status `0x1`, used **167,038 gas** and carried **0.0001 OKB** in value. It emitted `DeliveryPolicyEvaluated` (`inputs=0x0f`, `allowed=true`, expected/current version `8`) and `DeliveryAuthorized` (credential, recipient, destination commitment, authorization ID, corrected hash, version `8`, nonce `1`). Payment is transaction value and accrued vault state, **not a separate payment event**. At the documented `20,000,001 wei` gas price, this receipt's fee is **0.000003340760167038 OKB**, separate from the application payment. The entire historical run used **8,803,145 gas**, including funding and deployment, at **0.000176062908803145 OKB** in gas.
+
+The [Registrar reapproval receipt](https://www.oklink.com/x-layer/evm/tx/0x16b66265aa784860091274e96f1e287207707f331fe09e9ad91d38b2493b1064) was confirmed through two X Layer RPC endpoints (block `77346604`, December 1 at 09:00:40 UTC). OKLink lookup availability is inconsistent for several historical hashes; the cause is unknown. The [13 decoded event entries](frontend/lib/mainnet-audit.ts) expose exact log fields, actors, authority, timestamps, versions and separately labeled inferred commitments. Public RPC does not expose `debug_traceTransaction`; the receipt proves the policy and delivery events, while wiring and a local fork trace support the three nested calls. [Complete receipts and accounting](docs/TECHNICAL_EVIDENCE.md).
+
+![Historical mainnet event history in the local guided candidate](docs/screenshots/guided-mainnet-history-desktop.png)
+
+![Live read-only TapeOut condition controls in the local guided candidate](docs/screenshots/guided-tapeout-desktop.png)
+
+## Privacy, resilience and trust boundaries
+
+Transcript content stays off-chain. The vault stores commitments, wallet addresses, versions, destination hashes, payment and authorization facts. The encrypted relay stores ciphertext; the recipient browser checks hash and authorization against chain state before display. Authorized corrections preserve earlier logs; revocation blocks future authorized access. Copies already downloaded cannot be recalled. A chain proves recorded history and integrity relationships, not the truth of the original grade.
+
+The relay has **two processes on one VPS**: process failover, not geographic redundancy. Previously preserved authorized transcripts can remain accessible during an optional university record-service outage **if** the app, chain, encrypted storage and recipient identity remain available. Public production APIs deny signing, administration, queue and storage mutation. The guided state is tab-isolated and cannot alter shared records. [Release boundaries](docs/SUBMISSION_RELEASE_CANDIDATE.md).
+
+## Managed university adoption and commercial potential
+
+The intended B2B SaaS service gives universities ordinary institutional authentication and securely managed signing identities mapped to individual authorized users. The earlier proof of concept used separately provisioned role wallets and required signatures, OKB and gas for writes. Production users should not have to create, fund, connect or manage crypto wallets. Transcripta would operate transaction submission, gas, TapeOut integration, monitoring and support, preserving university academic authority and personal accountability. Production authentication, automated identity provisioning, verified institutional sender identity, Naira settlement, recovery and tenant isolation are **planned**, not implemented. White-label branding, university website integration and custom domains are proposed onboarding options.
+
+This transforms an existing paid academic service. Potential revenue includes institutional licensing, onboarding/integration, per-delivery fees and support; universities retain their own transcript fee income subject to agreed terms. There are no claimed customers, signed pilots or current Naira settlements.
+
+| **Illustrative assumptions only** | Result |
+| --- | ---: |
+| 10 universities × 5,000 graduates yearly | 50,000 graduates |
+| Two requests per graduate | 100,000 deliveries |
+| ₦15,000 transcript fee | ₦1.5 billion gross institutional payment volume |
+| ₦150 platform fee per fulfilled delivery | ₦15 million annual platform revenue |
+
+These figures are **not** actual revenue, contracted prices, customer demand or a validated forecast. The low per-delivery fee is an adoption-oriented assumption, with licensing and onboarding as other possible revenue. Acquisition starts with Registrars, university management and ICT directors, using a limited department, cohort or backlog pilot. Measure turnaround, workload, corrections, reconciliation, availability and satisfaction, then expand. Recurring requests, accumulated certified records and integrated workflows may support retention. Nigeria is an evidence-backed starting market; expansion elsewhere requires local policy and integration work. [Onboarding](docs/INSTITUTION_ONBOARDING.md) · [commercial assumptions](docs/ECOSYSTEM_VALUE.md).
+
+## Ecosystem activity: an illustrative scenario
+
+Assume **one** certification transaction for each of 50,000 previously registered records, **one** paid-request transaction and **one** delivery-authorization transaction for each of 100,000 deliveries. That simplified unbatched model gives **250,000 X Layer transactions annually**. Actual counts can differ because local registration and certification are separate functions, key registration may be required, and batching, corrections or retries alter totals. Three circuit-47 calls per eligible delivery give **300,000 official TapeOut evaluations**. These are assumptions, not observed adoption. Read-only `eth_call` evaluations create **no transaction fee**. X Layer gas is network revenue, not automatically OKX corporate revenue; no direct TapeOut revenue from demonstrated evaluations is established. Future official circuit creation might require protocol resources and fees. [Economic analysis](docs/ECOSYSTEM_VALUE.md).
+
+## Capability and production roadmap
+
+| Class | Capability | Limit |
+| --- | --- | --- |
+| **Historical mainnet** | Earlier registration, correction, role events, recipient key, actual OKB paid delivery and official circuit-47 event | Earlier vault; no refined certification or durable request selectors |
+| **Validated local fork** | Imported-record certification, paid request preservation, destination update, exception resumption, encrypted delivery and verification | Disposable Anvil fork, fictional data |
+| **Genuine browser-local `/try`** | Session-isolated actions, PDF bytes and SHA-256 verification/tamper failure | No chain certification of Selene |
+| **Genuine read-only X Layer `/try`** | Four visitor-controlled bits and three official circuit-47 calls | No transaction, payment or delivery authorization |
+| **Modeled `/try` behavior** | Naira payment, issuer processing, recipient notice and delivery | No charge, email or shared mutation |
+| **Planned production** | Institutional auth, managed per-user signing, verified sender, Naira settlement, tenant isolation, resilient storage and SIS integration | Requires institutional, security and operations validation |
+
+## Hackathon work and judging
+
+Repository history records the Transcripta product, contracts and TapeOut integration, X Layer mainnet proof, encrypted retrieval, refined local certification/request flow, public read-only boundary, guided demo, live evaluator and decoded academic history. The video is frozen and approved. The [official Build X Series page](https://web3.okx.com/xlayer/build-x-series) lists **User Value and Commercial Potential, Innovation, Ecosystem Integration, Product Readiness and User Experience, and Demo Video** as criteria, and asks for product/users, acquisition, revenue, retention, access and ecosystem details. Circuit projects should identify processor and circuit; its video recommendation is no more than three minutes. TapeOut gates delivery authorization and powers the read-only eligibility exercise. Browser integrity, encryption, payment modeling and UI flow do not run in TapeOut. The organizer decides eligibility; no selection guarantee is claimed. [Criteria evidence map](docs/JUDGING_CRITERIA.md).
+
+## Founder
+
+Transcripta is a **solo-developed** submission. Its founder holds a First Class degree in Information and Communication Science, began in freelance writing, and progressed into building automation tools and custom applications. No other team member or university partnership is claimed.
+
+## Developer setup
+
+Prerequisites: Node.js **22.12+**, npm and Foundry/Anvil. A public X Layer RPC is needed for fork and live read-only evaluations. The guided route needs no wallet, private credentials or paid infrastructure.
 
 ```bash
-forge test --use /opt/homebrew/bin/solc --fuzz-runs 128
-FNM_DIR=/private/tmp/transcripta-fnm fnm exec --using 22.12.0 npm run build --prefix frontend
+npm ci --prefix frontend
+forge build
+forge test
+npm run dev --prefix frontend
 ```
 
-## Architecture and evidence
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Nigeria case study](docs/NIGERIA_CASE_STUDY.md)
-- [Institution onboarding](docs/INSTITUTION_ONBOARDING.md)
-- [Technical evidence](docs/TECHNICAL_EVIDENCE.md)
-- [Public deployment record](docs/PUBLIC_DEPLOYMENT.md)
-- [TapeOut-first architecture](docs/TAPEOUT_FIRST_ARCHITECTURE.md)
-- [Independent processor](docs/TAP02_COMPATIBLE_PROCESSOR.md)
-- [UX review and judge access](docs/UX_REVIEW.md)
-- [Submission release candidate boundaries](docs/SUBMISSION_RELEASE_CANDIDATE.md)
-
-## Current Capabilities, Trust Boundaries and Production Roadmap
-
-The frozen release is a functional X Layer mainnet hackathon MVP. It demonstrates an approved academic credential moving through validation, institutional governance, paid delivery and recipient verification. The boundaries below are part of the product definition: they distinguish what is demonstrated today from what still depends on institutional operations, infrastructure hardening or future integrations.
-
-### TapeOut ecosystem integration
-
-**Current capability.** The delivery adapter requires the official TapeOut processor at `0x69F663931209096037474d7C20402232E5C762cA`, circuit `47`, to evaluate fact-derived delivery conditions. A denial or failed call prevents delivery authorization. The independent TAP-02-compatible processor also executes registered NAND, LATCH and REF netlists for the reusable academic approval artifact.
-
-**Trust boundary.** The official processor and circuit-47 delivery path are integrated and demonstrated on X Layer mainnet. Transcripta's independent processor is not an officially registered TapeOut processor, and no official TapeRelay integration is claimed; encrypted storage uses Transcripta's local replica service. The public X Layer RPC also did not expose `debug_traceTransaction`, so the public evidence does not include an opcode-level trace.
-
-**Production roadmap.** Future work may include official registration or ecosystem review of the independent processor, official TapeRelay onboarding if its operational requirements fit the product, and further interoperability and security testing. These are expansion milestones, not current capabilities.
-
-### Infrastructure resilience
-
-**Current capability.** Transcripta stores encrypted transcript ciphertext in two replicas and demonstrates process-level failover: a surviving replica can serve an already-authorized record when the other storage process is stopped. Previously authorized verification does not depend on the university's record service being online, provided Transcripta's encrypted storage and blockchain infrastructure remain available.
-
-**Trust boundary.** Both replicas currently run on one VPS, so this is not geographic redundancy or protection from loss of that host. The VPS firewall also requires production hardening. The system does not claim a geographically distributed or multi-provider storage guarantee.
-
-**Production roadmap.** Production deployment should add geographic or provider-separated replication, tested disaster recovery, monitoring and retention procedures, and hardened firewall and access-control rules.
-
-### Human-governed academic integrity
-
-**Current capability.** Registry staff validate and issue records; authenticated HOD, Dean and Registrar wallets approve them in order. CredentialVault persists monotonic approval state, records corrections as versions and automates later eligible deliveries without requiring another Registrar signature. Approval, payment and delivery actions remain attributable on chain.
-
-**Trust boundary.** Authorized human approval is intentional institutional governance, not a missing automation feature. Transcripta cannot independently prove that the university's original source data is truthful, and it cannot entirely eliminate corruption, collusion, deliberate withholding or an authorized officer making a bad decision.
-
-**Production roadmap.** Institutional deployments should define separation of duties, officer onboarding and removal, key recovery, audit review and incident-response procedures while preserving legitimate correction, review and dispute-resolution processes.
-
-### Credential security and lifecycle management
-
-**Current capability.** Recipient-bound encryption, ciphertext-only storage, credential integrity checks, destination and version binding, and revocation checks protect the verification workflow. Encryption keys are not placed in verification URLs, logs or blockchain state. Revocation prevents a revoked credential from being accepted for new authorized access.
-
-**Trust boundary.** A document that was already downloaded cannot be remotely erased or recalled. Browser identity recovery and key rotation are limited in the MVP, and the security of a recipient's device and browser remains part of the trust boundary.
-
-**Production roadmap.** Future releases should add portable identity recovery, governed key rotation, institutional security policies and a fuller privacy, retention and incident-response review.
-
-### Institutional and commercial expansion
-
-**Current capability.** The public MVP demonstrates paid transcript delivery with an on-chain OKB payment accrued in CredentialVault, while preserving university-controlled approval and revenue collection. It is designed to sit alongside an existing student-information system or become dedicated transcript infrastructure.
-
-**Trust boundary.** There is no real university SIS or WES integration, Naira payment processing, bank settlement or claimed institutional partnership in this release. Administrative savings, infrastructure savings and customer demand remain to be measured; the commercial models described elsewhere are proposals, not current contracts or revenue.
-
-**Production roadmap.** The proposed next phase is a Nigerian university pilot, SIS integration, Naira and bank settlement, potential credential-evaluator workflows, and measurement of turnaround time, workload, correction rates, availability, graduate satisfaction and operating cost.
-
-### Technical evidence and reproducibility
-
-**Current capability.** The release is supported by public transaction receipts, deployed bytecode, contract events, immutable adapter configuration, live circuit evaluations and 52 passing Solidity regression tests. Local execution traces additionally document the delivery call path through the official TapeOut processor. The public evidence guide provides the addresses, verification procedures and known boundaries.
-
-**Trust boundary.** Because the X Layer public RPC did not expose `debug_traceTransaction`, public opcode-level traces are unavailable. The evidence therefore uses receipts, events, deployed bytecode, immutable wiring and live read-only calls rather than claiming an opcode trace. This remains a hackathon MVP and must not be described as production-ready.
-
-**Production roadmap.** A production release should add trace-capable evidence or an independently operated observation path, formal security review, operational monitoring, documented incident response and reproducible long-term evidence retention.
+Open `http://localhost:3000/try` while the development server runs. For the separate complete local fork, stop that server and run `node experiments/start-local-demo.mjs`. The local launcher uses throwaway accounts and a fork; it does not broadcast mainnet transactions. See [local operations](docs/LOCAL_DEMO_OPERATIONS.md), [architecture](docs/ARCHITECTURE.md), [technical evidence](docs/TECHNICAL_EVIDENCE.md), and [submission draft](docs/HACKATHON_SUBMISSION.md). If RPC is unavailable, live evaluation reports an error instead of inventing a result.
