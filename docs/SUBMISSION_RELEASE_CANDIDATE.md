@@ -14,7 +14,7 @@ The official TapeOut delivery policy is mandatory in both vault architectures. T
 
 The public release uses `NEXT_PUBLIC_NETWORK_MODE=mainnet` and `NEXT_PUBLIC_SUBMISSION_PREVIEW=1`. The preview flag is a browser presentation choice; the server independently refuses production relay POSTs, local queue and identity requests, local signing, and administrator sessions. The `/admin` page returns 404. The Docker build context excludes `private/`, environment files, keys, wallets, local data, build output and secrets. Public relay GET returns only ciphertext and still requires recipient-bound decryption plus chain validation before a transcript is shown.
 
-Existing mainnet contracts, evidence and release tags are preserved. No new contract deployment or blockchain transaction is needed for this read-only release. The approved video remains private in the repository workspace and is supplied through the hackathon submission channel. Its checksum is in `FINAL_STORYTELLING_APPROVAL.md`.
+Existing mainnet contracts, evidence and release tags are preserved. No new contract deployment or blockchain transaction is needed for this read-only release. The approved video remains private in the repository workspace and is supplied through the hackathon submission channel. Its checksum is in `FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md`.
 
 ## Reproduce the complete local workflow
 

@@ -1,0 +1,383 @@
+{
+  "status": "final narrated candidate; actual MP3 durations and scheduled starts",
+  "silentMaster": "private/phase3-evidence-review/transcripta-final-mainnet-delivery-silent-preview.mp4",
+  "silentMasterSha256": "b21b2fd3886577e82f7252f5baadebf98c516bdefc2a80fa8ec918f6128bd8e7",
+  "output": "private/phase3-evidence-review/transcripta-final-narrated-candidate.mp4",
+  "outputSha256": "0de7c9bea720d32455eb08062047bf2f92149d76b592fbdf0c2975443f522681",
+  "durationSeconds": 179.2,
+  "frameCountExpected": 5376,
+  "frameRate": 30,
+  "music": false,
+  "soundEffects": false,
+  "reusedSegments": 19,
+  "newSegments": 6,
+  "voice": {
+    "name": "Eric - Smooth, Trustworthy",
+    "voiceId": "cjVigY5qzO86Huf0OWal",
+    "modelId": "eleven_v4",
+    "voiceSettings": "API defaults, matching approved clips"
+  },
+  "visualTimingChange": {
+    "type": "hold existing settled calculator frame",
+    "atSeconds": 169.83333333333334,
+    "additionalFrames": 70,
+    "additionalSeconds": 2.3333333333333335,
+    "closingStartSeconds": 172.16666666666666
+  },
+  "visualWindows": [
+    {
+      "name": "Approved opening and workflow",
+      "start": 0,
+      "end": 69.85
+    },
+    {
+      "name": "TapeOut local fork",
+      "start": 69.85,
+      "end": 82.25
+    },
+    {
+      "name": "Academic manipulation",
+      "start": 82.25,
+      "end": 94.25
+    },
+    {
+      "name": "Local outage",
+      "start": 94.25,
+      "end": 102.5
+    },
+    {
+      "name": "University adoption transition",
+      "start": 102.5,
+      "end": 108.85
+    },
+    {
+      "name": "Mainnet record history",
+      "start": 108.85,
+      "end": 119.7
+    },
+    {
+      "name": "Mainnet TapeOut delivery",
+      "start": 119.7,
+      "end": 124.4
+    },
+    {
+      "name": "Managed SaaS",
+      "start": 124.4,
+      "end": 143.0,
+      "pilotCardStart": 136.0,
+      "pilotCardEnd": 140.0
+    },
+    {
+      "name": "Illustrative adoption model",
+      "start": 143.0,
+      "end": 157.2
+    },
+    {
+      "name": "Ecosystem calculator",
+      "start": 157.2,
+      "end": 172.16666666666666,
+      "settledBy": 166.6
+    },
+    {
+      "name": "Approved closing",
+      "start": 172.16666666666666,
+      "end": 179.2
+    }
+  ],
+  "segments": [
+    {
+      "id": "01",
+      "scene": "Approved opening and graduate workflow",
+      "start": 0,
+      "end": 8.306939,
+      "durationSeconds": 8.306939,
+      "type": "reused-approved-Eric-audio",
+      "text": "Imagine losing a scholarship abroad, not because you lack the qualifications, but because your university couldn't or wouldn't deliver your transcript on time.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/01-opening-scholarship.mp3",
+      "sourceSha256": "7979b5fe3d8a40f2fe1282841553ad1a919bbd024ce9e2e078b0726cb9145226"
+    },
+    {
+      "id": "02",
+      "scene": "Approved opening and graduate workflow",
+      "start": 8.55,
+      "end": 20.27898,
+      "durationSeconds": 11.72898,
+      "type": "reused-approved-Eric-audio",
+      "text": "Endless delays. Repetitive paperwork. Unofficial charges. Human error. Manipulated records. Unreliable infrastructure. Graduates lose opportunities, and universities lose revenue.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/02-problem-consequences.mp3",
+      "sourceSha256": "f24bcfc1a91af687372d1a35f23d66e5e47fef1bad8694ad34ffcfba3aab9967"
+    },
+    {
+      "id": "03",
+      "scene": "Approved opening and graduate workflow",
+      "start": 20.5,
+      "end": 24.209388,
+      "durationSeconds": 3.709388,
+      "type": "reused-approved-Eric-audio",
+      "text": "Transcripta. Your transcript. Without the wait.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/03-brand-reveal.mp3",
+      "sourceSha256": "e1d0a39874f6704f4617d4ed215d5327cf52fa785a3f67f68d177158e9b3b4b1"
+    },
+    {
+      "id": "04",
+      "scene": "Approved opening and graduate workflow",
+      "start": 24.4,
+      "end": 28.266122,
+      "durationSeconds": 3.866122,
+      "type": "reused-approved-Eric-audio",
+      "text": "Meet Selene, a graduate requesting her official transcript.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/04-selene-certified-record.mp3",
+      "sourceSha256": "d18649f8802a03c6bb3051ff8cbef8d4eea6c6d57fbb846cece76d6ce246e7eb"
+    },
+    {
+      "id": "05",
+      "scene": "Approved opening and graduate workflow",
+      "start": 28.4,
+      "end": 31.874286,
+      "durationSeconds": 3.474286,
+      "type": "reused-approved-Eric-audio",
+      "text": "She simply provides her destination and recipient details.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/05-destination-entry.mp3",
+      "sourceSha256": "fc1525880e0be465ecd4b6cd94d5556201804fadff18f5ca34570ba7affc13f4"
+    },
+    {
+      "id": "06",
+      "scene": "Approved opening and graduate workflow",
+      "start": 35,
+      "end": 38.552653,
+      "durationSeconds": 3.552653,
+      "type": "reused-approved-Eric-audio",
+      "text": "She reviews the request and completes the local test payment.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/06-review-payment.mp3",
+      "sourceSha256": "c2f72cf4ebe58a78c89be2e621e22c073f118914d9e6137d466c45833de7cb74"
+    },
+    {
+      "id": "07",
+      "scene": "Approved opening and graduate workflow",
+      "start": 38.7,
+      "end": 45.20449,
+      "durationSeconds": 6.50449,
+      "type": "reused-approved-Eric-audio",
+      "text": "No repeated paperwork. No unnecessary visits to the university. No endless follow-ups.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/07-no-repeat-work.mp3",
+      "sourceSha256": "d0ece1bfa49a0d9dd47503af78d62d01eed93954abdf1801f54d3498917ba863"
+    },
+    {
+      "id": "08",
+      "scene": "Approved opening and graduate workflow",
+      "start": 45.35,
+      "end": 46.238163,
+      "durationSeconds": 0.888163,
+      "type": "reused-approved-Eric-audio",
+      "text": "Confirmed.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/08-request-confirmed.mp3",
+      "sourceSha256": "8ecd81858ee9d5a101896b1ffecf295bc4efd69f795ec7083902918073211f04"
+    },
+    {
+      "id": "09",
+      "scene": "Approved opening and graduate workflow",
+      "start": 46.4,
+      "end": 50.527347,
+      "durationSeconds": 4.127347,
+      "type": "reused-approved-Eric-audio",
+      "text": "She can track her request without repeatedly contacting the university.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/09-count-and-reference.mp3",
+      "sourceSha256": "2f75c4d989c3bd7c61cced6c8869123556c983452486a3ecb8437f52c7b31960"
+    },
+    {
+      "id": "10",
+      "scene": "Approved opening and graduate workflow",
+      "start": 50.7,
+      "end": 55.219184,
+      "durationSeconds": 4.519184,
+      "type": "reused-approved-Eric-audio",
+      "text": "The institution sees the same reference, and delivery proceeds automatically.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/10-institution-delivery.mp3",
+      "sourceSha256": "224bc109cca8b7e3f07aed938f3e5f524db12617f1c4f00b1a9c1606cf8fb6d2"
+    },
+    {
+      "id": "11",
+      "scene": "Approved opening and graduate workflow",
+      "start": 55.4,
+      "end": 60.72898,
+      "durationSeconds": 5.32898,
+      "type": "reused-approved-Eric-audio",
+      "text": "The recipient opens and verifies the transcript, while Selene sees delivery confirmed.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/11-recipient-verification.mp3",
+      "sourceSha256": "96c21a211dda855c0fce3f33027e4bc2126d34e7e9daf4a81649b37a3f91eeed"
+    },
+    {
+      "id": "12",
+      "scene": "Approved opening and graduate workflow",
+      "start": 60.9,
+      "end": 65.393061,
+      "durationSeconds": 4.493061,
+      "type": "reused-approved-Eric-audio",
+      "text": "Less repetitive work. Greater accountability. More dependable delivery.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/12-five-failures-one-layer.mp3",
+      "sourceSha256": "29c253738e1c4837599b26df2c0d7c4de3dce47aadb92f6c2f1af0a47f9a7a1d"
+    },
+    {
+      "id": "13",
+      "scene": "Approved opening and graduate workflow",
+      "start": 65.75,
+      "end": 69.616122,
+      "durationSeconds": 3.866122,
+      "type": "reused-approved-Eric-audio",
+      "text": "Certify once, and fulfil eligible requests on demand.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/13-certified-record-reuse.mp3",
+      "sourceSha256": "054cc3f6d4cf82af21ec8e214ae49d8b01de3c9240a3350d2917bfaad6a32765"
+    },
+    {
+      "id": "14",
+      "scene": "TapeOut local execution",
+      "start": 70.0,
+      "end": 81.546122,
+      "durationSeconds": 11.546122,
+      "type": "new-approved-Eric-audio",
+      "text": "TapeOut checks whether a delivery is eligible. Invalid requests are rejected. And if the processor becomes unavailable, delivery stops. The rules cannot simply be bypassed.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/14-approved.mp3",
+      "sourceSha256": "b781767e332ae356e99adfa5928ebdd322eb10cb67e20cec06dd9305fe749270",
+      "inputCharacters": 172,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 172
+    },
+    {
+      "id": "15",
+      "scene": "Academic manipulation",
+      "start": 83.0,
+      "end": 92.482449,
+      "durationSeconds": 9.482449,
+      "type": "new-approved-Eric-audio",
+      "text": "What if someone changes a grade? Here, the original transcript verifies successfully. Change that A to a B, and verification fails.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/15-approved.mp3",
+      "sourceSha256": "e8a28dc2c79505786d8543914c94db4094bc580ed3ebb263e09aff6a54ab9546",
+      "inputCharacters": 131,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 131
+    },
+    {
+      "id": "16",
+      "scene": "University service outage",
+      "start": 95.0,
+      "end": 101.922449,
+      "durationSeconds": 6.922449,
+      "type": "new-approved-Eric-audio",
+      "text": "Even with the university's record service offline, the recipient can still verify a previously preserved transcript.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/16-approved.mp3",
+      "sourceSha256": "24ffd0cdee683a64667f8c2f34aff9aa4e58dd590ab1c8d0ee4b30997fc5244d",
+      "inputCharacters": 116,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 116
+    },
+    {
+      "id": "17",
+      "scene": "University adoption transition",
+      "start": 102.5,
+      "end": 108.612653,
+      "durationSeconds": 6.112653,
+      "type": "reused-approved-Eric-audio",
+      "text": "Universities keep their systems and authority. Transcripta can be primary infrastructure or a continuity layer.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/17-progressive-adoption.mp3",
+      "sourceSha256": "f3524341a00db0e8d52429bd63752c69b67b51cd9846011f1c3da495897419aa"
+    },
+    {
+      "id": "18a",
+      "scene": "Mainnet correction history",
+      "start": 109.2,
+      "end": 118.682449,
+      "durationSeconds": 9.482449,
+      "type": "new-approved-Eric-audio",
+      "text": "Universities can still make legitimate corrections. But on X Layer, the earlier and updated commitments remain traceable, making those changes accountable.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/18a-approved.mp3",
+      "sourceSha256": "983f544e2759e4cd400351303e06c04b1948eea733b269bbbd26cfbb2993f9c0",
+      "inputCharacters": 155,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 155
+    },
+    {
+      "id": "18b",
+      "scene": "Mainnet delivery authorization",
+      "start": 119.72,
+      "end": 124.317551,
+      "durationSeconds": 4.597551,
+      "type": "new-approved-Eric-audio",
+      "text": "We've also successfully authorized delivery through TapeOut on X Layer mainnet.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/18b-approved.mp3",
+      "sourceSha256": "1e4e4d2f2cd31df3c8e9ba1c563a1d16d56320089dee267c7fad4a4ca03ab751",
+      "inputCharacters": 79,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 79
+    },
+    {
+      "id": "19",
+      "scene": "Managed SaaS and pilot strategy",
+      "start": 125.6,
+      "end": 141.299592,
+      "durationSeconds": 15.699592,
+      "type": "reused-approved-Eric-audio",
+      "text": "Powered by TapeOut and X Layer. Without the complexity. Transcripta manages the infrastructure for Registrars and university ICT directorates. No crypto knowledge or wallet management required. Start with institutional pilots, then expand across faculties and historical records.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/19-managed-saas-adoption.mp3",
+      "sourceSha256": "d58c483ef841f6af0da72dc98aef0520e06a16c8410f481763d7482b71cb75d6"
+    },
+    {
+      "id": "20",
+      "scene": "Illustrative model setup",
+      "start": 143.0,
+      "end": 148.407347,
+      "durationSeconds": 5.407347,
+      "type": "reused-approved-Eric-audio",
+      "text": "The model scales with demand. These are illustrative assumptions, not a forecast.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/20-commercial-model.mp3",
+      "sourceSha256": "3b78ed7bea2ec1616299a00d9ad7a17256d66562a8b906094f395a24ab94fec9"
+    },
+    {
+      "id": "21",
+      "scene": "Illustrative commercial result",
+      "start": 148.65,
+      "end": 155.781429,
+      "durationSeconds": 7.131429,
+      "type": "reused-approved-Eric-audio",
+      "text": "At ten universities, the illustrative model reaches one point five billion naira in gross transcript payments—not committed revenue.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/21-commercial-result.mp3",
+      "sourceSha256": "97aab1febe478a5e5693e5d8547a435c00e95fc373f53a7f852ac13e9b5ad670"
+    },
+    {
+      "id": "22",
+      "scene": "Recurring X Layer utility",
+      "start": 157.3,
+      "end": 162.994694,
+      "durationSeconds": 5.694694,
+      "type": "reused-approved-Eric-audio",
+      "text": "Every certification, paid request and delivery authorization generates meaningful X Layer activity.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/22-recurring-utility.mp3",
+      "sourceSha256": "30b109f40a5fdc449209cebea3a30bc647636bf0a6fb656e8f53a0b1e1338f84"
+    },
+    {
+      "id": "23",
+      "scene": "Illustrative ecosystem totals",
+      "start": 163.15,
+      "end": 172.057755,
+      "durationSeconds": 8.907755,
+      "type": "new-approved-Eric-audio",
+      "text": "At ten universities, that's a projected two hundred and fifty thousand X Layer transactions and three hundred thousand TapeOut evaluations annually.",
+      "sourceFile": "private/phase3-evidence-review/final-approved-eric-segments/23-approved.mp3",
+      "sourceSha256": "6b526eced2c8bfbadda9c15ea5466c25b40b6e20135c69a82c27342619633a2d",
+      "inputCharacters": 148,
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "estimatedRequestCreditsAtPublishedRate": 148
+    },
+    {
+      "id": "25",
+      "scene": "Approved closing brand",
+      "start": 172.16666666666666,
+      "end": 178.932381,
+      "durationSeconds": 6.765714,
+      "type": "reused-approved-Eric-audio",
+      "text": "Transcripta. Your transcript, without the wait. Starting with Nigeria. Built for the world.",
+      "sourceFile": "private/transcripta-final-voice-preparation/elevenlabs-premade-v4/segments/25-closing-brand.mp3",
+      "sourceSha256": "2f8f5030e2fa4da2aa1eda61bf5dfc698edf4fd6461847ad6e35168c838ffa8f"
+    }
+  ],
+  "validationReport": "private/phase3-evidence-review/final-candidate-validation-report.json"
+}

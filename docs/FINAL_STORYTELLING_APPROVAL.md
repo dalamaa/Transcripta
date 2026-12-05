@@ -1,5 +1,7 @@
 # Selected hackathon submission video
 
+**Historical approval:** This selection was superseded by the user's final narrated video approval in [FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md). The earlier approved video remains preserved.
+
 **Status:** Approved and frozen for the hackathon submission. Video production is closed.
 
 The user approved the independent storytelling alternative on 2026-12-04. This is the selected local submission file:

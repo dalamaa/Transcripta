@@ -1,0 +1,69 @@
+{
+  "output": "private/phase3-evidence-review/transcripta-final-narrated-candidate.mp4",
+  "sha256": "0de7c9bea720d32455eb08062047bf2f92149d76b592fbdf0c2975443f522681",
+  "durationSeconds": 179.2,
+  "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "framesDecoded": 5376
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 1,
+    "source": "25 voice-only Eric clips",
+    "music": false,
+    "soundEffects": false,
+    "meanVolumeDb": -24.6,
+    "maxVolumeDb": -2.5
+  },
+  "completeDecode": {
+    "videoAndAudio": "pass: ffmpeg -xerror full-stream decode to null",
+    "realTimePlayback": "pass: ffplay completed entire 179.2-second file using headless dummy audio backend (exit 0)"
+  },
+  "pictureMatch": {
+    "unchangedOpeningAndEvidenceSsim": 0.999387,
+    "unchangedClosingSsim": 0.999337,
+    "calculatorHoldFrames": 70,
+    "calculatorSettleVisibleSeconds": 5.567
+  },
+  "visualReview": {
+    "sampledTimes": [
+      70,
+      75,
+      81,
+      83,
+      87,
+      92,
+      95,
+      99,
+      102,
+      109.2,
+      114,
+      118.6,
+      119.8,
+      121.8,
+      124.2,
+      163.2,
+      166.7,
+      169.8,
+      171.8,
+      172.2,
+      176
+    ],
+    "finding": "local fork labels, grade A/B outcomes, service outage, mainnet history and delivery, modeled figures, closing were visually aligned with narration windows"
+  },
+  "intentionalPauses": {
+    "graduateDestinationEntrySeconds": 3.393,
+    "gradeFailureReadHoldSeconds": 2.837,
+    "SaaSToModelTransitionSeconds": 1.911
+  },
+  "sourcePreservation": {
+    "approvedVideo": true,
+    "integratedSilentPreview": true,
+    "finalSilentMaster": true
+  },
+  "limitation": "Headless environment cannot provide subjective listening; full machine playback and frame review complement measured audio levels and exact segment timing."
+}

@@ -1,6 +1,6 @@
 # Independent judge guide
 
-This is the shortest evidence-backed path through Transcripta. No wallet, administrator credential or OKB is required. The approved 02:26 video is intended for separate hackathon submission; its frozen local source and checksum are recorded in [FINAL_STORYTELLING_APPROVAL.md](FINAL_STORYTELLING_APPROVAL.md).
+This is the shortest evidence-backed path through Transcripta. No wallet, administrator credential or OKB is required. The approved 02:59.200 video is intended for separate hackathon submission; its frozen local source and checksum are recorded in [FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md).
 
 ## 1. Start with the product
 

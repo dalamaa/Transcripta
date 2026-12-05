@@ -2,7 +2,7 @@
 
 This draft is for the X Layer TapeOut Accelerate submission form. It does not invent team details, social accounts or a video link.
 
-The approved local submission video is recorded in [FINAL_STORYTELLING_APPROVAL.md](FINAL_STORYTELLING_APPROVAL.md). Its SHA-256 is the freeze check; a public video URL still needs to be supplied in the submission form.
+The approved final local submission video is recorded in [FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md](FINAL_TRANSCRIPTA_VIDEO_APPROVAL.md). Its SHA-256 is the freeze check; a public video URL still needs to be supplied in the submission form.
 
 ## Project name
 
